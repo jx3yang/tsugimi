@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930" role="img" aria-labelledby="title desc">
+<title id="title">LAM recommendation architecture</title>
+<desc id="desc">Offline catalog releases supply live retrieval. Evaluated model bundles guide retrieval and ranking. Only opted-in feedback returns to training.</desc>
+<rect width="1200" height="930" fill="#f7f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#152941">
+<text x="38" y="42" font-size="15" font-weight="700" fill="#526581">LAM    /    SYSTEM DESIGN                                      PROPOSAL     •     M0</text>
+<text x="36" y="91" font-size="35" font-weight="700" fill="#142a43">How LAM finds and recommends a story</text>
+<text x="36" y="145" font-size="16" font-weight="700" fill="#086859">01    CATALOG   /   OFFLINE</text>
+<rect x="36" y="166" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="52" y="198" font-size="19" font-weight="700" fill="#086859">Metadata sources</text>
+<text x="52" y="228" font-size="16" font-weight="400" fill="#152941">AniList as the baseline</text>
+<text x="52" y="253" font-size="16" font-weight="400" fill="#152941">Supplemental feeds as permitted</text>
+<rect x="36" y="307" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="52" y="339" font-size="19" font-weight="700" fill="#086859">Resolve works</text>
+<text x="52" y="369" font-size="16" font-weight="400" fill="#152941">Validate IDs and merge aliases</text>
+<text x="52" y="394" font-size="16" font-weight="400" fill="#152941">Track rights and source evidence</text>
+<path d="M206 276 L206 306" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M206 306 l5 -9 l-10 0 Z"/>
+<rect x="36" y="448" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="52" y="480" font-size="19" font-weight="700" fill="#086859">Prepare search features</text>
+<text x="52" y="510" font-size="16" font-weight="400" fill="#152941">Titles, plots and relations</text>
+<text x="52" y="535" font-size="16" font-weight="400" fill="#152941">Optional LLM themes and tone</text>
+<path d="M206 417 L206 447" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M206 447 l5 -9 l-10 0 Z"/>
+<rect x="36" y="589" width="340" height="110" rx="13" fill="#e1f4ef" stroke="#ccd6e4"/>
+<text x="52" y="621" font-size="19" font-weight="700" fill="#086859">Publish a release</text>
+<text x="52" y="651" font-size="16" font-weight="400" fill="#152941">Title and full-text indexes</text>
+<text x="52" y="676" font-size="16" font-weight="400" fill="#152941">Optional vectors and item links</text>
+<path d="M206 558 L206 588" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M206 588 l5 -9 l-10 0 Z"/>
+<text x="430" y="145" font-size="16" font-weight="700" fill="#234fb0">02    SEARCH   /   LIVE</text>
+<rect x="430" y="166" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="446" y="198" font-size="19" font-weight="700" fill="#234fb0">Reader request</text>
+<text x="446" y="228" font-size="16" font-weight="400" fill="#152941">CLI, website or API</text>
+<text x="446" y="253" font-size="16" font-weight="400" fill="#152941">Query, seed titles and preferences</text>
+<rect x="430" y="307" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="446" y="339" font-size="19" font-weight="700" fill="#234fb0">Understand intent</text>
+<text x="446" y="369" font-size="16" font-weight="400" fill="#152941">Resolve references and filters</text>
+<text x="446" y="394" font-size="16" font-weight="400" fill="#152941">Keep original alongside rewrites</text>
+<path d="M600 276 L600 306" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M600 306 l5 -9 l-10 0 Z"/>
+<rect x="430" y="448" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="446" y="480" font-size="19" font-weight="700" fill="#234fb0">Retrieve candidates</text>
+<text x="446" y="510" font-size="16" font-weight="400" fill="#152941">Exact titles, BM25, dense search</text>
+<text x="446" y="535" font-size="16" font-weight="400" fill="#152941">Seed neighbors and related items</text>
+<path d="M600 417 L600 447" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M600 447 l5 -9 l-10 0 Z"/>
+<rect x="430" y="589" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="446" y="621" font-size="19" font-weight="700" fill="#234fb0">Combine and rank</text>
+<text x="446" y="651" font-size="16" font-weight="400" fill="#152941">Fuse lists and score preferences</text>
+<text x="446" y="676" font-size="16" font-weight="400" fill="#152941">Test learned or LLM reranking</text>
+<path d="M600 558 L600 588" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M600 588 l5 -9 l-10 0 Z"/>
+<rect x="430" y="730" width="340" height="110" rx="13" fill="#e7efff" stroke="#ccd6e4"/>
+<text x="446" y="762" font-size="19" font-weight="700" fill="#234fb0">Recommend and explain</text>
+<text x="446" y="792" font-size="16" font-weight="400" fill="#152941">Check constraints and diversity</text>
+<text x="446" y="817" font-size="16" font-weight="400" fill="#152941">Show evidence and source links</text>
+<path d="M600 699 L600 729" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M600 729 l5 -9 l-10 0 Z"/>
+<text x="824" y="145" font-size="16" font-weight="700" fill="#76419d">03    LEARNING   /   OFFLINE</text>
+<rect x="824" y="166" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="840" y="198" font-size="19" font-weight="700" fill="#76419d">Build evaluation sets</text>
+<text x="840" y="228" font-size="16" font-weight="400" fill="#152941">Human judgments and examples</text>
+<text x="840" y="253" font-size="16" font-weight="400" fill="#152941">Keep test queries separate</text>
+<rect x="824" y="307" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="840" y="339" font-size="19" font-weight="700" fill="#76419d">Create training pairs</text>
+<text x="840" y="369" font-size="16" font-weight="400" fill="#152941">Mine difficult near matches</text>
+<text x="840" y="394" font-size="16" font-weight="400" fill="#152941">Audit LLM preference labels</text>
+<path d="M994 276 L994 306" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M994 306 l5 -9 l-10 0 Z"/>
+<rect x="824" y="448" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
+<text x="840" y="480" font-size="19" font-weight="700" fill="#76419d">Fine-tune candidates</text>
+<text x="840" y="510" font-size="16" font-weight="400" fill="#152941">Retriever, rewriter or ranker</text>
+<text x="840" y="535" font-size="16" font-weight="400" fill="#152941">Distill selected teacher signals</text>
+<path d="M994 417 L994 447" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M994 447 l5 -9 l-10 0 Z"/>
+<rect x="824" y="589" width="340" height="110" rx="13" fill="#f2eafa" stroke="#ccd6e4"/>
+<text x="840" y="621" font-size="19" font-weight="700" fill="#76419d">Evaluate and promote</text>
+<text x="840" y="651" font-size="16" font-weight="400" fill="#152941">Recall, ranking, latency and cost</text>
+<text x="840" y="676" font-size="16" font-weight="400" fill="#152941">Release compatible models only</text>
+<path d="M994 558 L994 588" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M994 588 l5 -9 l-10 0 Z"/>
+<path d="M376 640 H403 V506" stroke="#62738c" stroke-width="2" fill="none"/>
+<path d="M403 506 L429 506" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M429 506 l-9 5 l0 -10 Z"/>
+<path d="M824 644 L771 644" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M771 644 l9 -5 l0 10 Z"/>
+<path d="M770 787 H1178 V221 H1166" stroke="#62738c" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+<path d="M1178 221 L1165 221" stroke="#62738c" stroke-width="2" /><path fill="#62738c" d="M1165 221 l9 -5 l0 10 Z"/>
+<text x="822" y="772" font-size="16" font-weight="700" fill="#76419d">Opted-in feedback only</text>
+<text x="36" y="773" font-size="17" font-weight="700" fill="#086859">Release compatibility</text>
+<text x="36" y="801" font-size="15" font-weight="400" fill="#152941">Encoder changes require a matching</text>
+<text x="36" y="823" font-size="15" font-weight="400" fill="#152941">index before serving new queries.</text>
+<text x="36" y="894" font-size="16" font-weight="400" fill="#425675">Read each column downward. Solid arrows carry data or approved artifacts. The dashed path is optional.</text>
+</g></svg>

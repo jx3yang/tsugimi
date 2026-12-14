@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+uv sync --locked
+uv run --offline ruff format --check src tests evals
+uv run --offline ruff check src tests evals
+uv run --offline mypy src evals
+uv run --offline python -m pytest -q
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+uv build --wheel --out-dir "$scratch"
+uv venv "$scratch/venv"
+uv export --locked --no-dev --no-emit-project -o "$scratch/requirements.txt" > /dev/null
+uv pip install --offline --python "$scratch/venv/bin/python" -r "$scratch/requirements.txt" --no-deps "$scratch"/*.whl
+cd "$scratch"
+venv/bin/lam demo
+venv/bin/lam search lighthouse | grep -q 'Glass Harbor'
+venv/bin/python -c 'from lam.web import create_app; from pathlib import Path; create_app(Path(".lam"))'

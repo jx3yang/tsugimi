@@ -1,0 +1,21 @@
+[project]
+name = "lam-next"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "jinja2", "uvicorn", "python-multipart", "pydantic>=2"]
+
+[project.scripts]
+lam = "lam.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lam"
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff", "mypy"]
+
+[tool.mypy]
+check_untyped_defs = true
