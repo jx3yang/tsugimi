@@ -16,15 +16,4 @@ jobs:
         with:
           version: '0.13.15'
           python-version: ${{ matrix.python }}
-      - name: Verify locked build and wheel
-        run: |
-          set -o pipefail
-          scripts/check 2>&1 | tee "$RUNNER_TEMP/check.log" || {
-            python - <<'PY'
-          import os, pathlib
-          log = pathlib.Path(os.environ['RUNNER_TEMP'], 'check.log').read_text()
-          tail = log[-1800:].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-          print(f'::error::{tail}')
-          PY
-            exit 1
-          }
+      - run: scripts/check

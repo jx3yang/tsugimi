@@ -13,9 +13,8 @@ uv run --no-sync --offline python -m pytest -q
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 uv build --wheel --out-dir "$scratch"
-uv venv "$scratch/venv"
-uv export --locked --no-dev --no-emit-project -o "$scratch/requirements.txt" > /dev/null
-uv pip install --offline --python "$scratch/venv/bin/python" -r "$scratch/requirements.txt" --no-deps "$scratch"/*.whl
+UV_PROJECT_ENVIRONMENT="$scratch/venv" uv sync --locked --no-dev --no-install-project
+uv pip install --offline --python "$scratch/venv/bin/python" --no-deps "$scratch"/*.whl
 cd "$scratch"
 venv/bin/tsugimi demo
 venv/bin/tsugimi search lighthouse | grep -q 'Glass Harbor'
