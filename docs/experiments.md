@@ -1,0 +1,50 @@
+# Offline retrieval experiments
+
+The [runner](../evals/retrieval/experiment.py) covers mechanical smoke checks and human development judgments for the [golden dataset protocol](golden-dataset.md). It implements C5 candidate and ranked-list comparisons using the shared [Retriever contract](../src/lam/contracts.py). Keep private data outside the checkout. The owner of the benchmark should retain sealed requests separately. The runner rejects any split except smoke or development, and refuses mixed splits.
+
+## From requests to a report
+
+1. Export a sanitized projection to queries.jsonl. Give each request a unique qid, query, kind (anime, manga or all), split (smoke or development) and optional task (defaults to lookup). Keep hidden answers and grouping metadata elsewhere. An example line follows.
+
+```json
+{"qid":"q1","query":"a lighthouse","kind":"anime","split":"development","task":"plot"}
+```
+
+2. Load the same permitted documents into each method. Supply their identifiers, titles, medium and displayable evidence as Document objects. The runner gives each retriever only query text, medium and a limit of 100. Capture one set of results before assigning judgments, especially for nondeterministic retrievers. The following snippets assume documents, methods and release are supplied by the experiment owner. Use versioned method names and archive the corresponding settings.
+
+```python
+from dataclasses import asdict
+import json
+from pathlib import Path
+from evals.retrieval.experiment import Run, blind_pool, collect, leaderboard, load_cases
+
+queries = Path("queries.jsonl")
+cases = load_cases(queries)
+run = collect(cases, methods, documents, release=release)
+Path("run.json").write_text(json.dumps(asdict(run)), encoding="utf8")
+rows = blind_pool(run, cases, documents, seed=17)
+Path("review.jsonl").write_text(
+    "".join(json.dumps(row) + "\n" for row in rows), encoding="utf8"
+)
+```
+
+3. Give each independent judge a separately shuffled review file using a different seed. Supply permitted evidence only. The reviewer sees the request and candidate records without method names, ranking positions or grades. The pool includes every top-ten work, up to five deterministic deeper candidates per request and any previously judged works supplied through load_cases. Add independent reader nominations during adjudication. The review file is private. Keep raw grades and reasons separate from the method owner.
+4. Resolve disagreements and write qrels.tsv with three tab-separated fields per line and no header. The columns are query ID, positive integer work ID and grade (0, 1 or 2). Omit unresolved pairs. No-match requests require their own assessment. The report rejects unjudged top-ten works, missing positives, unknown works, filter violations and duplicate IDs. Empty results count as misses on answerable requests. A retriever exception fails the experiment so its requests cannot silently disappear.
+5. Restore the captured run to score the frozen ranks. Keep requests in their original order. The runner checks input and ranking hashes for drift. These checksums detect accidental changes and do not authenticate files.
+
+```python
+run = Run(**json.loads(Path("run.json").read_text(encoding="utf8")))
+judged = load_cases(queries, Path("qrels.tsv"))
+report = leaderboard(run, judged, documents)
+print(json.dumps(report, indent=2))
+```
+
+When judgments already exist, compare(judged, methods, documents, release=release) performs collection and scoring together. To add a challenger, pool its top results and rescore all methods against a common judgment set before comparing.
+
+## Reading the leaderboard
+
+The table sorts by macro-average nDCG@10 with method name as a deterministic tie break. Inspect the medium/task slices before interpreting the overall average. Known-target lookups prioritize Hit@1 and MRR@10. Pooled Recall@100 estimates candidate coverage using grades 1 and 2. The judged fraction is over returned IDs, capped at 100 per request, and is null when a method returns nothing. Check the empty query count alongside it.
+
+This is a development report. Promotion also requires independent human judgments, paired uncertainty estimates, performance budgets and the controlled final comparison described in the protocol. No real human labels are included.
+
+Run `uv run python -m pytest -q tests/test_eval_experiment.py tests/test_metrics.py` from the repository root to exercise the contracts.
