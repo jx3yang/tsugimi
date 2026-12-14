@@ -18,7 +18,12 @@ small{display:block;margin-top:.4rem;color:#445d59}strong{color:#a13f22}
 <small>{{work.kind|upper}} · {{work.year or 'Year unknown'}} · {{work.source}}</small>
 {% if work.source_url %}<p><a href="{{work.source_url}}">AniList entry</a> · <a href="{{work.license_url}}">Dataset license</a></p>{% endif %}
 {% if work.tags %}<details><summary>Source tags (may include spoilers)</summary>{{work.tags|join(', ')}}</details>{% endif %}
-<p>{{work.description or 'No synopsis available.'}}</p><a href="/">New search</a>
+{% if work.plot_credit %}
+<details><summary>Plot excerpt · {{work.plot_credit.scope}} · spoilers</summary>
+<p>{{work.description}}</p>
+<small><a href="{{work.plot_credit.source_url}}">{{work.plot_credit.attribution}}</a>
+· <a href="{{work.plot_credit.license_url}}">License</a> · {{work.plot_credit.changes}}</small></details>
+{% else %}<p>{{work.description or 'No synopsis available.'}}</p>{% endif %}<a href="/">New search</a>
 {% else %}
 <h1>Find a story</h1>
 <form method="post" action="/">

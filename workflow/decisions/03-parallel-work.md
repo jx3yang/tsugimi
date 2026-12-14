@@ -29,3 +29,11 @@ The owner chose public visibility and asked to complete local migration first. C
 2026-12-14 · Owner direction and observed practice
 
 The owner prioritized data acquisition before further downstream tuning. Give an agent the smallest real external integration with a verifiable response. Agree on its interface early. In parallel, the integrator exercises the consuming application using a separately authorized input. Report live connectivity, available inputs and actually usable records separately. Here a working lookup and a sizable download still left important field gaps. See [pilot limits](../../docs/anilist.md#offline-anime-pilot).
+
+## W024 · Continue independent work through integration
+
+2026-12-14 · Owner direction and observed practice
+
+The owner asked the lead to start ready tasks without waiting for individual prompts. Assign disjoint worktrees and a single integration owner. While contributors verify their changes, the lead can resolve publication and shared checks within the agreed scope. Merge completed branches, run a combined acceptance case and check hosted results at the published revision. Continue to surface decisions that require new authority.
+
+A warm local cache hid a missing installation step on both hosted interpreters. Make dependency preparation explicit and verify the installed artifact in isolation. Preserve the [failed run diagnosis and outcome](../../docs/status.md#public-code-and-local-research--2026-12-14) for the next release.

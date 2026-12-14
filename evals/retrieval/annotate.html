@@ -52,6 +52,7 @@ nav{margin-top:1rem}
 <small>{{card.work_kind}} · Card {{item}} of {{total}}</small>
 <h1>{{card.title}}</h1>
 <p>{{card.text or 'No description available.'}}</p>
+{% if card.credit %}<small style="overflow-wrap:anywhere">{{card.credit}}</small>{% endif %}
 </section></article>
 <form method="post" action="/">
 <input type="hidden" name="item" value="{{item}}">

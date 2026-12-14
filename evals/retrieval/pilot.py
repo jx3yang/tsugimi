@@ -19,6 +19,21 @@ def prepare(
         docs, methods = build_methods(db, model)
         run = collect(cases, methods, docs, release=release)
         pool = blind_pool(run, cases, docs, seed=seed)
+        for row in pool:
+            (body,) = db.execute(
+                "SELECT body FROM works WHERE id=?", (row["work_id"],)
+            ).fetchone()
+            if credit := json.loads(body).get("plot_credit"):
+                row["credit"] = " · ".join(
+                    credit[k]
+                    for k in (
+                        "scope",
+                        "attribution",
+                        "source_url",
+                        "license_url",
+                        "changes",
+                    )
+                )
     folder.mkdir(mode=0o700)
     manifest = {
         "run": asdict(run),

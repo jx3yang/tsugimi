@@ -77,7 +77,9 @@ def _render(r: Record) -> dict:
     }
 
 
-def import_pilot(root: Path, data: dict, selection: dict[int, str]) -> dict:
+def import_pilot(
+    root: Path, data: dict, selection: dict[int, str], *, plots: Path | None = None
+) -> dict:
     """Use a dedicated data root. Never mix pilot and fixture identities."""
     selected = {}
     linked = 0
@@ -105,7 +107,29 @@ def import_pilot(root: Path, data: dict, selection: dict[int, str]) -> dict:
         raise ValueError("Incomplete selection")
     if (root / "current").exists() and not (root / "manami-pilot").is_dir():
         raise ValueError("Use a separate pilot directory")
-    stage = root / "manami-pilot" / f"{VERSION}-tags-v2"
+    excerpts = {}
+    recipe = "tags-v2"
+    if plots is not None:
+        from .plots import load_plots
+
+        excerpts = load_plots(plots)
+        if set(excerpts) != {str(i) for i in selection}:
+            raise ValueError("Incomplete plot coverage")
+        recipe = (
+            "plots-" + sha256(json.dumps(excerpts, sort_keys=True).encode()).hexdigest()
+        )
+
+    def render(r: Record) -> dict:
+        work = _render(r)
+        if excerpts:
+            evidence = excerpts[str(r.id)].copy()
+            if work["title"] != evidence["title"]:
+                raise ValueError("Plot identity mismatch")
+            work["description"] = evidence.pop("description")
+            work["plot_credit"] = evidence
+        return work
+
+    stage = root / "manami-pilot" / f"{VERSION}-{recipe}"
     page = {
         "data": {
             "Page": {
@@ -115,12 +139,13 @@ def import_pilot(root: Path, data: dict, selection: dict[int, str]) -> dict:
         }
     }
     _sync(stage, root, page)
-    release = _publish(stage, root, _render)
+    release = _publish(stage, root, render)
     return {
         "release": release,
         "scanned": len(data["data"]),
         "anilist_linked": linked,
         "selected": len(selected),
+        "plots": len(excerpts),
         "source": SOURCE,
         "license": LICENSE,
     }

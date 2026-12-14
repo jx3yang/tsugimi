@@ -29,6 +29,7 @@ class Card(BaseModel):
     work_kind: Literal["anime", "manga"]
     title: str
     text: str
+    credit: str | None = None
 
     @property
     def key(self) -> tuple[str, int]:

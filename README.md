@@ -68,4 +68,26 @@ Run `.venv/bin/tsugimi lookup 1` for a single live AniList anime lookup. No prov
 .venv/bin/tsugimi --root .tsugimi/pilot serve --minilm .cache/minilm
 ```
 
-Omit --minilm for lexical search. The pilot uses tags in place of missing plot text for local embeddings. The original demo remains in its own directory.
+Omit --minilm for lexical search. Local embeddings use plot text when available and fall back to tags. The original demo remains in its own directory.
+
+### Local research and blind review
+
+Start with the [pinned archive](docs/anilist.md#offline-anime-pilot) and Python 3.14. The research commands index unclassified metadata separately from the serving catalog. Keep the database private. The plot step downloads [attributed excerpts](docs/plots.md) for the 16 selected titles only.
+
+```sh
+.venv/bin/tsugimi research-index .cache/manami.json.zst
+.venv/bin/tsugimi research-search Trigun --k 1
+.venv/bin/python scripts/fetch_plots.py
+.venv/bin/tsugimi import-pilot .cache/manami.json.zst --plots .cache/plots.json
+```
+
+With the local MiniLM weights and semantic environment installed, rehearse [blind review](docs/annotation.md) on four synthetic plot requests. Use a new private directory per run. Retain the printed directory path to resume.
+
+```sh
+scratch=$(mktemp -d)
+echo "$scratch"
+.venv/bin/python -m evals.retrieval.pilot --root .tsugimi/pilot evals/retrieval/examples/plot-smoke.jsonl "$scratch/run" prepare --seed 12 --model .cache/minilm
+.venv/bin/python -m evals.retrieval.annotate "$scratch/run/pool.jsonl" "$scratch/reviewer-1.tsv"
+```
+
+Visit http://127.0.0.1:8010/ locally. These examples exercise the pipeline. Keep them out of the human benchmark.

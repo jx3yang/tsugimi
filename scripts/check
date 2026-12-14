@@ -6,8 +6,8 @@ if [ "${TSUGIMI_CHECK_SEMANTIC:-0}" = 1 ]; then
 else
     uv sync --locked
 fi
-uv run --no-sync --offline ruff format --check src tests evals scripts/fetch_minilm.py
-uv run --no-sync --offline ruff check src tests evals scripts/fetch_minilm.py
+uv run --no-sync --offline ruff format --check src tests evals scripts/fetch_minilm.py scripts/fetch_plots.py
+uv run --no-sync --offline ruff check src tests evals scripts/fetch_minilm.py scripts/fetch_plots.py
 uv run --no-sync --offline mypy src evals
 uv run --no-sync --offline python -m pytest -q
 scratch=$(mktemp -d)

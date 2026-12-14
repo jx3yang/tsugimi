@@ -4,7 +4,7 @@ import json
 import os
 import re
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -120,37 +120,9 @@ def _publish(
         if published is not None and published != current:
             raise ValueError("stale refresh run")
         target = Path(tmp) / "search.db"
-        with closing(sqlite3.connect(target)) as out, out:
-            out.executescript("""
-            CREATE TABLE works(id INTEGER PRIMARY KEY, kind TEXT, body TEXT);
-            CREATE TABLE titles(alias TEXT, id INTEGER, PRIMARY KEY(alias,id));
-            CREATE VIRTUAL TABLE terms USING fts5(aliases,genres,description);
-            """)
-            for (raw,) in db.execute("SELECT body FROM items ORDER BY id"):
-                r = Record.model_validate_json(raw)
-                work = render(r)
-                if not work:
-                    continue
-                out.execute(
-                    "INSERT INTO works VALUES (?,?,?)",
-                    (r.key, work["kind"], json.dumps(work)),
-                )
-                out.executemany(
-                    "INSERT INTO titles VALUES (?,?)",
-                    [(a, r.key) for a in work["aliases"]],
-                )
-                out.execute(
-                    "INSERT INTO terms(rowid,aliases,genres,description) VALUES (?,?,?,?)",
-                    (
-                        r.key,
-                        " ".join(work["aliases"]),
-                        " ".join(work["genres"] + work.get("tags", [])),
-                        work["description"],
-                    ),
-                )
-            if not out.execute("SELECT 1 FROM works").fetchone():
-                raise ValueError("no displayable works")
-            out.execute("INSERT INTO terms(terms) VALUES ('integrity-check')")
+        rows = db.execute("SELECT body FROM items ORDER BY id")
+        projected = (render(Record.model_validate_json(raw)) for (raw,) in rows)
+        write_index(target, (work for work in projected if work is not None))
         version = sha256(target.read_bytes()).hexdigest()
         # Replaying after a crash between pointer replacement and bookkeeping
         # is safe if the same content is already current.
@@ -162,3 +134,34 @@ def _publish(
         db.execute("UPDATE origin SET published=?", (version,))
         os.replace(pointer, root / "current")
         return version
+
+
+def write_index(target: Path, works: Iterable[dict]) -> None:
+    with closing(sqlite3.connect(target)) as out, out:
+        out.executescript("""
+        CREATE TABLE works(id INTEGER PRIMARY KEY, kind TEXT, body TEXT);
+        CREATE TABLE titles(alias TEXT, id INTEGER, PRIMARY KEY(alias,id));
+        CREATE VIRTUAL TABLE terms USING fts5(aliases,genres,description);
+        """)
+        for work in works:
+            key = work["id"]
+            out.execute(
+                "INSERT INTO works VALUES (?,?,?)",
+                (key, work["kind"], json.dumps(work)),
+            )
+            out.executemany(
+                "INSERT INTO titles VALUES (?,?)",
+                [(a, key) for a in work["aliases"]],
+            )
+            out.execute(
+                "INSERT INTO terms(rowid,aliases,genres,description) VALUES (?,?,?,?)",
+                (
+                    key,
+                    " ".join(work["aliases"]),
+                    " ".join(work["genres"] + work.get("tags", [])),
+                    work["description"],
+                ),
+            )
+        if not out.execute("SELECT 1 FROM works").fetchone():
+            raise ValueError("no displayable works")
+        out.execute("INSERT INTO terms(terms) VALUES ('integrity-check')")

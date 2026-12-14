@@ -38,3 +38,12 @@ The [first pinned CPU experiment](retrieval.md#local-minilm-trial) now works thr
 ## Anime acquisition · 2026-12-14
 
 The catalog agent verified a single live AniList lookup for Cowboy Bebop and the lead integrated the CLI. [Offline pilot](anilist.md#offline-anime-pilot) indexed 16 selected Manami titles in .tsugimi/pilot with source links and tags. The alias Attack on Titan resolved to Shingeki no Kyojin. Hybrid search for space bounty hunters returned Cowboy Bebop first. These are functional examples. The semantic verification suite passed 115 tests. Classification and permitted plot coverage remain the next data blockers.
+
+## Public code and local research · 2026-12-14
+
+Published main to [jx3yang/tsugimi](https://github.com/jx3yang/tsugimi). The hosted clean install exposed an offline dependency cache assumption. Both Python jobs passed after separating locked dependency installation from offline wheel installation.
+
+- C1–C3 · The [local research CLI](../README.md#local-research-and-blind-review) indexed 18,749 distinct candidates from the pinned archive. Trigun resolved exactly. Unknown classification keeps the research database outside the web catalog.
+- C4–C5 · Added [plot evidence](plots.md) to all 16 pilot works, including 11 franchise excerpts. Local release 66bb3d49 produced 64 credited cards in ignored .tsugimi/review-01 for four synthetic queries across lexical, MiniLM and hybrid. No labels or effectiveness claims.
+- C7–C8 · Work details disclose spoiler risk and source scope. [Local blind review](annotation.md) supports resuming and revising grades. Semantic scripts/check passed 147 tests, lint, formatting, types and installed wheel smoke. Browser screenshot verification remains unavailable due to missing Chromium libraries.
+- Next · Verify a classification source and adaptation identity on a small sample before expanding. Collect independent human requests, calibrate the grade rubric and adjudicate disagreements before comparing nDCG@10. Keep acquired content and grades private.

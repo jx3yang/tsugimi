@@ -26,6 +26,19 @@ def main() -> int:
         "import-pilot", help="Build the local Manami pilot under ROOT/pilot"
     )
     pilot.add_argument("archive", type=Path)
+    pilot.add_argument(
+        "--plots", type=Path, help="Complete attributed Wikipedia pilot file"
+    )
+    build = commands.add_parser(
+        "research-index",
+        help="Build an isolated index of unclassified local research candidates",
+    )
+    build.add_argument("archive", type=Path)
+    research = commands.add_parser(
+        "research-search", help="Local research only. Content ratings are unknown."
+    )
+    research.add_argument("query")
+    research.add_argument("--k", type=int, default=10)
     update = commands.add_parser(
         "refresh-fixture", help="Stage synthetic pages and publish when complete"
     )
@@ -68,10 +81,29 @@ def main() -> int:
                     }
                 )
             )
+        elif args.command == "research-index":
+            from .research import build as build_research
+
+            print(json.dumps(build_research(args.root, read_archive(args.archive))))
+        elif args.command == "research-search":
+            from .research import find as find_research
+
+            print(
+                json.dumps(
+                    {
+                        "scope": "local-research",
+                        "classification": "unknown",
+                        "hits": find_research(args.root, args.query, args.k),
+                    }
+                )
+            )
         elif args.command == "import-pilot":
             try:
                 report = import_pilot(
-                    args.root / "pilot", read_archive(args.archive), PILOT
+                    args.root / "pilot",
+                    read_archive(args.archive),
+                    PILOT,
+                    plots=args.plots,
                 )
             except (OSError, ValueError, RuntimeError) as exc:
                 print(f"Pilot import failed: {exc}", file=sys.stderr)
@@ -110,6 +142,9 @@ def main() -> int:
     except AniListError as error:
         print(str(error), file=sys.stderr)
         return 3
+    except RuntimeError as error:
+        print(str(error), file=sys.stderr)
+        return 4
     except IncompleteRun:
         print(
             "Incomplete snapshot. Resume with the same --run and remaining pages.",
