@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review {{ item or 'complete' }} · Tsugimi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ee;color:#162f31;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:49rem;margin:auto;padding:1.5rem clamp(1rem,4vw,2rem) 3rem}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding-bottom:1rem;border-bottom:1px solid #b9c8c2}
+.brand{font:700 1.6rem Georgia,serif;letter-spacing:-.06em}
+small{font-size:.76rem;font-weight:650;color:#436462;letter-spacing:.07em;text-transform:uppercase}
+.row{margin:1.5rem 0 .55rem;font-size:.9rem}
+progress{width:100%;display:block;accent-color:#166952;height:.55rem;border:0;border-radius:8px;overflow:hidden;background:#d4ded9}
+progress::-webkit-progress-bar{background:#d4ded9}
+progress::-webkit-progress-value{background:#166952}
+article{margin-top:1.6rem;border-radius:1rem;background:white;border:1px solid #d9dcd4;overflow:hidden}
+section{padding:1.35rem clamp(1rem,4vw,2rem);overflow-wrap:anywhere}
+.request{background:#183c3c;color:#fff}
+.request small{color:#abd9c7}
+blockquote,h1,h2,p{margin:0}
+blockquote{font:1.42rem/1.35 Georgia,serif;margin-top:.4rem;white-space:pre-wrap}
+h1{font:normal 2rem/1.2 Georgia,serif;margin:.4rem 0 .8rem}
+h2{font:600 1.05rem/1.4 system-ui;margin:1.5rem 0 .8rem}
+p{color:#375253;white-space:pre-wrap}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}
+button{color:inherit;text-align:left;background:white;border:1px solid #abbdb5;border-radius:.75rem;padding:1rem;font:inherit;cursor:pointer}
+button:hover{border-color:#155849;background:#ecf6f1}
+button[aria-pressed=true]{background:#d4efdf;box-shadow:inset 0 0 0 2px #1d6d55}
+button b,button span{display:block}
+button span{color:#475f5e;font-size:.86rem;margin-top:.4rem}
+:focus-visible{outline:3px solid #b45500;outline-offset:3px}
+a,.skip{color:#17594f;padding:.25rem;font-size:.93rem}
+.skip{background:transparent;text-decoration:underline;border:0}
+nav{margin-top:1rem}
+.hint{margin-top:1.2rem;color:#57706f;font-size:.86rem}
+@media(max-width:36rem){.choices{grid-template-columns:1fr}button{padding:.75rem}button span{margin-top:.1rem}nav{gap:.5rem}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Tsugimi</span><small>Blind review</small></header>
+<div class="row"><b>{{done}} / {{total}} judged</b><span>{{total-done}} remaining</span></div>
+<progress value="{{done}}" max="{{total}}" aria-label="Judged pairs"></progress>
+{% if card %}
+<article>
+<section class="request"><small>Reader request · {{'Any medium' if card.kind == 'all' else card.kind}}</small>
+<blockquote>{{card.query}}</blockquote></section>
+<section>
+<small>{{card.work_kind}} · Card {{item}} of {{total}}</small>
+<h1>{{card.title}}</h1>
+<p>{{card.text or 'No description available.'}}</p>
+</section></article>
+<form method="post" action="/">
+<input type="hidden" name="item" value="{{item}}">
+<input type="hidden" name="token" value="{{token}}">
+<input type="hidden" name="revision" value="{{revision}}">
+<h2>How well does this work fit the request?</h2>
+<div class="choices">
+{% for grade,label,detail in [(0,'No match','Off topic or breaks a required constraint.'),(1,'Partial match','Meets requirements but misses a preference.'),(2,'Strong match','Meets requirements and captures the main idea.')] %}
+<button name="grade" value="{{grade}}" aria-pressed="{{'true' if grade == current else 'false'}}"><b>{{grade}} · {{label}}</b><span>{{detail}}</span></button>
+{% endfor %}
+</div>
+<nav>
+{% if item>1 %}<a href="/?item={{item-1}}">← Previous</a>{% endif %}
+<button class="skip" name="grade" value="skip">{{'Clear grade' if current is not none else 'Unsure · skip for now'}}</button>
+{% if item<total %}<a href="/?item={{item+1}}">Next →</a>{% endif %}
+</nav>
+<p class="hint">Choosing a grade saves it locally and opens the next unjudged pair. Skipped pairs remain open. Use Previous or Next to revise an answer.</p>
+</form>
+{% else %}
+<article><section><h1>Review complete</h1>
+<p>All {{total}} judgments are saved in your local TSV file.</p>
+<nav><a href="/?item=1">Review from the beginning →</a></nav></section></article>
+{% endif %}
+</main>
+</body>
+</html>
