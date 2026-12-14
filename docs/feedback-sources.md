@@ -1,0 +1,23 @@
+# Human feedback sources for anime relevance
+
+M2 · C5, C9–C13 · Source audit on 2026-12-14. Use aggregate item recommendations first for an independent check of single-title similarity. Preserve human judgments of actual requests for the [graded review](research-review.md). None of the sources below directly judges the complete wording of a multiple-title request or a set of constraints.
+
+## Aggregate item recommendations
+
+The strongest fit is [svanoo’s MyAnimeList dataset v2](https://www.kaggle.com/datasets/svanoo/myanimelist-dataset/versions/2). Its [publisher metadata](https://www.kaggle.com/api/v1/datasets/view/svanoo/myanimelist-dataset) describes 13,379 anime and separate recommendation and relation flags. The Kaggle listing labels the dataset CC0 and dates this version to March 2022. A [single-file download](https://www.kaggle.com/api/v1/datasets/download/svanoo/myanimelist-dataset/anime_anime.csv?datasetVersionNumber=2) succeeded without credentials. It returned a ZIP containing only anime_anime.csv, a 9,932,213-byte tab-delimited table with SHA-256 `3c8aa6e52620aa291d99fa8918ba009ccbe713c34ef580a2e0cca0f0c59c5b5a`. No user profiles, histories, reviews or friendship files were required for this audit.
+
+- Of 214,271 rows, 127,731 are relation-only and 927 have both flags. Filtering to recommendation=1 and related=0 leaves 85,613 unique ordered pairs across 6,372 source titles. A relation such as a sequel is a poor independent signal for similar-to requests.
+- Join animeA and animeB to the [research catalog](mal-bulk.md) by MAL anime ID. Both endpoints matched on 45,873 rows, spanning 3,996 source titles. At num_recommenders ≥ 5, this falls to 3,795 rows and 905 source titles. Report coverage alongside recall.
+- Attack on Titan (MAL 16498) has 177 outgoing recommendation-only rows, 124 with a local target. The largest counts include Kabaneri (28623, 101), Seraph of the End (26243, 51), The Promised Neverland (37779, 48) and Black Bullet (20787, 45). These are archived counts, with no verification of unique voters. The Kabaneri reverse edge also has 101. Never sum the two directions.
+- The 85,613 rows collapse to 42,833 unordered pairs. Split both directions together and group franchise variants before fitting. Most counts equal two. Run threshold sensitivity checks and compare against popularity. Missing edges are unknown. Newer releases are systematically missing. Exclude this graph from the retrieval inputs of any test that treats its edges as targets. Keep its proxy metrics separate from human nDCG.
+
+## Other sources screened
+
+| Source and listing label | Evidence and suitability |
+|---|---|
+| [Hernan4444, MyAnimeList Database 2020](https://github.com/Hernan4444/MyAnimeList-Database) · [Kaggle CC0](https://www.kaggle.com/api/v1/datasets/view/hernan4444/anime-recommendation-database-2020) | The publisher reports 109 million list rows, 325,772 users and 17,562 anime. Completed, dropped and plan-to-watch statuses differ. Zero means unrated. A privacy-reviewed aggregate of shared completions or high scores could measure audience overlap. Popularity and shared exposure confound similarity. |
+| [Patel, Anime Reviews & Sentiment v2](https://www.kaggle.com/api/v1/datasets/view/patelris/anime-reviews-and-sentiment-dataset-2026) · CC BY 4.0 | The publisher reports 1,490 reviews with sentiment tags, scores, reactions and preliminary/spoiler flags. A title-level aggregate could help investigate review tone. A positive review does not establish that a particular request is satisfied. Avoid importing usernames and review text. |
+| [ayan4m1, MAL recommendations](https://huggingface.co/datasets/ayan4m1/myanimelist-recommendations) · MIT | The viewer reports about 88.9k rows and the card describes roughly 4,000 popular titles. The prompts are templated and candidate titles occur in generated message wrappers alongside community explanations. Prefer stable MAL IDs and separate counts over text extraction. |
+| [Stoicstatic, MAL Top 10k v5](https://www.kaggle.com/api/v1/datasets/view/stoicstatic/mal-top-10k-anime-details) · CC0 | The publisher reports about 45k recommendations and 85k reviews from October 2020. This overlaps the same upstream community and cannot serve as an independent second panel. |
+
+The alternative sources above were checked through publisher metadata and dataset cards only. The license labels describe uploader declarations. Underlying MAL terms and rights to republish or train on contributor content remain unverified. Keep the isolated table local, preserve source attribution and verify permitted use before redistribution, training or deployment. No live MAL scraping was performed.
