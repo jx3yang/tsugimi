@@ -1,0 +1,19 @@
+# Parallel implementation
+
+## W016 · Freeze a small interface and checkpoint before splitting work
+
+2026-12-14 · Observed practice
+
+The owner authorized parallel implementation. The lead checkpointed the working prototype and committed a shared input record and method signature before creating three branches and worktrees. Each agent owned its modules, tests and documentation. The lead owned the CLI, integration tests, shared guidance and final merges. This exercised W010. Separating paths avoided merge conflicts but left behavioral assumptions to verify. The [interface](../../src/lam/contracts.py) and Git commits 1444f6b and 08fa0cd capture the starting point.
+
+## W017 · Exchange integration examples before the branches finish
+
+2026-12-14 · Observed practice
+
+Ask each agent for its interface early. Write a consumer and a failing integration test while the producer is being built. Negotiate missing error types directly with their owner. Here the CLI needed to distinguish resumable work from invalid input without reading an error string. The [integration tests](../../tests/test_comparison.py) checked that distinction and a second boundary where a new data release must invalidate old review results. Intermediate integration commits depended on unmerged work. Use the merged, verified tip for handoff.
+
+## W018 · Track progress by evidence and time
+
+2026-12-14 · Owner direction for this swarm
+
+The owner requested task updates every 15 minutes. For a time-boxed reporting request, track elapsed time, report each workstream's last verified artifact and blockers, and finish with a combined result. Keep isolated test counts distinct from the integrated suite because individual suites overlap. This swarm finished before the first 15-minute deadline. No recurring post-completion notifications were requested.

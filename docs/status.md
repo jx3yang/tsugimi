@@ -1,4 +1,13 @@
-# M1 · First end-to-end slice
+# M1 and M2 · Integration status
+
+## First parallel implementation · 2026-12-14
+
+- **Catalog** · [Full synthetic refreshes](catalog.md) support resumable runs, changed records, removal from current results and stale-run protection. AniList lookup has an injected transport exercised with mocks. Production access, purging, rights and provider identity remain open.
+- **Retrieval** · [Exact cosine, reciprocal rank fusion and exact aliases](retrieval.md) now run side by side with lexical search in offline experiments. The UI and normal search CLI continue using lexical retrieval. Synthetic term counts exercise the vector pipeline. No real weights were evaluated.
+- **Evaluation** · [Blind pooling and leaderboard replay](experiments.md) use a pinned release and reject unjudged top-ten results and sealed splits. Review cases and real relevance judgments are still needed.
+- **Integration** · Local scripts/check passed 78 tests, formatting, lint, mypy and clean wheel install under Python 3.14.4. The web client dependency warning remains. The six-query comparison checks mechanics only. Next qualify a permitted corpus, calibrate ten human requests and validate versioned local model weights before measuring gains.
+
+## Previous M1 checkpoint
 
 The owner authorized implementation after plan review on 2026-12-14. Use synthetic source pages for the first CLI and minimal browser path. Live collection, recruitment and paid calls remain separate. M3 expands the interface. M1 smoke data verifies mechanics only. The human pilot still needs contributors and a permitted catalog.
 

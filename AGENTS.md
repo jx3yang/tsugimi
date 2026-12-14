@@ -8,7 +8,7 @@ Read the [workflow index](workflow/README.md) at session start. Whenever the own
 
 ## Resume and scope
 
-Read the [architecture review](docs/architecture.md) for proposed tradeoffs. Legacy parity is optional. Use [baseline](docs/baseline.md) for evidence, [contracts](docs/components/design.md) for C1–C6, [product](docs/product.md) for C7–C8 and source constraints, [recommenders](docs/recsys.md) for C9–C13, [verification](docs/verification.md) for expected results and [operations](docs/operations.md) for release work. Current milestone is M1. Open decisions are at the end of PLAN.md. 
+Read the [architecture review](docs/architecture.md) for proposed tradeoffs. Legacy parity is optional. Use [baseline](docs/baseline.md) for evidence, [contracts](docs/components/design.md) for C1–C6, [product](docs/product.md) for C7–C8 and source constraints, [recommenders](docs/recsys.md) for C9–C13, [verification](docs/verification.md) for expected results and [operations](docs/operations.md) for release work. Current work spans M1 and M2. See the status file for limitations. Open decisions are at the end of PLAN.md.
 
 For each task record milestone, B/C IDs, one observable outcome, non-goal, allowed paths, dependencies and acceptance examples. Use [the template](docs/components/TEMPLATE.md) when splitting a component spec. Read only relevant sections and fixtures. Keep compact handoffs in docs/status.md once work starts with revision, decisions, changed contracts, commands and results, skipped checks, blocker and next task. Update exact bootstrap and check commands here at M1.
 

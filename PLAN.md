@@ -2,7 +2,7 @@
 
 [![LAM catalog, live recommendations and offline learning](docs/recommendations.png)](docs/recommendations.svg)
 
-**Implementation started · 2026-12-14 · [M1 status](docs/status.md).** Start with the [end-to-end design review](docs/architecture.md). The [original pipeline](docs/baseline.md) provides comparison cases. Its implementation and stage order impose no compatibility requirements. Owner direction is a complete anime and manga search product, reusable Python components, local use, self-hosting and a public website. Start from an empty catalog. No legacy import or export compatibility work is planned.
+**Implementation started · 2026-12-14 · [M1 and M2 status](docs/status.md).** Start with the [end-to-end design review](docs/architecture.md). The [original pipeline](docs/baseline.md) provides comparison cases. Its implementation and stage order impose no compatibility requirements. Owner direction is a complete anime and manga search product, reusable Python components, local use, self-hosting and a public website. Start from an empty catalog. No legacy import or export compatibility work is planned.
 
 A reader should be able to describe a story or enter a title, narrow results by medium, open a work and follow its source. The installed CLI works offline after setup. A single web application serves local browsers, private installations and the public deployment. All clients use the same ranking engine and versioned catalog. See [source and product contracts](docs/product.md).
 

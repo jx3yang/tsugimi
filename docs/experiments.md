@@ -48,3 +48,19 @@ The table sorts by macro-average nDCG@10 with method name as a deterministic tie
 This is a development report. Promotion also requires independent human judgments, paired uncertainty estimates, performance budgets and the controlled final comparison described in the protocol. No real human labels are included.
 
 Run `uv run python -m pytest -q tests/test_eval_experiment.py tests/test_metrics.py` from the repository root to exercise the contracts.
+
+## Runnable pilot rehearsal
+
+From the project root, the following commands use only synthetic data and write temporary output outside the repository. The grade example is valid only for this fixture.
+
+```sh
+scratch=$(mktemp -d)
+uv run lam --root "$scratch" demo
+echo '{"qid":"A","query":"coastline","kind":"manga","split":"smoke","task":"plot"}' > "$scratch/queries.jsonl"
+uv run python -m evals.retrieval.pilot --root "$scratch" "$scratch/queries.jsonl" "$scratch/run" prepare --seed 12
+cat "$scratch/run/pool.jsonl"
+printf 'A\t3\t2\nA\t11\t0\n' > "$scratch/qrels.tsv"
+uv run python -m evals.retrieval.pilot --root "$scratch" "$scratch/queries.jsonl" "$scratch/run" score "$scratch/qrels.tsv"
+```
+
+The prepare command creates a new folder and refuses to overwrite an existing one. Only pool.jsonl is intended for blind review. Keep private.json with the evaluation owner. Report generation reuses the saved rankings and refuses a different catalog release. The default encoder is a synthetic term-count control. A trusted local encoder can be supplied to prepare with --model PATH. Record the model digest independently for any real experiment.
