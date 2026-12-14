@@ -136,7 +136,7 @@ def prepare(database: Path, rankings: Path, folder: Path, *, seed: int = 42) -> 
     return len(cards)
 
 
-def report(folder: Path, grades: Path) -> dict:
+def report(folder: Path, grades: Path, *, per_query: bool = False) -> dict:
     manifest = json.loads(
         (folder / "private.json").read_text(encoding="utf8"),
         object_pairs_hook=_unique_fields,
@@ -154,11 +154,22 @@ def report(folder: Path, grades: Path) -> dict:
         raise ValueError("incomplete judgments or unexpected query/work pair")
     run = Run(**manifest["run"])
     docs = [Document(**d) for d in manifest["documents"]]
-    return {
+    result = {
         "pool_sha256": digest,
         "judged_pairs": len(required),
         **leaderboard(run, cases, docs),
     }
+    if per_query:
+        from .metrics import score
+
+        result["ndcg_by_method"] = {
+            method: {
+                case.qid: score(rows[case.qid], case.grades)["ndcg@10"]
+                for case in cases
+            }
+            for method, rows in run.rankings.items()
+        }
+    return result
 
 
 def main() -> None:

@@ -36,3 +36,15 @@ Set the shell variable rankings to the captured JSONL path first. Retain the dis
 The scorer uses frozen evidence and rankings. It verifies the pool hash, annotation fingerprint when present, exact coverage of the reviewed pairs, and existing experiment input and ranking hashes. For separately adjudicated TSVs use a fresh filename and exactly the same query/work pairs. A missing pair, extra pair, invalid grade, or request without a positive judgment stops scoring. Never replace an unknown with zero.
 
 Read macro nDCG@10, MRR@10, Hit@1 and pooled Recall@100 alongside task slices, empty counts and judged fractions. Pool coverage can favor the contributing methods. Recall depends on available candidates and remains approximate, especially with truncated lists. Human scores are evidence only for the judged cohort. This workflow leaves [structural checks](benchmark-generation.md) independent.
+
+## Compare two methods on the same graded requests
+
+Use the method names captured in the rankings file. Keep the output private because it contains per-query deltas.
+
+```sh
+.venv/bin/python -m evals.retrieval.compare_review "$scratch/run" "$scratch/judge.tsv" metadata-v1 candidate-v1 --seed 42
+```
+
+The comparison runs all review checks before computing challenger minus baseline nDCG@10 for each query. Positive values favor the challenger. It reports both means, the mean paired difference, wins, ties and losses. The percentile interval uses 10,000 resamples with replacement of the paired differences, each of the original request count. The endpoints are the interpolated 2.5th and 97.5th percentiles. A single request produces a point estimate with a null interval.
+
+Use this diagnostic on a cohort where queries are independent. A small pool, reused templates or several requests from one contributor can understate uncertainty. A release comparison still needs the [contributor or session grouping protocol](golden-dataset.md#6-scoring-and-release-rules). Keep task cohorts separate and preregister the method pair before interpreting an interval.
