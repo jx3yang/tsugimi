@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import sqlite3
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +16,7 @@ from lam.retrieval import (
 )
 
 from lam.catalog import refresh
+from lam.contracts import Document, Retriever
 from lam.ingest import demo, normalize
 from lam.search import LexicalRetriever, snapshot
 
@@ -44,21 +46,26 @@ class FixtureEncoder:
     encode_queries = encode_documents
 
 
+def build_methods(
+    db: sqlite3.Connection, model: Path | None
+) -> tuple[list[Document], dict[str, Retriever]]:
+    lexical = LexicalRetriever(db)
+    exact = LexicalRetriever(db, exact_only=True)
+    docs = lexical.documents()
+    encoder = LocalEncoder(model) if model else FixtureEncoder([d.text for d in docs])
+    dense = DenseRetriever(docs, encoder)
+    methods: dict[str, Retriever] = {
+        "lexical": lexical,
+        "vector": ExactFirstRetriever(exact, dense),
+        "hybrid": ExactFirstRetriever(exact, HybridRetriever(lexical, dense)),
+    }
+    return docs, methods
+
+
 def run(root: Path, model: Path | None = None) -> dict:
     refresh(root, demo(), "compare")
     with snapshot(root) as (release, db):
-        lexical = LexicalRetriever(db)
-        exact = LexicalRetriever(db, exact_only=True)
-        docs = lexical.documents()
-        encoder = (
-            LocalEncoder(model) if model else FixtureEncoder([d.text for d in docs])
-        )
-        dense = DenseRetriever(docs, encoder)
-        methods = {
-            "lexical": lexical,
-            "vector": ExactFirstRetriever(exact, dense),
-            "hybrid": ExactFirstRetriever(exact, HybridRetriever(lexical, dense)),
-        }
+        docs, methods = build_methods(db, model)
         cases = [
             Case(
                 f"demo-{i}",

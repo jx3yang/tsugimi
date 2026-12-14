@@ -22,3 +22,21 @@ The CLI defaults to .lam in the current working directory. Pass `--root PATH` be
 Run `scripts/check` for formatting, lint, type checks, tests and installation of the wheel into a temporary environment. Run `uv run python -m evals.retrieval.smoke` for the six synthetic requests. These validate the scoring code only.
 
 See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instructions](AGENTS.md).
+
+## Compare retrieval methods
+
+Run `uv run python -m evals.retrieval.demo_compare` from this checkout. It creates an isolated demo release and compares lexical retrieval, vector cosine and hybrid fusion on the same six fictional lookups. All three preserve exact aliases. The default vector encoder uses term counts to check mechanics. No benchmark of learned semantics is implied. Use `--model PATH` only with trusted local weights and the optional runtime installed.
+
+## Rehearse a refresh
+
+Create a local fixture in an empty temporary directory. Use the same data root throughout.
+
+```sh
+scratch=$(mktemp -d)
+uv run lam --root "$scratch" demo
+uv run python -c 'from lam.ingest import demo; import json; print(json.dumps(demo()))' > "$scratch/pages.json"
+uv run lam --root "$scratch" refresh-fixture "$scratch/pages.json" --run rehearsal
+uv run lam --root "$scratch" search lighthouse
+```
+
+An incomplete run exits with status 3. Supply the remaining pages with the same run ID. A full snapshot replaces prior membership, so omitted records disappear. Use synthetic data only. There is no network collection in this command.
