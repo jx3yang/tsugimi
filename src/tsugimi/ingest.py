@@ -154,13 +154,17 @@ class AniList:
     def __init__(self, transport: Callable[[dict], dict]) -> None:
         self.transport = transport
 
-    def lookup(self, kind: str, source_id: int) -> Record | None:
+    @staticmethod
+    def validate_lookup(kind: str, source_id: int) -> None:
         if (
             kind not in ("anime", "manga")
             or type(source_id) is not int
             or not 1 <= source_id <= 2**31 - 1
         ):
             raise ValueError("invalid lookup")
+
+    def lookup(self, kind: str, source_id: int) -> Record | None:
+        self.validate_lookup(kind, source_id)
         variables = {"type": kind.upper(), "id": source_id}
         result = self.transport({"query": _LOOKUP, "variables": variables})
         data = result.get("data") if isinstance(result, dict) else None
