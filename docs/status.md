@@ -26,3 +26,7 @@ A disposable copy with the page continuity check loosened failed test_restart as
 ## Experimental decision provider · 2026-12-14
 
 [TypeSafe Jev rehearsal](experiments.md#experimental-typesafe-jev-decisions) is available only in evaluation tooling. Local verification passed 91 tests including 13 new mock-based cases, lint, typing and package smoke. No live Jev calls, cost measurements or quality claims. The existing Starlette test-client warning remains.
+
+## Local migration · 2026-12-14
+
+The main checkout is tsugimi. Sibling worktrees are tsugimi-catalog, tsugimi-eval and tsugimi-retrieval. Preserve the original LAM reference. Recreated the local environment from the lockfile, verified a demo search and passed 91 tests, lint, typing, formatting and clean wheel installation. The existing Starlette deprecation warning remains. Target a public jx3yang/tsugimi repository after authentication is available. Only main is intended for initial publication.

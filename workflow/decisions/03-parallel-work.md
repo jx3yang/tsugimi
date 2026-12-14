@@ -17,3 +17,9 @@ Ask each agent for its interface early. Write a consumer and a failing integrati
 2026-12-14 · Owner direction for this swarm
 
 The owner requested task updates every 15 minutes. For a time-boxed reporting request, track elapsed time, report each workstream's last verified artifact and blockers, and finish with a combined result. Keep isolated test counts distinct from the integrated suite because individual suites overlap. This swarm finished before the first 15-minute deadline. No recurring post-completion notifications were requested.
+
+## W021 · Migrate worktrees and verify the local release before publishing
+
+2026-12-14 · Owner direction and observed practice
+
+The owner chose public visibility and asked to complete local migration first. Check each branch for unmerged work and each checkout for pending edits. Preserve ignored data, checkpoint metadata, move the linked checkouts and main tree, then repair links and rebuild path-dependent tooling. Advance already merged branches by fast-forward only. Verify every checkout, run the combined checks and confirm that the selected remote is accessible before publishing. A connected account in another session may be unavailable locally. Track publication separately from local completion.
