@@ -43,3 +43,9 @@ A warm local cache hid a missing installation step on both hosted interpreters. 
 2026-12-14 · Owner direction and observed practice
 
 The owner challenged the pause after a small pilot and requested parallel acquisition with pacing. Once the pilot works, keep a named contributor on the upstream dependency. Assign independent sources and shared automation to separate worktrees. Have the integrator reconcile overlaps, measure usable coverage after validation and report the remaining gap. Prefer a verified bulk artifact when available. For permitted incremental access, exercise throttling, interrupted writes and a second run that skips completed work. Separate request pacing from permission to perform an operation. See the [integrated results](../../docs/status.md#bulk-metadata--2026-12-14).
+
+## W026 · Keep the input fixed when acceptance criteria change
+
+2026-12-14 · Owner direction and observed practice
+
+A live example motivated a regression test. Independent contributors froze inputs and expectations while the integrator built the behavior. The owner revised a proposed exclusion into a bounded preference. Preserve the fixture, change the assertion, demonstrate the failing case and rerun the same suite. Add an independent example for assumptions shared between the implementation and evaluator. In this case an inspection found an incorrect grouping that a self-consistency check could never detect. See [verification notes](../../docs/benchmark-generation.md#run-the-structural-checks).

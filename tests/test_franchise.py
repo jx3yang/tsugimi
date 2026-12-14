@@ -47,3 +47,14 @@ def test_provider_namespaces_and_missing_metadata():
 def test_literal_x_has_seasons_too():
     rows = [work(1, "Dog x Cat"), work(2, "Dog x Cat Season 2"), work(3, "Dog x Bear")]
     assert families(rows) == {1: 1, 2: 1, 3: 3}
+
+
+def test_translated_crossover_alias_cannot_merge_families():
+    rows = [
+        work(1, "Detective Blue"),
+        work(2, "Detective Orange"),
+        work(
+            3, "Detective Blue Special", ["Detective Orange x Detective Blue"], [1, 2]
+        ),
+    ]
+    assert families(rows)[1] != families(rows)[2]

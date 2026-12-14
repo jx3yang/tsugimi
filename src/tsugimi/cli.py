@@ -39,6 +39,9 @@ def main() -> int:
         "research-search", help="Local research only. Content ratings are unknown."
     )
     research.add_argument("query")
+    research.add_argument(
+        "--lexical", action="store_true", help="Use the BM25 baseline"
+    )
     research.add_argument("--k", type=int, default=10)
     update = commands.add_parser(
         "refresh-fixture", help="Stage synthetic pages and publish when complete"
@@ -91,14 +94,16 @@ def main() -> int:
                 )
             )
         elif args.command == "research-search":
-            from .research import find as find_research
+            from .research import query_index
 
             print(
                 json.dumps(
                     {
                         "scope": "local-research",
                         "classification": "unknown",
-                        "hits": find_research(args.root, args.query, args.k),
+                        **query_index(
+                            args.root, args.query, args.k, lexical=args.lexical
+                        ),
                     }
                 )
             )

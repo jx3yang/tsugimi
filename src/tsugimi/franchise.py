@@ -63,7 +63,7 @@ def families(works: list[dict]) -> dict[int, int]:
         titles[name].add(i)
         aliases = {_name(a) for a in w.get("aliases", ())}
         aliases.add(name)
-        if _CROSSOVER.search(normalize(w["title"])):
+        if _CROSSOVER.search(normalize(w["title"])) or any(" x " in a for a in aliases):
             crossovers[i] = tuple(name.split()[:3])
             right = {a.split(" x ", 1)[1] for a in aliases if " x " in a}
         else:

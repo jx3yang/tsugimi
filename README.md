@@ -92,3 +92,16 @@ echo "$scratch"
 ```
 
 Visit http://127.0.0.1:8010/ locally. These examples exercise the pipeline. Keep them out of the human benchmark.
+
+### Recommendation queries
+
+After building the local research index, try these requests.
+
+```sh
+.venv/bin/tsugimi research-search 'i want some animes like attack on titan'
+.venv/bin/tsugimi research-search 'anime like Naruto, One Piece and Bleach'
+.venv/bin/tsugimi research-search 'anime that is shonen, adventure'
+.venv/bin/tsugimi research-search 'fantasy and adventure anime without romance'
+```
+
+Use --lexical to replay the original BM25 behavior. A direct title query still prioritizes exact matches. Recommendation requests exclude reference franchises and show shared traits. Upcoming titles can appear in a limited number of positions. The CLI, API and browser route queries with the same [ranking rules](docs/retrieval.md#recommendation-ranking). The research catalog stays CLI-only. See the [10,000-query benchmark](docs/benchmark-generation.md) for generation and evaluation.

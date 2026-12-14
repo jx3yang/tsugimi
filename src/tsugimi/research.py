@@ -8,7 +8,8 @@ from tempfile import TemporaryDirectory
 
 from .catalog import write_index
 from .coverage import select
-from .search import LexicalRetriever
+from .lexical import LexicalRetriever
+from .recommend import route
 
 
 def build(root: Path, data: dict, *, mal: Path | None = None) -> dict:
@@ -25,7 +26,16 @@ def build(root: Path, data: dict, *, mal: Path | None = None) -> dict:
     return stats
 
 
-def find(root: Path, query: str, k: int) -> list[dict]:
+def query_index(root: Path, query: str, k: int, *, lexical: bool = False) -> dict:
     uri = (root / "research.sqlite").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
-        return LexicalRetriever(db).hits(query, "anime", k)
+        if not lexical and (result := route(db, query, "anime", k)) is not None:
+            return result
+        return {
+            "strategy": "lexical",
+            "hits": LexicalRetriever(db).hits(query, "anime", k),
+        }
+
+
+def find(root: Path, query: str, k: int) -> list[dict]:
+    return query_index(root, query, k)["hits"]

@@ -27,15 +27,18 @@ small{display:block;margin-top:.4rem;color:#445d59}strong{color:#a13f22}
 {% else %}
 <h1>Find a story</h1>
 <form method="post" action="/">
-<input aria-label="Title or keyword" name="query" value="{{query}}" placeholder="Search by title or keyword" maxlength="500" required autofocus>
+<input aria-label="Title or keyword" name="query" value="{{query}}" placeholder="Try anime like Cowboy Bebop" maxlength="500" required autofocus>
 <select name="kind" aria-label="Medium">{% for key in ['all','anime','manga'] %}<option value="{{key}}" {% if key==kind %}selected{% endif %}>{{key|title}}</option>{% endfor %}</select>
 <button>Search</button></form>
 {% if error %}<strong role="alert">{{error}}</strong>{% endif %}
 {% if result %}
 <small>{{result.hits|length}} results · Release {{result.release[:10]}}</small>
+{% if result.unresolved %}<p>Couldn’t identify {{result.unresolved|join(', ')}}. Check the title or try another name.</p>{% endif %}
+{% if result.strategy == 'similar' and result.references %}<p>Recommendations exclude the reference series and known franchise entries.</p>{% endif %}
 {% for hit in result.hits %}
 <article><a href="/works/{{hit.id}}?release={{result.release}}">{{hit.title}}</a>
-<small>{{hit.kind|upper}} · {{hit.year or 'Year unknown'}} · {{hit.match}} match · {{hit.source}}</small></article>
+<small>{% if hit.upcoming %}<strong>Upcoming</strong> · {% endif %}{{hit.kind|upper}} · {{hit.year or 'Year unknown'}} · {{hit.match}} match · {{hit.source}}</small>
+{% if hit.signals %}<small>Shared traits · {{hit.signals|join(' · ')}}</small>{% endif %}</article>
 {% else %}<p>No matches. Try another title or select All.</p>{% endfor %}
 {% endif %}
 {% endif %}

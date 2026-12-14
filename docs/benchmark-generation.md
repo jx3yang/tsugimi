@@ -22,3 +22,11 @@ Requests include the original Attack on Titan regression and the shonen/adventur
 Each row has a text-derived `qid`, `query`, `task`, `kind`, `split`, `references`, `include` and `exclude`. Only pass the query text and medium to retrieval. Expected references and normalized tags are evaluation inputs. Never use references as positive judgments for similarity. For the existing blind review pipeline, export only qid, query, task, kind and split. Collect independent graded relevance judgments before reporting nDCG. Generated templates and tag co-occurrences do not measure the distribution of actual user requests.
 
 On the 2026-12-14 enriched catalog, two runs produced identical outputs under Python 3.14.4. Database digest `55b126ce7812c72c880e3e0b82ae4c4884c988ddf44774f0e6f4282a44398d9c`. Query digest `120af03df1bd71c8d52392638c8ff9b7b4ca9f5325d518a6ce0181fa63961f1d`.
+
+## Run the structural checks
+
+```sh
+.venv/bin/python -m evals.retrieval.benchmark .tsugimi/research.sqlite .tsugimi/benchmark.jsonl --workers 4
+```
+
+Omit --workers for serial execution. Each worker holds one catalog in memory. Use a stable catalog for the entire run. Counters report affected requests. Zero-count failures are omitted. Review failure_examples by qid. Check lookup misses, parsing, empty lists, reference leakage, repeated families, constraint violations, upcoming labels and preview limits. The ranker and checks share inferred family IDs, so review known franchise examples independently. A successful structural run cannot establish ranking quality. The templates were available during parser development.
