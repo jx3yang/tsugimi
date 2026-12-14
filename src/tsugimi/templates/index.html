@@ -11,16 +11,18 @@ input{flex:1 1 17rem;min-width:0}button{background:#15564f;color:white;cursor:po
 a{color:#15564f}article{border-top:1px solid #abc0ba;padding:1.2rem 0}article a{font:bold 1.45rem Georgia}
 small{display:block;margin-top:.4rem;color:#445d59}strong{color:#a13f22}
 </style>
-<header><a href="/">Tsugimi</a> SYNTHETIC CATALOG</header>
+<header><a href="/">Tsugimi</a> LOCAL CATALOG</header>
 <main>
 {% if work %}
 <h1>{{work.title}}</h1>
 <small>{{work.kind|upper}} · {{work.year or 'Year unknown'}} · {{work.source}}</small>
+{% if work.source_url %}<p><a href="{{work.source_url}}">AniList entry</a> · <a href="{{work.license_url}}">Dataset license</a></p>{% endif %}
+{% if work.tags %}<details><summary>Source tags (may include spoilers)</summary>{{work.tags|join(', ')}}</details>{% endif %}
 <p>{{work.description or 'No synopsis available.'}}</p><a href="/">New search</a>
 {% else %}
 <h1>Find a story</h1>
 <form method="post" action="/">
-<input aria-label="Title or keyword" name="query" value="{{query}}" placeholder="Try Glass Harbor or lighthouse" maxlength="500" required autofocus>
+<input aria-label="Title or keyword" name="query" value="{{query}}" placeholder="Search by title or keyword" maxlength="500" required autofocus>
 <select name="kind" aria-label="Medium">{% for key in ['all','anime','manga'] %}<option value="{{key}}" {% if key==kind %}selected{% endif %}>{{key|title}}</option>{% endfor %}</select>
 <button>Search</button></form>
 {% if error %}<strong role="alert">{{error}}</strong>{% endif %}
@@ -28,7 +30,7 @@ small{display:block;margin-top:.4rem;color:#445d59}strong{color:#a13f22}
 <small>{{result.hits|length}} results · Release {{result.release[:10]}}</small>
 {% for hit in result.hits %}
 <article><a href="/works/{{hit.id}}?release={{result.release}}">{{hit.title}}</a>
-<small>{{hit.kind|upper}} · {{hit.year or 'Year unknown'}} · {{hit.match}} match</small></article>
+<small>{{hit.kind|upper}} · {{hit.year or 'Year unknown'}} · {{hit.match}} match · {{hit.source}}</small></article>
 {% else %}<p>No matches. Try another title or select All.</p>{% endfor %}
 {% endif %}
 {% endif %}

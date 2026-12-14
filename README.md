@@ -58,3 +58,14 @@ uv run --extra semantic tsugimi serve --minilm .cache/minilm
 ```
 
 The existing workspace already has these assets. After installation, use `.venv/bin/tsugimi serve --minilm .cache/minilm` without network access. Omit --minilm for lexical search. See [local model verification](docs/retrieval.md#local-minilm-trial) for the benchmark and test commands.
+
+## Anime metadata pilot
+
+Run `.venv/bin/tsugimi lookup 1` for a single live AniList anime lookup. No provider response is saved. For local search, the [separate metadata pilot](docs/anilist.md#offline-anime-pilot) contains 16 selected works from a pinned Manami release.
+
+```sh
+.venv/bin/tsugimi --root .tsugimi/pilot search 'Attack on Titan' --k 1
+.venv/bin/tsugimi --root .tsugimi/pilot serve --minilm .cache/minilm
+```
+
+Omit --minilm for lexical search. The pilot uses tags in place of missing plot text for local embeddings. The original demo remains in its own directory.

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -29,6 +30,8 @@ def refresh(root: Path, pages: list[dict], run_id: str) -> str:
         raise ValueError("invalid run ID")
     if not isinstance(pages, list) or not pages:
         raise ValueError("empty refresh")
+    if (root / "manami-pilot").exists():
+        raise ValueError("Pilot directory cannot accept synthetic inputs")
     stage = root / "runs" / run_id
     for page in pages:
         _sync(stage, root, page)
@@ -92,7 +95,13 @@ def publish(root: Path) -> str:
     return _publish(root, root)
 
 
-def _publish(stage: Path, root: Path) -> str:
+def _fixture_work(record: Record) -> dict | None:
+    return record.display(EXTRA.get((record.type, record.id), []))
+
+
+def _publish(
+    stage: Path, root: Path, render: Callable[[Record], dict | None] = _fixture_work
+) -> str:
     # All stages share one writer lock. Readers use the immutable release files.
     with (
         closing(sqlite3.connect(root / "writer.db")) as lock,
@@ -119,7 +128,7 @@ def _publish(stage: Path, root: Path) -> str:
             """)
             for (raw,) in db.execute("SELECT body FROM items ORDER BY id"):
                 r = Record.model_validate_json(raw)
-                work = r.display(EXTRA.get((r.type, r.id), []))
+                work = render(r)
                 if not work:
                     continue
                 out.execute(
@@ -135,7 +144,7 @@ def _publish(stage: Path, root: Path) -> str:
                     (
                         r.key,
                         " ".join(work["aliases"]),
-                        " ".join(work["genres"]),
+                        " ".join(work["genres"] + work.get("tags", [])),
                         work["description"],
                     ),
                 )

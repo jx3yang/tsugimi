@@ -4,8 +4,10 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from .anilist import AniListError, lookup
 from .catalog import IncompleteRun, refresh
 from .ingest import demo
+from .manami import PILOT, import_pilot, read_archive
 from .minilm import MiniLM
 from .search import SemanticIndex, search
 
@@ -15,6 +17,15 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path(".tsugimi"))
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("demo")
+    live = commands.add_parser(
+        "lookup", help="Fetch a single AniList ID without saving it"
+    )
+    live.add_argument("id", type=int)
+    live.add_argument("--kind", choices=["anime", "manga"], default="anime")
+    pilot = commands.add_parser(
+        "import-pilot", help="Build the local Manami pilot under ROOT/pilot"
+    )
+    pilot.add_argument("archive", type=Path)
     update = commands.add_parser(
         "refresh-fixture", help="Stage synthetic pages and publish when complete"
     )
@@ -47,7 +58,26 @@ def main() -> int:
             )
             return 4
     try:
-        if args.command == "demo":
+        if args.command == "lookup":
+            result = lookup(args.kind, args.id)
+            print(
+                json.dumps(
+                    {
+                        "source": "AniList",
+                        "work": result.model_dump() if result else None,
+                    }
+                )
+            )
+        elif args.command == "import-pilot":
+            try:
+                report = import_pilot(
+                    args.root / "pilot", read_archive(args.archive), PILOT
+                )
+            except (OSError, ValueError, RuntimeError) as exc:
+                print(f"Pilot import failed: {exc}", file=sys.stderr)
+                return 4
+            print(json.dumps(report))
+        elif args.command == "demo":
             print(json.dumps({"release": refresh(args.root, demo(), "demo")}))
         elif args.command == "refresh-fixture":
             pages = json.loads(args.pages.read_text(encoding="utf-8"))
@@ -77,6 +107,9 @@ def main() -> int:
                 )
             )
         return 0
+    except AniListError as error:
+        print(str(error), file=sys.stderr)
+        return 3
     except IncompleteRun:
         print(
             "Incomplete snapshot. Resume with the same --run and remaining pages.",

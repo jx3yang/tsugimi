@@ -33,7 +33,12 @@ class LexicalRetriever:
     def documents(self) -> list[Document]:
         rows = self.db.execute("SELECT body FROM works ORDER BY id")
         return [
-            Document(work["id"], work["title"], work["kind"], work["description"])
+            Document(
+                work["id"],
+                work["title"],
+                work["kind"],
+                work["description"] or ", ".join(work.get("tags", [])),
+            )
             for (raw,) in rows
             for work in [json.loads(raw)]
         ]

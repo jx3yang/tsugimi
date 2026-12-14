@@ -23,3 +23,9 @@ The owner requested task updates every 15 minutes. For a time-boxed reporting re
 2026-12-14 · Owner direction and observed practice
 
 The owner chose public visibility and asked to complete local migration first. Check each branch for unmerged work and each checkout for pending edits. Preserve ignored data, checkpoint metadata, move the linked checkouts and main tree, then repair links and rebuild path-dependent tooling. Advance already merged branches by fast-forward only. Verify every checkout, run the combined checks and confirm that the selected remote is accessible before publishing. A connected account in another session may be unavailable locally. Track publication separately from local completion.
+
+## W023 · Assign an owner to the upstream dependency
+
+2026-12-14 · Owner direction and observed practice
+
+The owner prioritized data acquisition before further downstream tuning. Give an agent the smallest real external integration with a verifiable response. Agree on its interface early. In parallel, the integrator exercises the consuming application using a separately authorized input. Report live connectivity, available inputs and actually usable records separately. Here a working lookup and a sizable download still left important field gaps. See [pilot limits](../../docs/anilist.md#offline-anime-pilot).

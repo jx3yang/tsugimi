@@ -34,3 +34,7 @@ The main checkout is tsugimi. Sibling worktrees are tsugimi-catalog, tsugimi-eva
 ## Local MiniLM milestone · 2026-12-14
 
 The [first pinned CPU experiment](retrieval.md#local-minilm-trial) now works through the CLI, HTML and API with --minilm. The default profile stays lexical. Verification passed 94 tests with one expected model skip in the lightweight environment, then all 95 tests with semantic dependencies and local weights. Both configurations passed lint, typing and a clean base wheel install. Real catalog acquisition and independent human evaluation remain pending. Publication is deferred while local work continues.
+
+## Anime acquisition · 2026-12-14
+
+The catalog agent verified a single live AniList lookup for Cowboy Bebop and the lead integrated the CLI. [Offline pilot](anilist.md#offline-anime-pilot) indexed 16 selected Manami titles in .tsugimi/pilot with source links and tags. The alias Attack on Titan resolved to Shingeki no Kyojin. Hybrid search for space bounty hunters returned Cowboy Bebop first. These are functional examples. The semantic verification suite passed 115 tests. Classification and permitted plot coverage remain the next data blockers.
