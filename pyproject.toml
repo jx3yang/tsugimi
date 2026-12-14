@@ -7,6 +7,13 @@ dependencies = ["fastapi", "jinja2", "uvicorn", "python-multipart", "pydantic>=2
 [project.scripts]
 tsugimi = "tsugimi.cli:main"
 
+[project.optional-dependencies]
+semantic = [
+    "numpy>=2",
+    "onnxruntime>=1.23",
+    "tokenizers>=0.21",
+]
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"

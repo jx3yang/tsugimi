@@ -30,3 +30,7 @@ A disposable copy with the page continuity check loosened failed test_restart as
 ## Local migration · 2026-12-14
 
 The main checkout is tsugimi. Sibling worktrees are tsugimi-catalog, tsugimi-eval and tsugimi-retrieval. Preserve the original LAM reference. Recreated the local environment from the lockfile, verified a demo search and passed 91 tests, lint, typing, formatting and clean wheel installation. The existing Starlette deprecation warning remains. Target a public jx3yang/tsugimi repository after authentication is available. Only main is intended for initial publication.
+
+## Local MiniLM milestone · 2026-12-14
+
+The [first pinned CPU experiment](retrieval.md#local-minilm-trial) now works through the CLI, HTML and API with --minilm. The default profile stays lexical. Verification passed 94 tests with one expected model skip in the lightweight environment, then all 95 tests with semantic dependencies and local weights. Both configurations passed lint, typing and a clean base wheel install. Real catalog acquisition and independent human evaluation remain pending. Publication is deferred while local work continues.

@@ -6,7 +6,8 @@ from pathlib import Path
 
 from .catalog import IncompleteRun, refresh
 from .ingest import demo
-from .search import search
+from .minilm import MiniLM
+from .search import SemanticIndex, search
 
 
 def main() -> int:
@@ -27,7 +28,24 @@ def main() -> int:
     find.add_argument("--k", type=int, default=10)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
+    for cmd in (find, serve):
+        cmd.add_argument(
+            "--minilm",
+            type=Path,
+            metavar="DIRECTORY",
+            help="Use hybrid search with local MiniLM weights",
+        )
     args = parser.parse_args()
+    index = None
+    if getattr(args, "minilm", None):
+        try:
+            index = SemanticIndex(MiniLM(args.minilm))
+        except (OSError, ImportError, ValueError):
+            print(
+                "MiniLM unavailable. Install the semantic extra and verify the pinned model files.",
+                file=sys.stderr,
+            )
+            return 4
     try:
         if args.command == "demo":
             print(json.dumps({"release": refresh(args.root, demo(), "demo")}))
@@ -47,13 +65,17 @@ def main() -> int:
             from .web import create_app
 
             uvicorn.run(
-                create_app(args.root),
+                create_app(args.root, index=index),
                 host="127.0.0.1",
                 port=args.port,
                 access_log=False,
             )
         else:
-            print(json.dumps(search(args.root, args.query, args.kind, args.k)))
+            print(
+                json.dumps(
+                    search(args.root, args.query, args.kind, args.k, index=index)
+                )
+            )
         return 0
     except IncompleteRun:
         print(

@@ -25,3 +25,26 @@ ids = lookup.retrieve("a time loop at sea", kind="manga", k=10)
 LocalEncoder takes a Path to an existing trusted model directory. It expects an independently provisioned sentence-transformers environment supporting encode_document and encode_query. It disables remote code, requests local files only and uses CPU. No model or ML dependencies ship with the default package. Test the adapter with approved pinned weights and record model revision, dependency versions, prompts, input recipe and file digests before evaluating real quality. Rebuild the index after changing weights or text preparation. Dimension checks alone cannot verify compatibility.
 
 Run `uv run python -m pytest -q tests/test_retrieval.py` for deterministic vectors, rank fusion, malformed inputs and mocked model loading. These tests do not measure relevance. Persistent vector artifacts, model provenance checks at serving time and throughput tuning remain separate work.
+
+## Local MiniLM trial
+
+The optional semantic extra runs [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41) using the quantized AVX2 ONNX export on CPU. Provisioning and runtime both check the pinned SHA-256 digests in [minilm.py](../src/tsugimi/minilm.py). The runtime uses 256-token truncation, attention-masked mean pooling and 384-dimensional vectors normalized by DenseRetriever. Assets stay in ignored storage. Normal startup never downloads them.
+
+Use the [setup instructions](../README.md#local-semantic-search), then run the following from the checkout.
+
+```sh
+TSUGIMI_CHECK_SEMANTIC=1 scripts/check
+uv run --extra semantic python -m evals.retrieval.demo_compare --model .cache/minilm --paraphrases
+```
+
+The default scripts/check verifies the lightweight install and skips the model-specific test when the runtime or assets are absent. Re-enable the extra after switching profiles.
+
+Four synthetic plot paraphrases on five fictional works yielded the following results on 2026-12-14. Each query has one intended answer. Only four works have descriptions.
+
+| Method | Hit@1 | nDCG@10 |
+|---|---:|---:|
+| Lexical | 0.25 | 0.375 |
+| MiniLM | 1.00 | 1.00 |
+| Hybrid | 1.00 | 1.00 |
+
+These examples verify semantic matching on controlled inputs. They cannot establish relevance on the target catalog, compare model families or calibrate a no-match threshold. Hybrid search can return weak neighbors even for unrelated queries. Exact aliases retain precedence. Title-only records remain eligible for lexical lookup. The web process caches the dense index by release and rebuilds it after a refresh. CLI invocations encode the corpus afresh. Persisted indexes, multilingual coverage and larger-scale latency tests remain open.

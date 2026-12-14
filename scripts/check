@@ -1,10 +1,15 @@
 #!/bin/sh
 set -eu
-uv sync --locked
-uv run --offline ruff format --check src tests evals
-uv run --offline ruff check src tests evals
-uv run --offline mypy src evals
-uv run --offline python -m pytest -q
+if [ "${TSUGIMI_CHECK_SEMANTIC:-0}" = 1 ]; then
+    uv sync --locked --extra semantic
+    test -f .cache/minilm/model.onnx
+else
+    uv sync --locked
+fi
+uv run --no-sync --offline ruff format --check src tests evals scripts/fetch_minilm.py
+uv run --no-sync --offline ruff check src tests evals scripts/fetch_minilm.py
+uv run --no-sync --offline mypy src evals
+uv run --no-sync --offline python -m pytest -q
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 uv build --wheel --out-dir "$scratch"

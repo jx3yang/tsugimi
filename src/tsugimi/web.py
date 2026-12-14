@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from jinja2 import Environment, PackageLoader
 from pydantic import BaseModel, Field
 
-from .search import search, snapshot
+from .search import LexicalRetriever, SemanticIndex, search, snapshot
 
 
 class RequestBody(BaseModel):
@@ -17,7 +17,7 @@ class RequestBody(BaseModel):
     k: int = Field(default=10, ge=1, le=100, strict=True)
 
 
-def create_app(root: Path) -> FastAPI:
+def create_app(root: Path, *, index: SemanticIndex | None = None) -> FastAPI:
     app = FastAPI(title="Tsugimi")
     template = Environment(
         loader=PackageLoader("tsugimi"), autoescape=True
@@ -33,12 +33,14 @@ def create_app(root: Path) -> FastAPI:
     def ready():
         with snapshot(root) as (version, db):
             db.execute("SELECT 1 FROM terms LIMIT 1").fetchone()
+            if index is not None:
+                index.get(version, LexicalRetriever(db))
             return {"release": version}
 
     @app.post("/v1/search")
     def query(body: RequestBody):
         try:
-            return search(root, body.query, body.kind, body.k)
+            return search(root, body.query, body.kind, body.k, index=index)
         except ValueError:
             raise HTTPException(422, "invalid_query")
 
@@ -50,7 +52,9 @@ def create_app(root: Path) -> FastAPI:
     def results(query: str = Form(""), kind: str = Form("all")):
         context = {"query": query, "kind": kind}
         try:
-            return template.render(**context, result=search(root, query, kind))
+            return template.render(
+                **context, result=search(root, query, kind, index=index)
+            )
         except ValueError:
             return HTMLResponse(
                 template.render(

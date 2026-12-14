@@ -4,9 +4,11 @@ import sqlite3
 from contextlib import closing, contextmanager
 from hashlib import sha256
 from pathlib import Path
+from threading import Lock
 
 from .contracts import Document
 from .ingest import normalize
+from .retrieval import DenseRetriever, Encoder, HybridRetriever
 
 
 @contextmanager
@@ -80,7 +82,61 @@ class LexicalRetriever:
         return list(hits.values())
 
 
-def search(root: Path, query: str, kind: str = "all", k: int = 10) -> dict:
+class SemanticIndex:
+    """Cache only vectors. Each request owns its SQLite reader."""
+
+    def __init__(self, encoder: Encoder):
+        self.encoder = encoder
+        self.lock = Lock()
+        self.cached: tuple[str, DenseRetriever] | None = None
+
+    def get(self, version: str, lexical: LexicalRetriever) -> DenseRetriever:
+        with self.lock:
+            if self.cached is None or self.cached[0] != version:
+                self.cached = (
+                    version,
+                    DenseRetriever(lexical.documents(), self.encoder),
+                )
+            return self.cached[1]
+
+
+def search(
+    root: Path,
+    query: str,
+    kind: str = "all",
+    k: int = 10,
+    *,
+    index: SemanticIndex | None = None,
+) -> dict:
     with snapshot(root) as (version, db):
-        hits = LexicalRetriever(db).hits(query, kind, k)
-        return {"release": version, "strategy": "lexical", "hits": hits}
+        lexical = LexicalRetriever(db)
+        if index is None:
+            return {
+                "release": version,
+                "strategy": "lexical",
+                "hits": lexical.hits(query, kind, k),
+            }
+        hits = LexicalRetriever(db, exact_only=True).hits(query, kind, k)
+        if len(hits) < k and re.search(r"[^\W_]", normalize(query)):
+            hybrid = HybridRetriever(lexical, index.get(version, lexical))
+            seen = {h["id"] for h in hits}
+            for wid in hybrid.retrieve(query, kind, k):
+                if wid in seen:
+                    continue
+                raw = db.execute(
+                    "SELECT body FROM works WHERE id=?", (wid,)
+                ).fetchone()[0]
+                work = json.loads(raw)
+                hits.append(
+                    {
+                        **{
+                            field: work[field]
+                            for field in ("id", "title", "year", "kind", "source")
+                        },
+                        "match": "hybrid",
+                        "rank": len(hits) + 1,
+                    }
+                )
+                if len(hits) == k:
+                    break
+        return {"release": version, "strategy": "hybrid", "hits": hits}

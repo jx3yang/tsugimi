@@ -44,3 +44,17 @@ An incomplete run exits with status 3. Supply the remaining pages with the same 
 See the [blind review rehearsal](docs/experiments.md#runnable-pilot-rehearsal), [refresh constraints](docs/catalog.md) and [retriever contracts](docs/retrieval.md) for details.
 
 Try the [experimental Jev comparison](docs/experiments.md#experimental-typesafe-jev-decisions) with `uv run python -m evals.retrieval.jev_demo`. Default execution uses a local mock and requires no credential.
+
+## Local semantic search
+
+The optional CPU profile combines keyword and vector rankings. From the repository root, install the extra and provision verified model files once. The first two commands require download access on a fresh checkout.
+
+```sh
+uv sync --locked --extra semantic
+uv run --extra semantic python scripts/fetch_minilm.py
+uv run --extra semantic tsugimi demo
+uv run --extra semantic tsugimi search 'plant scientist intercepts mysterious transmissions' --minilm .cache/minilm --k 1
+uv run --extra semantic tsugimi serve --minilm .cache/minilm
+```
+
+The existing workspace already has these assets. After installation, use `.venv/bin/tsugimi serve --minilm .cache/minilm` without network access. Omit --minilm for lexical search. See [local model verification](docs/retrieval.md#local-minilm-trial) for the benchmark and test commands.

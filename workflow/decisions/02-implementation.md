@@ -29,3 +29,9 @@ When asked to explore a metered dependency, check the provider contract and buil
 2026-12-14 · Observed practice
 
 The owner selected a new product name before the first remote push. Update distribution, imports, entry points, UI, diagrams, lockfile and docs together. Preserve historical reference names and keep old local data accessible through an explicit path. Keep the checkout path stable while other worktrees depend on it. Confirm a clean wheel install and the documented CLI examples before publication. Report local verification and remote publication separately.
+
+## W022 · Verify optional capabilities independently
+
+2026-12-14 · Observed practice
+
+A new optional runtime can silently become required if developers only test fully provisioned environments. Verify the minimal and expanded installations separately, record intentional skips and run at least one real integration case against a versioned artifact. Separate asset provisioning from runtime to keep repeated checks offline. This costs a second install and test pass. The [two-profile checks](../../scripts/check) caught an HTML assertion that matched placeholder text instead of result links.
