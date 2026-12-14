@@ -1,6 +1,7 @@
-"""Offline source adapter. No live or bulk access."""
+"""Fixture pages and a transport-independent, lookup-only AniList adapter."""
 
 import unicodedata
+from collections.abc import Callable
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -136,3 +137,41 @@ def demo() -> list[dict]:
 
 # Verified synthetic crosswalk, keyed by source identity and medium.
 EXTRA = {("ANIME", 1): ["Harbor of Glass"]}
+
+_LOOKUP = """
+query Lookup($type: MediaType!, $id: Int!) {
+  Media(type: $type, id: $id) {
+    id type title { english romaji native } synonyms
+    isAdult description(asHtml: false) genres seasonYear startDate { year }
+  }
+}
+"""
+
+
+class AniList:
+    """Transport posts GraphQL JSON and returns decoded JSON or raises."""
+
+    def __init__(self, transport: Callable[[dict], dict]) -> None:
+        self.transport = transport
+
+    def lookup(self, kind: str, source_id: int) -> Record | None:
+        if (
+            kind not in ("anime", "manga")
+            or type(source_id) is not int
+            or not 1 <= source_id <= 2**31 - 1
+        ):
+            raise ValueError("invalid lookup")
+        variables = {"type": kind.upper(), "id": source_id}
+        result = self.transport({"query": _LOOKUP, "variables": variables})
+        data = result.get("data") if isinstance(result, dict) else None
+        if not isinstance(data, dict) or result.get("errors") or "Media" not in data:
+            raise ValueError("invalid AniList response")
+        if data["Media"] is None:
+            return None
+        record = Record.model_validate(data["Media"])
+        if record.type != kind.upper() or record.id != source_id:
+            raise ValueError("lookup identity mismatch")
+        return record
+
+    def fetch_page(self, kind: str, page: int) -> Page:
+        raise PermissionError("AniList bulk ingestion is disabled")
