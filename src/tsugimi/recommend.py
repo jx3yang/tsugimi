@@ -11,7 +11,7 @@ from .channels import SemanticChannel
 from .franchise import families
 from .ingest import normalize
 from .intent import Intent, canonical, parse
-from .lexical import LexicalRetriever
+from .lexical import LexicalRetriever, StemmedPlots
 from .rerank import PairScorer, rerank
 
 _SKIP = {
@@ -51,6 +51,7 @@ class Ranker:
         method: str = "metadata",
         channel: SemanticChannel | None = None,
         scorer: PairScorer | None = None,
+        stem: bool = False,
     ):
         if method not in {"metadata", "dense", "hybrid"} or (
             method != "metadata" and channel is None
@@ -58,6 +59,7 @@ class Ranker:
             raise ValueError("Ranking method needs a compatible channel")
         self.method = method
         self.scorer = scorer
+        self.stem = stem
         self.channel = channel if method != "metadata" else None
         self.db = db
         rows = db.execute(
@@ -158,6 +160,14 @@ class Ranker:
                 # Fuse free-text channels by rank; FTS scores and cosine have different scales.
                 lexical = LexicalRetriever(self.db).retrieve(query, kind, 100)
                 scores = {i: 1 / (60 + r) for r, i in enumerate(lexical, 1)}
+                # Take the better lexical rank once per work across both analyzers.
+                stemmed = (
+                    StemmedPlots(self.db).retrieve(query, kind, 100)
+                    if self.stem
+                    else []
+                )
+                for r, i in enumerate(stemmed, 1):
+                    scores[i] = max(scores.get(i, 0), 1 / (60 + r))
                 for r, i in enumerate(nlargest(100, dense, key=dense.__getitem__), 1):
                     scores[i] = scores.get(i, 0) + 1 / (60 + r)
         best: dict[int, tuple[float, int]] = {}

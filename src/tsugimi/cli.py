@@ -49,6 +49,11 @@ def main() -> int:
     research.add_argument("--model", type=Path, default=Path(".cache/minilm"))
     research.add_argument("--enrichment", type=Path)
     research.add_argument("--cross", type=Path)
+    research.add_argument(
+        "--stem",
+        action="store_true",
+        help="Also match English plot word stems in hybrid retrieval",
+    )
     research.add_argument("--k", type=int, default=10)
     update = commands.add_parser(
         "refresh-fixture", help="Stage synthetic pages and publish when complete"
@@ -119,6 +124,7 @@ def main() -> int:
                                 args.model,
                                 args.enrichment,
                                 args.cross,
+                                stem=args.stem,
                             ),
                         ),
                     }

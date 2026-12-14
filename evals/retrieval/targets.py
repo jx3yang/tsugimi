@@ -46,10 +46,15 @@ if __name__ == "__main__":
     p.add_argument("database", type=Path)
     p.add_argument("queries", type=Path)
     p.add_argument("--cross", type=Path)
+    p.add_argument("--stem", action="store_true")
     args = p.parse_args()
     print(
         json.dumps(
-            run(args.database, args.queries, Settings("hybrid", cross=args.cross)),
+            run(
+                args.database,
+                args.queries,
+                Settings("hybrid", cross=args.cross, stem=args.stem),
+            ),
             indent=2,
         )
     )

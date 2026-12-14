@@ -46,3 +46,7 @@ The separate ten-prompt plot test asks for a specific title. Only that ID is rel
 | Hybrid plus cross-encoder | 6/10 | 9/10 | 0.769 |
 
 Hybrid missed the intended dungeon-cooking title in the first 100 results. The extra ranking stage demoted one correct first result. Both are regression candidates. The [ten-request review sample](../evals/retrieval/examples/recommend-smoke.jsonl) yielded 358 blind cards across six methods. The sample covers similar titles, genre filters and plot descriptions. No reviewer grades are included. Keep its scores separate from the independently collected golden dataset.
+
+## Optional English stemming
+
+Add --stem to the targets command or to research-search --method hybrid. A temporary SQLite Porter index matches inflected English synopsis terms. Use the better lexical rank from the regular and stemmed searches once per item before fusion. On the same development set, the dungeon-cooking target moved from outside the first 100 to rank 12, then rank eight with the cross-encoder. Hybrid nDCG@10 dropped to 0.776, while hybrid with cross ranking reached 0.788 and hit all ten targets within ten. This experiment stays opt-in. The original blind capture used no stemming.

@@ -75,3 +75,43 @@ class LexicalRetriever:
                 "lexical",
             )
         return list(hits.values())
+
+
+class StemmedPlots:
+    """English word variants on a private immutable research reader."""
+
+    def __init__(self, db: sqlite3.Connection):
+        self.db = db
+        if not db.execute(
+            "SELECT 1 FROM sqlite_temp_master WHERE name='plot_terms'"
+        ).fetchone():
+            db.execute("SAVEPOINT build_plot_terms")
+            try:
+                db.execute(
+                    "CREATE VIRTUAL TABLE temp.plot_terms USING fts5(body, tokenize='porter unicode61')"
+                )
+                db.execute(
+                    "INSERT INTO temp.plot_terms(rowid,body) SELECT id,json_extract(body,'$.description') FROM works"
+                )
+
+            except sqlite3.Error:
+                db.execute("ROLLBACK TO build_plot_terms")
+                raise
+            finally:
+                db.execute("RELEASE build_plot_terms")
+
+    def retrieve(self, query: str, kind: str, k: int) -> list[int]:
+        tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", normalize(query))))[:32]
+        if not tokens:
+            return []
+        phrase = " OR ".join(f'"{token}"' for token in tokens)
+        return [
+            i
+            for (i,) in self.db.execute(
+                """
+            SELECT plot_terms.rowid FROM temp.plot_terms JOIN works ON works.id=plot_terms.rowid
+            WHERE plot_terms MATCH ? AND (?='all' OR works.kind=?) ORDER BY rank,plot_terms.rowid LIMIT ?
+            """,
+                (phrase, kind, kind, k),
+            )
+        ]

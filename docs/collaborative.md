@@ -1,6 +1,6 @@
 # Offline collaborative neighbors
 
-C10–C13 · The [prototype](../evals/retrieval/collaborative.py) reads a local ratings snapshot and computes signed similarities to one anime. It makes no network or model calls. Only synthetic inputs were tested. Use permitted, pseudonymous data for offline experiments and keep inputs and outputs private. See [behavioral data prerequisites](recsys.md) before considering product use.
+C10–C13 · The [prototype](../evals/retrieval/collaborative.py) reads a local ratings snapshot and computes signed similarities to one anime. It makes no network or model calls. See the [real snapshot pilot](feedback-sources.md#local-pilot) for a separate test. Use permitted, pseudonymous data for offline experiments and keep inputs and outputs private. See [behavioral data prerequisites](recsys.md) before considering product use.
 
 ```sh
 .venv/bin/python -m evals.retrieval.collaborative /private/ratings.csv --seed 42 --limit 20

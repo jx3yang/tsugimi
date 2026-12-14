@@ -35,8 +35,11 @@ class Settings:
     model: Path = Path(".cache/minilm")
     enrichment: Path | None = None
     cross: Path | None = None
+    stem: bool = False
 
     def ranker(self, db: sqlite3.Connection, database: Path) -> Ranker:
+        if self.stem and self.method != "hybrid":
+            raise ValueError("Stemming requires hybrid retrieval")
         if self.method == "metadata":
             if self.enrichment or self.vectors or self.cross:
                 raise ValueError("Use dense or hybrid for semantic inputs")
@@ -57,7 +60,9 @@ class Settings:
             raise RuntimeError(
                 "Check semantic dependencies, local weights and catalog-matched inputs"
             ) from exc
-        return Ranker(db, method=self.method, channel=channel, scorer=scorer)
+        return Ranker(
+            db, method=self.method, channel=channel, scorer=scorer, stem=self.stem
+        )
 
 
 def query_index(
@@ -74,6 +79,7 @@ def query_index(
             settings.method != "metadata"
             or settings.enrichment
             or settings.vectors
+            or settings.stem
             or settings.cross
         ):
             if lexical:

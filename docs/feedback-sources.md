@@ -21,3 +21,48 @@ The strongest fit is [svanoo’s MyAnimeList dataset v2](https://www.kaggle.com/
 | [Stoicstatic, MAL Top 10k v5](https://www.kaggle.com/api/v1/datasets/view/stoicstatic/mal-top-10k-anime-details) · CC0 | The publisher reports about 45k recommendations and 85k reviews from October 2020. This overlaps the same upstream community and cannot serve as an independent second panel. |
 
 The alternative sources above were checked through publisher metadata and dataset cards only. The license labels describe uploader declarations. Underlying MAL terms and rights to republish or train on contributor content remain unverified. Keep the isolated table local, preserve source attribution and verify permitted use before redistribution, training or deployment. No live MAL scraping was performed.
+
+## Local pilot
+
+The [Cooper Union v1 dataset](https://www.kaggle.com/datasets/CooperUnion/anime-recommendations-database) publishes randomized user IDs, MAL IDs and 1–10 ratings. The [listing](https://www.kaggle.com/api/v1/datasets/view/CooperUnion/anime-recommendations-database) specifies -1 for watched without a rating and labels the upload CC0. The ratings file actually contains 7,813,737 rows, 73,515 distinct pseudonyms, 11,200 IDs, 1,476,496 unrated views and seven repeated user-item rows. The listing describes a larger universe. Of the observed IDs 7,571 map to the filtered research index. No usernames, review text or profiles were downloaded. Keep the pseudonymous archive private.
+
+Reproduce from the project root after creating the [research index and vectors](vectors.md), the [synthetic queries](benchmark-generation.md) and the [teacher input](teacher.md). Keep all evidence private. The following downloads target individual files only. Reuse existing verified files if present.
+
+```sh
+umask 077
+mkdir -p .cache/ratings
+cd .cache/ratings
+curl -fLsS 'https://www.kaggle.com/api/v1/datasets/download/CooperUnion/anime-recommendations-database/rating.csv?datasetVersionNumber=1' -o ratings.zip
+curl -fLsS 'https://www.kaggle.com/api/v1/datasets/download/svanoo/myanimelist-dataset/anime_anime.csv?datasetVersionNumber=2' -o pairs.zip
+unzip -p pairs.zip anime_anime.csv >anime_anime.csv
+cd ../..
+py=.venv/bin/python
+db=.tsugimi/research.sqlite
+pairs=.cache/ratings/anime_anime.csv
+"$py" -m evals.retrieval.ratings_snapshot .cache/ratings/ratings.zip --mal-id 16498 > .tsugimi/aot-overlap.json
+"$py" -m evals.retrieval.feedback "$db" "$pairs" .tsugimi/benchmark.jsonl --weak .tsugimi/community.jsonl > .tsugimi/community-report.json
+"$py" -m evals.retrieval.triage "$db" "$pairs" .tsugimi/aot-overlap.json .tsugimi/teacher-v1.jsonl > .tsugimi/triage.jsonl
+```
+
+Use a fresh --weak output name on replay. The pinned ratings reader discards all copies of repeated pairs. It uses [user-centered cosine](collaborative.md) for a single seed, skips profiles outside 3–200 explicit scores, requires 50 informative co-raters, and shrinks by n/(n+100). The degree cap excluded 8,638 profiles. The data lacks timestamps for a temporal split. This is historical audience analysis only.
+
+For Attack on Titan, 2,377 neighbors passed the support cutoff. Kabaneri has 101 direct recommendations but a signed rating similarity of −0.083 across 1,473 informative co-raters. Nichijou has no observed direct suggestion in the filtered graph yet scores +0.187 across 1,421 co-raters. Similar viewing preferences and similar stories answer different questions. A negative value does not establish a negative recommendation.
+
+## Observed-vote evaluation
+
+Use only single-reference cases. Require three recommendations per edge and at least five distinct other families per seed. The run produced 1,418 weak observations across 119 of 2,500 eligible queries (4.76%). For each family take its highest log2(1 + votes) gain and count it once. Truncate at ten, discount by log2(rank + 1), and normalize against the ideal observed ordering. Unknown pairs have no observed gain. Never export them as explicit dislikes. The rankers cannot read the evaluation graph. BM25 is the unfiltered diagnostic.
+
+| Method | Observed-vote nDCG@10 |
+|---|---:|
+| BM25 | 0.0042 |
+| Metadata | 0.3115 |
+| MiniLM | 0.1085 |
+| Hybrid | 0.3137 |
+
+The hybrid-minus-metadata effect was +0.0023 with a 95% paired bootstrap interval of [−0.0184, +0.0234] resampling the 119 seed families 10,000 times, seed 42. This estimate applies to a popular, older subset. It provides no clear reason to promote hybrid. The score measures recovery of recorded recommendations. It does not estimate human satisfaction or cover genre and multi-reference intent.
+
+## Building a human benchmark
+
+Freeze the weak observations separately. For each real request pool diverse top results, direct suggestions and plausible hard negatives. Run an independent model blinded to method and counts. Store prompt, model, inputs, uncertainty and disagreement. Join the signals for sampling, then hide them again from reviewers. Sample agreement cases as well as conflicts to avoid bias. Require two independent human grades and adjudication for the human test split. Split seed families and mirrored edges together before using any weak labels for training. If a ranker later consumes the recommendation graph, evaluate it on disjoint evidence.
+
+The [local model](teacher.md) failed the seven-pair discrimination check. Three voted candidates got zero and two triggered abstentions. Keep these votes for error analysis only. Triage leaves every human grade null. Do not teach or evaluate a ranker against a model that has failed its controls.

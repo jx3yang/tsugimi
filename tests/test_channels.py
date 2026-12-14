@@ -122,3 +122,20 @@ def test_capture_isolates_expansion_and_keeps_reference_out(tmp_path):
             assert not {2, 4}.intersection(ids)
     assert channel.themes == {2: ("adventure",)}
     assert summarize([1, 11, None])["ndcg@10"] == pytest.approx(1 / 3)
+
+
+def test_english_word_variants_respect_medium(tmp_path):
+    from tsugimi.lexical import StemmedPlots
+
+    db, _ = sample(tmp_path)
+    db.execute(
+        "update works set body=json_set(body,'$.description','Cooking a meal') where id=2"
+    )
+    db.execute(
+        "update works set kind='manga',body=json_set(body,'$.description','A cook') where id=4"
+    )
+    db.commit()
+    plots = StemmedPlots(db)
+    assert plots.retrieve("cook", "anime", 100) == [2]
+    assert plots.retrieve("cook", "manga", 100) == [4]
+    assert plots.retrieve("!!!", "anime", 100) == []

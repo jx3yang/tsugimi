@@ -117,3 +117,7 @@ After [building the research database](docs/mal-bulk.md#build-the-local-research
 ```
 
 The default stays metadata-based until we have human relevance evidence. Optional [Qwen theme selection](docs/enrich.md) and [cross-encoder ranking](docs/cross.md) run locally. See [comparison commands and results](docs/semantic-evaluation.md) to reproduce the tests and prepare a blind review.
+
+### Community feedback
+
+The [source audit and reproducible experiment](docs/feedback-sources.md) compare direct recommendations, [shared ratings](docs/collaborative.md) and [experimental model grades](docs/teacher.md). Keep these signals out of the independent [human review](docs/research-review.md).

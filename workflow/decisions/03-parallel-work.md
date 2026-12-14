@@ -55,3 +55,9 @@ A live example motivated a regression test. Independent contributors froze input
 2026-12-14 · Observed practice
 
 Parallel contributors built local artifacts while the integrator tested their interfaces on small fixtures. Keep an unchanged baseline, capture each optional stage separately and check the combined path on real inputs. A coverage test can pass while the ordering gets worse. Record failures and label cases used during debugging as development evidence. Separate operational readiness, measured effect and the decision to change defaults. See [comparison results](../../docs/semantic-evaluation.md#local-results).
+
+## W028 · Separate evidence collection from adjudication
+
+2026-12-14 · Owner direction and observed practice
+
+The owner asked for independent external research alongside implementation. Assign separate owners to source verification, aggregation and model judgments. Keep the judge blind to the other inputs, compare outputs only after capture, and include both likely positives and controls. Test whether a judge discriminates between them before scaling. Record failed probes and preserve unknowns. Human acceptance remains separate. See [pilot evidence](../../docs/feedback-sources.md#building-a-human-benchmark).
