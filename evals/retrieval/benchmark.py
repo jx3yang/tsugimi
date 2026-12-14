@@ -12,6 +12,7 @@ from time import perf_counter
 
 from tsugimi.ingest import normalize
 from tsugimi.recommend import Ranker
+from tsugimi.research import Settings
 
 
 def evaluate(engine: Ranker, cases: list[dict]) -> dict:
@@ -95,28 +96,35 @@ def evaluate(engine: Ranker, cases: list[dict]) -> dict:
     }
 
 
-def _run(database: Path, cases: list[dict]) -> dict:
+def _run(database: Path, cases: list[dict], settings: Settings) -> dict:
     with closing(
         sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
     ) as db:
-        return evaluate(Ranker(db), cases)
+        return evaluate(settings.ranker(db, database), cases)
 
 
-def benchmark(database: Path, cases: list[dict], workers: int = 1) -> dict:
+def benchmark(
+    database: Path,
+    cases: list[dict],
+    workers: int = 1,
+    settings: Settings | None = None,
+) -> dict:
     if (
         not cases
         or len({r["qid"] for r in cases}) != len(cases)
         or len({normalize(r["query"]) for r in cases}) != len(cases)
     ):
         raise ValueError("Expected unique, nonempty synthetic suite")
+    settings = settings or Settings()
     if workers == 1:
-        return _run(database, cases)
+        return _run(database, cases, settings)
     start = perf_counter()
     counts: Counter[str] = Counter()
     errors: dict[str, list[str]] = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:
         futures = [
-            pool.submit(_run, database, cases[i::workers]) for i in range(workers)
+            pool.submit(_run, database, cases[i::workers], settings)
+            for i in range(workers)
         ]
         for future in futures:
             result = future.result()
@@ -137,16 +145,33 @@ if __name__ == "__main__":
     parser.add_argument("database", type=Path)
     parser.add_argument("queries", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
+    parser.add_argument(
+        "--method", choices=("metadata", "dense", "hybrid"), default="metadata"
+    )
+    parser.add_argument("--vectors", type=Path)
+    parser.add_argument("--model", type=Path, default=Path(".cache/minilm"))
+    parser.add_argument("--enrichment", type=Path)
     args = parser.parse_args()
     report = benchmark(
         args.database,
         [json.loads(line) for line in args.queries.read_text().splitlines()],
         args.workers,
+        Settings(args.method, args.vectors, args.model, args.enrichment),
     )
+    report["method"] = args.method
     for key, path in (
         ("catalog_sha256", args.database),
         ("queries_sha256", args.queries),
+        (
+            "vectors_sha256",
+            (args.vectors or args.database.with_name("vectors.npz"))
+            if args.method != "metadata"
+            else None,
+        ),
+        ("enrichment_sha256", args.enrichment),
     ):
+        if path is None:
+            continue
         with path.open("rb") as f:
             report[key] = file_digest(f, "sha256").hexdigest()
     print(json.dumps(report, indent=2))

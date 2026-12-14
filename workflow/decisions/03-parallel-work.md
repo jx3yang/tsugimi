@@ -49,3 +49,9 @@ The owner challenged the pause after a small pilot and requested parallel acquis
 2026-12-14 · Owner direction and observed practice
 
 A live example motivated a regression test. Independent contributors froze inputs and expectations while the integrator built the behavior. The owner revised a proposed exclusion into a bounded preference. Preserve the fixture, change the assertion, demonstrate the failing case and rerun the same suite. Add an independent example for assumptions shared between the implementation and evaluator. In this case an inspection found an incorrect grouping that a self-consistency check could never detect. See [verification notes](../../docs/benchmark-generation.md#run-the-structural-checks).
+
+## W027 · Evaluate an optional stage independently before enabling it
+
+2026-12-14 · Observed practice
+
+Parallel contributors built local artifacts while the integrator tested their interfaces on small fixtures. Keep an unchanged baseline, capture each optional stage separately and check the combined path on real inputs. A coverage test can pass while the ordering gets worse. Record failures and label cases used during debugging as development evidence. Separate operational readiness, measured effect and the decision to change defaults. See [comparison results](../../docs/semantic-evaluation.md#local-results).

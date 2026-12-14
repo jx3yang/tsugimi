@@ -7,10 +7,12 @@ import sqlite3
 from collections import Counter, defaultdict
 from heapq import nlargest
 
+from .channels import SemanticChannel
 from .franchise import families
 from .ingest import normalize
 from .intent import Intent, canonical, parse
 from .lexical import LexicalRetriever
+from .rerank import PairScorer, rerank
 
 _SKIP = {
     "award winning",
@@ -41,13 +43,30 @@ def _prior(work: dict) -> float:
 
 
 class Ranker:
-    def __init__(self, db: sqlite3.Connection, kind: str = "all"):
+    def __init__(
+        self,
+        db: sqlite3.Connection,
+        kind: str = "all",
+        *,
+        method: str = "metadata",
+        channel: SemanticChannel | None = None,
+        scorer: PairScorer | None = None,
+    ):
+        if method not in {"metadata", "dense", "hybrid"} or (
+            method != "metadata" and channel is None
+        ):
+            raise ValueError("Ranking method needs a compatible channel")
+        self.method = method
+        self.scorer = scorer
+        self.channel = channel if method != "metadata" else None
         self.db = db
         rows = db.execute(
             "SELECT body FROM works WHERE ?='all' OR kind=? ORDER BY id", (kind, kind)
         )
         works = [json.loads(r) for (r,) in rows]
         self.works = {w["id"]: w for w in works}
+        if self.channel and not self.works.keys() <= self.channel.positions.keys():
+            raise ValueError("Incomplete vector coverage")
         self.family = families(works)
         self.aliases: dict[str, set[int]] = defaultdict(set)
         self.features: dict[int, set[str]] = {}
@@ -61,6 +80,7 @@ class Ranker:
             if w.get("format") == "TV" and w.get("year") and i not in self.upcoming:
                 group = self.family[i]
                 first[group] = min(first.get(group, (9999, i)), (w["year"], i))
+        self.first_tv = {group: wid for group, (_, wid) in first.items()}
         genres = {}
         freq: Counter[str] = Counter()
         for wid, w in self.works.items():
@@ -88,7 +108,20 @@ class Ranker:
                 self.postings[t].append((wid, vector[t]))
             self.vectors[wid] = vector
 
-    def _rank(self, plan: Intent, kind: str, k: int) -> list[dict]:
+    def _entry(self, i: int) -> int:
+        work = self.works[i]
+        anchor = self.first_tv.get(self.family[i], i)
+        if i == anchor or work.get("format") not in {"SPECIAL", "OVA", "TV"}:
+            return i
+        title = normalize(work["title"])
+        base = normalize(self.works[anchor]["title"])
+        if len(base) < 4 or not title.startswith((base + " ", base + ":")):
+            return i
+        if work.get("format") == "TV" and not _SEQUEL.search(title):
+            return i
+        return anchor
+
+    def _rank(self, plan: Intent, kind: str, k: int, query: str) -> list[dict]:
         if plan.unresolved or (plan.mode == "similar" and not plan.references):
             return []
         banned = {self.family[i] for i in plan.references}
@@ -105,21 +138,40 @@ class Ranker:
             seed: Counter[str] = Counter()
             for wid in plan.references:
                 seed.update(self.vectors[wid])
-            for t, value in seed.items():
+            for t, value in seed.items() if self.method != "dense" else []:
                 weight = value / len(plan.references)
                 for i, v in self.postings[t]:
                     scores[i] = scores.get(i, 0.0) + weight * v
         else:
             scores = dict.fromkeys(self.works if eligible is None else eligible, 0.0)
+        if self.channel:
+            dense = self.channel.score(query, plan)
+            if self.method == "dense" and dense:
+                scores = dense
+            elif plan.mode == "similar":
+                scores = {
+                    i: 0.65 * scores.get(i, 0.0) + 0.35 * d for i, d in dense.items()
+                }
+            elif plan.mode == "discover":
+                scores = {i: 0.30 * dense.get(i, 0.0) for i in scores}
+            else:
+                # Fuse free-text channels by rank; FTS scores and cosine have different scales.
+                lexical = LexicalRetriever(self.db).retrieve(query, kind, 100)
+                scores = {i: 1 / (60 + r) for r, i in enumerate(lexical, 1)}
+                for r, i in enumerate(nlargest(100, dense, key=dense.__getitem__), 1):
+                    scores[i] = scores.get(i, 0) + 1 / (60 + r)
         best: dict[int, tuple[float, int]] = {}
         future: dict[int, tuple[float, int]] = {}
         for i, s in scores.items():
             if (eligible is not None and i not in eligible) or i in blocked:
                 continue
+            if i not in self.works:
+                continue
             family = self.family[i]
             if family in banned or (kind != "all" and self.works[i]["kind"] != kind):
                 continue
-            candidate = (s + self.prior[i], -i)
+            prior = self.prior[i] if plan.mode != "search" else 0
+            candidate = (s + prior, -i)
             pool = future if i in self.upcoming else best
             if family not in pool or candidate > pool[family]:
                 pool[family] = candidate
@@ -137,9 +189,15 @@ class Ranker:
             if position >= k:
                 break
             ranked.insert(position, preview)
+        prefer_entry = plan.mode == "search" and not re.search(
+            r"\b(seasons?|sequels?|parts?|recaps?|specials?|ova|movies?|films?)\b",
+            normalize(query),
+        )
         hits: list[dict] = []
         for score, negative in ranked[:k]:
             i = -negative
+            if prefer_entry and i not in self.upcoming:
+                i = self._entry(i)
             w = self.works[i]
             why = list(plan.include)
             if plan.references:
@@ -155,6 +213,7 @@ class Ranker:
                         field: w[field]
                         for field in ("id", "title", "year", "kind", "source")
                     },
+                    **({"matched_work_id": -negative} if i != -negative else {}),
                     "rank": len(hits) + 1,
                     "match": plan.mode,
                     "upcoming": i in self.upcoming,
@@ -172,15 +231,23 @@ class Ranker:
         ):
             raise ValueError("Invalid request")
         plan = parse(query, self.aliases)
-        if plan.mode in {"similar", "discover"}:
-            return {
+        if plan.mode in {"similar", "discover"} or (
+            self.channel and plan.mode == "search" and re.search(r"[^\W_]", query)
+        ):
+            result: dict = {
                 "strategy": plan.mode,
+                "method": self.method,
+                "expansion": self.channel.expand(plan) if self.channel else [],
                 "references": list(plan.references),
                 "unresolved": list(plan.unresolved),
                 "include": list(plan.include),
                 "exclude": list(plan.exclude),
-                "hits": self._rank(plan, kind, k),
+                "hits": self._rank(plan, kind, max(k, 30) if self.scorer else k, query),
             }
+            if self.scorer:
+                rerank(self.scorer, self.works, result, plan, query)
+                result["hits"] = result["hits"][:k]
+            return result
 
         return {
             "strategy": "lexical",

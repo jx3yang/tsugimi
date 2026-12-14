@@ -10,7 +10,7 @@ This is the project’s working history of collaboration between the owner and A
 |---|---|---|
 | Conception and design | [W001–W012](decisions/01-conception-and-design.md) | Initial design recorded. Owner directions, observed practices and proposals are distinguished below. |
 | Implementation | [W013–W015, W019–W020, W022](decisions/02-implementation.md) | First runnable path, mutation test and environment diagnosis and metered experiments |
-| Parallel implementation | [W016–W018, W021, W023–W026](decisions/03-parallel-work.md) | Three isolated workstreams, combined verification and reporting |
+| Parallel implementation | [W016–W018, W021, W023–W027](decisions/03-parallel-work.md) | Three isolated workstreams, combined verification and reporting |
 
 Add a phase file when work actually enters a new phase. Continue through implementation, integration, evaluation, deployment, final acceptance and retrospective. Capture reversals, rejected approaches and unsuccessful trials. Do not prefill outcomes.
 

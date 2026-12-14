@@ -105,3 +105,15 @@ After building the local research index, try these requests.
 ```
 
 Use --lexical to replay the original BM25 behavior. A direct title query still prioritizes exact matches. Recommendation requests exclude reference franchises and show shared traits. Upcoming titles can appear in a limited number of positions. The CLI, API and browser route queries with the same [ranking rules](docs/retrieval.md#recommendation-ranking). The research catalog stays CLI-only. See the [10,000-query benchmark](docs/benchmark-generation.md) for generation and evaluation.
+
+### Semantic search on the research catalog
+
+After [building the research database](docs/mal-bulk.md#build-the-local-research-index) and [installing the local encoder](docs/retrieval.md#local-minilm-trial), build [catalog vectors](docs/vectors.md) once.
+
+```sh
+.venv/bin/python scripts/build_vectors.py .tsugimi/research.sqlite .cache/minilm .tsugimi/vectors.npz --workers 4
+.venv/bin/tsugimi research-search 'i want some animes like attack on titan' --method hybrid
+.venv/bin/tsugimi research-search 'a crew of bounty hunters chases criminals across the solar system' --method dense
+```
+
+The default stays metadata-based until we have human relevance evidence. Optional [Qwen theme selection](docs/enrich.md) and [cross-encoder ranking](docs/cross.md) run locally. See [comparison commands and results](docs/semantic-evaluation.md) to reproduce the tests and prepare a blind review.

@@ -1,0 +1,10 @@
+{"qid":"s1","query":"i want some animes like attack on titan","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"s2","query":"anime like Death Note and Steins;Gate","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"s3","query":"anime like Naruto, One Piece and Bleach","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"s4","query":"something similar to Frieren","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"s5","query":"anime like Cowboy Bebop without romance","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"s6","query":"anime like Dungeon Meshi","kind":"anime","split":"smoke","task":"similar"}
+{"qid":"d1","query":"anime that is shonen, adventure","kind":"anime","split":"smoke","task":"discover"}
+{"qid":"d2","query":"mystery and suspense anime without horror","kind":"anime","split":"smoke","task":"discover"}
+{"qid":"p1","query":"a group of children planning an escape from an orphanage","kind":"anime","split":"smoke","task":"plot"}
+{"qid":"p2","query":"a former soldier learns to express emotions by writing letters for others","kind":"anime","split":"smoke","task":"plot"}

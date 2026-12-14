@@ -3,13 +3,15 @@
 import os
 import sqlite3
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .catalog import write_index
+from .channels import SemanticChannel
 from .coverage import select
 from .lexical import LexicalRetriever
-from .recommend import route
+from .recommend import Ranker, route
 
 
 def build(root: Path, data: dict, *, mal: Path | None = None) -> dict:
@@ -26,9 +28,59 @@ def build(root: Path, data: dict, *, mal: Path | None = None) -> dict:
     return stats
 
 
-def query_index(root: Path, query: str, k: int, *, lexical: bool = False) -> dict:
+@dataclass(frozen=True)
+class Settings:
+    method: str = "metadata"
+    vectors: Path | None = None
+    model: Path = Path(".cache/minilm")
+    enrichment: Path | None = None
+    cross: Path | None = None
+
+    def ranker(self, db: sqlite3.Connection, database: Path) -> Ranker:
+        if self.method == "metadata":
+            if self.enrichment or self.vectors or self.cross:
+                raise ValueError("Use dense or hybrid for semantic inputs")
+            return Ranker(db)
+        try:
+            channel = SemanticChannel.open(
+                database,
+                self.vectors or database.with_name("vectors.npz"),
+                self.model,
+                self.enrichment,
+            )
+            scorer = None
+            if self.cross:
+                from .cross import CrossEncoder
+
+                scorer = CrossEncoder(self.cross)
+        except (ImportError, OSError, ValueError) as exc:
+            raise RuntimeError(
+                "Check semantic dependencies, local weights and catalog-matched inputs"
+            ) from exc
+        return Ranker(db, method=self.method, channel=channel, scorer=scorer)
+
+
+def query_index(
+    root: Path,
+    query: str,
+    k: int,
+    *,
+    lexical: bool = False,
+    settings: Settings = Settings(),
+) -> dict:
     uri = (root / "research.sqlite").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
+        if (
+            settings.method != "metadata"
+            or settings.enrichment
+            or settings.vectors
+            or settings.cross
+        ):
+            if lexical:
+                raise ValueError("Conflicting retrieval methods")
+            return settings.ranker(db, root / "research.sqlite").query(
+                query, "anime", k
+            )
         if not lexical and (result := route(db, query, "anime", k)) is not None:
             return result
         return {

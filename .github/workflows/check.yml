@@ -17,3 +17,5 @@ jobs:
           version: '0.13.15'
           python-version: ${{ matrix.python }}
       - run: scripts/check
+        env:
+          TSUGIMI_CHECK_SEMANTIC: ${{ matrix.python == '3.14' && 'deps' || '0' }}

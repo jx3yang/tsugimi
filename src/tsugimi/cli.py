@@ -42,6 +42,13 @@ def main() -> int:
     research.add_argument(
         "--lexical", action="store_true", help="Use the BM25 baseline"
     )
+    research.add_argument(
+        "--method", choices=("metadata", "dense", "hybrid"), default="metadata"
+    )
+    research.add_argument("--vectors", type=Path)
+    research.add_argument("--model", type=Path, default=Path(".cache/minilm"))
+    research.add_argument("--enrichment", type=Path)
+    research.add_argument("--cross", type=Path)
     research.add_argument("--k", type=int, default=10)
     update = commands.add_parser(
         "refresh-fixture", help="Stage synthetic pages and publish when complete"
@@ -94,7 +101,7 @@ def main() -> int:
                 )
             )
         elif args.command == "research-search":
-            from .research import query_index
+            from .research import Settings, query_index
 
             print(
                 json.dumps(
@@ -102,7 +109,17 @@ def main() -> int:
                         "scope": "local-research",
                         "classification": "unknown",
                         **query_index(
-                            args.root, args.query, args.k, lexical=args.lexical
+                            args.root,
+                            args.query,
+                            args.k,
+                            lexical=args.lexical,
+                            settings=Settings(
+                                args.method,
+                                args.vectors,
+                                args.model,
+                                args.enrichment,
+                                args.cross,
+                            ),
                         ),
                     }
                 )
