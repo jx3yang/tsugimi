@@ -1,6 +1,6 @@
-# LAM-next engineering plan
+# Tsugimi engineering plan
 
-[![LAM catalog, live recommendations and offline learning](docs/recommendations.png)](docs/recommendations.svg)
+[![Tsugimi catalog, live recommendations and offline learning](docs/recommendations.png)](docs/recommendations.svg)
 
 **Implementation started · 2026-12-14 · [M1 and M2 status](docs/status.md).** Start with the [end-to-end design review](docs/architecture.md). The [original pipeline](docs/baseline.md) provides comparison cases. Its implementation and stage order impose no compatibility requirements. Owner direction is a complete anime and manga search product, reusable Python components, local use, self-hosting and a public website. Start from an empty catalog. No legacy import or export compatibility work is planned.
 
@@ -38,15 +38,15 @@ All choices are proposals. On approval record date, rationale and superseding de
 
 | Path | Responsibility |
 |---|---|
-| src/lam/cli.py, config.py | Parse commands, validate settings, wire dependencies and map errors |
-| src/lam/contracts.py, policy.py | Pure records, fingerprints and eligibility rules |
-| src/lam/catalog/, migrations/ | SQLite transactions, progress, source identity and numbered schema changes |
-| src/lam/ingest/, enrich/ | Source adapters and summary operations, provider clients and versioned prompts |
-| src/lam/retrieval/ | Lexical index, optional dense index, snapshot writer and ranking |
-| src/lam/search/ | Reader-facing use cases, title rules, filters, fusion and detail lookup |
-| src/lam/recommend/ | Intent, candidate orchestration, ranking, diversity and session preferences |
+| src/tsugimi/cli.py, config.py | Parse commands, validate settings, wire dependencies and map errors |
+| src/tsugimi/contracts.py, policy.py | Pure records, fingerprints and eligibility rules |
+| src/tsugimi/catalog/, migrations/ | SQLite transactions, progress, source identity and numbered schema changes |
+| src/tsugimi/ingest/, enrich/ | Source adapters and summary operations, provider clients and versioned prompts |
+| src/tsugimi/retrieval/ | Lexical index, optional dense index, snapshot writer and ranking |
+| src/tsugimi/search/ | Reader-facing use cases, title rules, filters, fusion and detail lookup |
+| src/tsugimi/recommend/ | Intent, candidate orchestration, ranking, diversity and session preferences |
 | training/ | Offline dataset preparation, hard negatives, tuning and model manifests. No production dependency on training code. |
-| src/lam/web/ | FastAPI routes, server-rendered templates and static assets |
+| src/tsugimi/web/ | FastAPI routes, server-rendered templates and static assets |
 | tests/{fixtures,unit,contract,integration,e2e,regression}/ | Sanitized inputs, offline tests and legacy comparisons |
 | evals/{retrieval,summary,agents}/ | Judgments, versioned tasks and score reports |
 | scripts/, deploy/, .github/workflows/ | Shared check commands, packaging, host runbook and CI |

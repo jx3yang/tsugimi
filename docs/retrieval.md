@@ -1,13 +1,13 @@
 # Dense and hybrid reference retrievers
 
-M2 implements [C4 and C5](components/design.md) for offline experiments in [lam.retrieval](../src/lam/retrieval.py). All channels implement the [Retriever protocol](../src/lam/contracts.py). Each call returns distinct work IDs in descending preference order, with the requested medium applied before truncation. Use the same eligible release, permissions, filters and candidate budget across methods.
+M2 implements [C4 and C5](components/design.md) for offline experiments in [tsugimi.retrieval](../src/tsugimi/retrieval.py). All channels implement the [Retriever protocol](../src/tsugimi/contracts.py). Each call returns distinct work IDs in descending preference order, with the requested medium applied before truncation. Use the same eligible release, permissions, filters and candidate budget across methods.
 
 ## Compose a lookup experiment
 
 Given a sequence of eligible Documents, an Encoder instance, a lexical retriever and an exact alias retriever:
 
 ```python
-from lam.retrieval import DenseRetriever, ExactFirstRetriever, HybridRetriever
+from tsugimi.retrieval import DenseRetriever, ExactFirstRetriever, HybridRetriever
 
 dense = DenseRetriever(documents, encoder, batch_size=32)
 hybrid = HybridRetriever(lexical, dense, depth=100, offset=60)

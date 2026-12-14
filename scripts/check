@@ -12,6 +12,6 @@ uv venv "$scratch/venv"
 uv export --locked --no-dev --no-emit-project -o "$scratch/requirements.txt" > /dev/null
 uv pip install --offline --python "$scratch/venv/bin/python" -r "$scratch/requirements.txt" --no-deps "$scratch"/*.whl
 cd "$scratch"
-venv/bin/lam demo
-venv/bin/lam search lighthouse | grep -q 'Glass Harbor'
-venv/bin/python -c 'from lam.web import create_app; from pathlib import Path; create_app(Path(".lam"))'
+venv/bin/tsugimi demo
+venv/bin/tsugimi search lighthouse | grep -q 'Glass Harbor'
+venv/bin/python -c 'from tsugimi.web import create_app; from pathlib import Path; create_app(Path(".tsugimi"))'

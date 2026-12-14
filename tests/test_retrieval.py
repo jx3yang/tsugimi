@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from lam.contracts import Document, Retriever
-from lam.retrieval import (
+from tsugimi.contracts import Document, Retriever
+from tsugimi.retrieval import (
     DenseRetriever,
     ExactFirstRetriever,
     HybridRetriever,

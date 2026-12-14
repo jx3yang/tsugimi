@@ -8,9 +8,9 @@ The current ingestion path uses synthetic, full catalog snapshots. It does not f
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lam.catalog import IncompleteRun, refresh
-from lam.ingest import demo
-from lam.search import search
+from tsugimi.catalog import IncompleteRun, refresh
+from tsugimi.ingest import demo
+from tsugimi.search import search
 
 with TemporaryDirectory() as directory:
     root = Path(directory)
@@ -34,6 +34,6 @@ with TemporaryDirectory() as directory:
 
 ## Lookup capability
 
-`lam.ingest.AniList(transport).lookup("manga", 1)` constructs a single-work GraphQL payload. The injected callable receives the payload and returns a decoded JSON object, or raises for transport failure. The adapter verifies identity and propagates malformed or error responses as exceptions. Only an explicit null Media with no errors means absent. Lookup does not persist data. The transport is supplied by the caller and remains a mock in tests.
+`tsugimi.ingest.AniList(transport).lookup("manga", 1)` constructs a single-work GraphQL payload. The injected callable receives the payload and returns a decoded JSON object, or raises for transport failure. The adapter verifies identity and propagates malformed or error responses as exceptions. Only an explicit null Media with no errors means absent. Lookup does not persist data. The transport is supplied by the caller and remains a mock in tests.
 
 `fetch_page` raises PermissionError before any network call. No bulk transport or production credential is configured. Source-use review, timeout and quota policies and a separately authorized bulk source are outstanding.

@@ -13,7 +13,7 @@ Owner direction covers local, private and public use from one Python codebase. T
 
 ## Reusable Python boundaries
 
-Keep one distribution initially. Separate general-purpose logic from LAM policy via typed inputs. The ingestion runner accepts a page reader and transactional sink. The retrieval package accepts Document(id, text, attributes), an optional Encoder and a filtered set of IDs. It returns ranked IDs and match evidence. A LAM service supplies content rules, title matching, display records and attribution. Neither generic component imports the web framework, LAM database schema or anime-specific enums. Validate reuse with a tiny unrelated book catalog fixture and an in-memory sink. Extract a separately versioned package when a second project needs independent releases.
+Keep one distribution initially. Separate general-purpose logic from Tsugimi policy via typed inputs. The ingestion runner accepts a page reader and transactional sink. The retrieval package accepts Document(id, text, attributes), an optional Encoder and a filtered set of IDs. It returns ranked IDs and match evidence. A Tsugimi service supplies content rules, title matching, display records and attribution. Neither generic component imports the web framework, Tsugimi database schema or anime-specific enums. Validate reuse with a tiny unrelated book catalog fixture and an in-memory sink. Extract a separately versioned package when a second project needs independent releases.
 
 ## C7 · Search service and HTTP
 

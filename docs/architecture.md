@@ -1,6 +1,6 @@
 # End-to-end design review
 
-[![LAM catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
+[![Tsugimi catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
 
 **Proposed for discussion.** Preserve the product goals and use AniList as the metadata baseline. Treat every other legacy choice as evidence. No performance or relevance measurements exist yet.
 

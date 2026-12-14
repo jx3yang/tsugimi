@@ -8,17 +8,16 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lam.retrieval import (
+from tsugimi.catalog import refresh
+from tsugimi.contracts import Document, Retriever
+from tsugimi.ingest import demo, normalize
+from tsugimi.retrieval import (
     DenseRetriever,
     ExactFirstRetriever,
     HybridRetriever,
     LocalEncoder,
 )
-
-from lam.catalog import refresh
-from lam.contracts import Document, Retriever
-from lam.ingest import demo, normalize
-from lam.search import LexicalRetriever, snapshot
+from tsugimi.search import LexicalRetriever, snapshot
 
 from .experiment import Case, compare
 from .smoke import CASES

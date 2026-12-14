@@ -10,7 +10,7 @@ from evals.retrieval.experiment import (
     leaderboard,
     load_cases,
 )
-from lam.contracts import Document
+from tsugimi.contracts import Document
 
 
 class Fixed:

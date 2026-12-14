@@ -1,8 +1,8 @@
 # Recommendation and retrieval design
 
-[![LAM catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
+[![Tsugimi catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
 
-Draft research and implementation plan, reviewed 2026-12-14. LAM should support finding a known work, discovering related works and refining a recommendation in conversation. Personalized histories are an optional later feature. These experiments are planned, with no measured LAM results or selected vendors.
+Draft research and implementation plan, reviewed 2026-12-14. Tsugimi should support finding a known work, discovering related works and refining a recommendation in conversation. Personalized histories are an optional later feature. These experiments are planned, with no measured Tsugimi results or selected vendors.
 
 ## Measurement
 
@@ -45,7 +45,7 @@ A synthetic fixture should contain a strong match, a closer anime, a manga seque
 | Behavioral recommender | Compare item co-occurrence, implicit matrix factorization and a sequential transformer on chronological histories. Blend with content candidates and measure new-work coverage. | Only after opted-in histories show adequate repeat interactions and coverage. |
 | Generative item retrieval | Test learned semantic IDs and constrained decoding against the best hybrid system. Keep a content path for new works. | Research track after substantial interaction data. Test newly arrived works separately as suggested by [temporal cold-start research](https://arxiv.org/abs/2607.21101). |
 
-[ACL research on synthetic queries and hard negatives](https://aclanthology.org/2025.acl-long.392/) informs the data experiments. Its generative retrieval setting differs from LAM's proposed bi-encoder. No fine-tuning is required to establish the first benchmark.
+[ACL research on synthetic queries and hard negatives](https://aclanthology.org/2025.acl-long.392/) informs the data experiments. Its generative retrieval setting differs from Tsugimi's proposed bi-encoder. No fine-tuning is required to establish the first benchmark.
 
 Split by work and franchise before generating synthetic training queries. Keep adaptations and paraphrases together. Separate validation and sealed human test sets. Use time-based cutoffs for events, features and catalog eligibility. Log dataset rights, split hashes, teacher and prompt revisions, seed, hyperparameters, base model, adapter, evaluation and matching index digest. Reject training on restricted fields or evaluation examples. Pin model, prompt, policy, feature schema and index as a compatible bundle for rollback.
 
@@ -63,4 +63,4 @@ Persistent feedback requires a separate opt-in decision. Proposed events contain
 - **M4** run targeted C12 training where diagnostics justify it. Pilot session preferences. Persistent C13 and behavior-based models depend on separate approval and sufficient data.
 - **M5** canary only evaluated bundles. Check [verification](verification.md) and [operations](operations.md) for fallback and rollback. Preserve an offline profile with local assets. Hosted calls require explicit configuration and permissible transmission.
 
-The linked arXiv studies are research leads. Their results are not LAM benchmarks.
+The linked arXiv studies are research leads. Their results are not Tsugimi benchmarks.

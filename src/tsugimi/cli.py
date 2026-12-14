@@ -10,8 +10,8 @@ from .search import search
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lam")
-    parser.add_argument("--root", type=Path, default=Path(".lam"))
+    parser = argparse.ArgumentParser(prog="tsugimi")
+    parser.add_argument("--root", type=Path, default=Path(".tsugimi"))
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("demo")
     update = commands.add_parser(
@@ -66,7 +66,7 @@ def main() -> int:
         return 2
     except (OSError, sqlite3.Error):
         print(
-            "Catalog unavailable. Run lam demo to create the sample index.",
+            "Catalog unavailable. Run tsugimi demo to create the sample index.",
             file=sys.stderr,
         )
         return 4

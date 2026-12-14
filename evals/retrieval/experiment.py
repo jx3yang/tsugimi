@@ -7,7 +7,7 @@ from pathlib import Path
 from random import Random
 from statistics import fmean
 
-from lam.contracts import Document, Retriever
+from tsugimi.contracts import Document, Retriever
 
 from .metrics import score
 

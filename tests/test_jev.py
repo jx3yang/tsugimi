@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from evals.retrieval.jev import Jev, JevMethod, live_transport
-from lam.contracts import Document
+from tsugimi.contracts import Document
 
 
 class Fixed:

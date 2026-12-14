@@ -50,7 +50,7 @@ Example An exact alias outranks a plot-only hit. In hybrid a record ranked secon
 
 ## C6 · CLI and runs | all workflows
 
-1. Parse explicit data root and validated configuration. Wire clients lazily. Proposed commands are lam sync --source NAME --kind all, lam inspect --id 42, optional lam summarize --run ID, lam build --run ID --strategy lexical|dense|hybrid, lam verify --release ID, lam promote --release ID and lam search QUERY --kind all --k 10. Sync accepts --resume ID. Summarize and build use completed catalog runs. Restrict derived builds to the current frozen catalog revision. Invalidate old run eligibility after further writes to media.
+1. Parse explicit data root and validated configuration. Wire clients lazily. Proposed commands are tsugimi sync --source NAME --kind all, tsugimi inspect --id 42, optional tsugimi summarize --run ID, tsugimi build --run ID --strategy lexical|dense|hybrid, tsugimi verify --release ID, tsugimi promote --release ID and tsugimi search QUERY --kind all --k 10. Sync accepts --resume ID. Summarize and build use completed catalog runs. Restrict derived builds to the current frozen catalog revision. Invalidate old run eligibility after further writes to media.
 2. Send versioned JSON results to stdout and sanitized events to stderr. Exit 0 success, 2 invalid input/config, 3 incomplete dependency or budget, 4 integrity/storage failure. Propagate nested failures. On interrupt stop intake, finish or roll back the current transaction and mark interrupted for resume.
 3. Test fresh initialization and refresh per [operations](../operations.md). Test in isolated directories.
 

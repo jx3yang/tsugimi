@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lam.catalog import publish, sync
-from lam.ingest import demo
-from lam.search import search
+from tsugimi.catalog import publish, sync
+from tsugimi.ingest import demo
+from tsugimi.search import search
 
 from .metrics import score
 

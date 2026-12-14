@@ -3,9 +3,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from lam.catalog import IncompleteRun, publish, refresh, sync
-from lam.ingest import AniList, demo
-from lam.search import search
+from tsugimi.catalog import IncompleteRun, publish, refresh, sync
+from tsugimi.ingest import AniList, demo
+from tsugimi.search import search
 
 
 def updated():

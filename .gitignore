@@ -8,3 +8,4 @@ build/
 .*_cache/
 .lam/
 .env*
+.tsugimi/

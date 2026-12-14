@@ -4,7 +4,7 @@
 
 2026-12-14 · Observed practice
 
-The owner authorized parallel implementation. The lead checkpointed the working prototype and committed a shared input record and method signature before creating three branches and worktrees. Each agent owned its modules, tests and documentation. The lead owned the CLI, integration tests, shared guidance and final merges. This exercised W010. Separating paths avoided merge conflicts but left behavioral assumptions to verify. The [interface](../../src/lam/contracts.py) and Git commits 1444f6b and 08fa0cd capture the starting point.
+The owner authorized parallel implementation. The lead checkpointed the working prototype and committed a shared input record and method signature before creating three branches and worktrees. Each agent owned its modules, tests and documentation. The lead owned the CLI, integration tests, shared guidance and final merges. This exercised W010. Separating paths avoided merge conflicts but left behavioral assumptions to verify. The [interface](../../src/tsugimi/contracts.py) and Git commits 1444f6b and 08fa0cd capture the starting point.
 
 ## W017 · Exchange integration examples before the branches finish
 

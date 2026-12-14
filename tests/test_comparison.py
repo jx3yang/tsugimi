@@ -1,6 +1,6 @@
-from lam.catalog import publish, sync
-from lam.ingest import demo
-from lam.search import LexicalRetriever, snapshot
+from tsugimi.catalog import publish, sync
+from tsugimi.ingest import demo
+from tsugimi.search import LexicalRetriever, snapshot
 
 
 def test_pinned_lexical_snapshot(tmp_path):
@@ -34,7 +34,7 @@ def test_cli_resume_fixture(tmp_path):
 
     def command(*args):
         return subprocess.run(
-            ["lam", "--root", str(tmp_path), *args],
+            ["tsugimi", "--root", str(tmp_path), *args],
             check=False,
             text=True,
             capture_output=True,
@@ -65,7 +65,7 @@ def test_blind_judgment_round_trip(tmp_path):
     import pytest
 
     from evals.retrieval.pilot import prepare, report
-    from lam.catalog import refresh
+    from tsugimi.catalog import refresh
 
     refresh(tmp_path, demo(), "pilot")
     queries = tmp_path / "queries.jsonl"

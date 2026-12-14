@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930" role="img" aria-labelledby="title desc">
-<title id="title">LAM recommendation architecture</title>
+<title id="title">Tsugimi recommendation architecture</title>
 <desc id="desc">Offline catalog releases supply live retrieval. Evaluated model bundles guide retrieval and ranking. Only opted-in feedback returns to training.</desc>
 <rect width="1200" height="930" fill="#f7f8fc"/>
 <g font-family="DejaVu Sans, sans-serif" fill="#152941">
-<text x="38" y="42" font-size="15" font-weight="700" fill="#526581">LAM    /    SYSTEM DESIGN                                      PROPOSAL     •     M0</text>
-<text x="36" y="91" font-size="35" font-weight="700" fill="#142a43">How LAM finds and recommends a story</text>
+<text x="38" y="42" font-size="15" font-weight="700" fill="#526581">Tsugimi    /    SYSTEM DESIGN                                      PROPOSAL     •     M0</text>
+<text x="36" y="91" font-size="35" font-weight="700" fill="#142a43">How Tsugimi finds and recommends a story</text>
 <text x="36" y="145" font-size="16" font-weight="700" fill="#086859">01    CATALOG   /   OFFLINE</text>
 <rect x="36" y="166" width="340" height="110" rx="13" fill="white" stroke="#ccd6e4"/>
 <text x="52" y="198" font-size="19" font-weight="700" fill="#086859">Metadata sources</text>

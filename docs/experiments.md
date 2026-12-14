@@ -1,6 +1,6 @@
 # Offline retrieval experiments
 
-The [runner](../evals/retrieval/experiment.py) covers mechanical smoke checks and human development judgments for the [golden dataset protocol](golden-dataset.md). It implements C5 candidate and ranked-list comparisons using the shared [Retriever contract](../src/lam/contracts.py). Keep private data outside the checkout. The owner of the benchmark should retain sealed requests separately. The runner rejects any split except smoke or development, and refuses mixed splits.
+The [runner](../evals/retrieval/experiment.py) covers mechanical smoke checks and human development judgments for the [golden dataset protocol](golden-dataset.md). It implements C5 candidate and ranked-list comparisons using the shared [Retriever contract](../src/tsugimi/contracts.py). Keep private data outside the checkout. The owner of the benchmark should retain sealed requests separately. The runner rejects any split except smoke or development, and refuses mixed splits.
 
 ## From requests to a report
 
@@ -55,7 +55,7 @@ From the project root, the following commands use only synthetic data and write 
 
 ```sh
 scratch=$(mktemp -d)
-uv run lam --root "$scratch" demo
+uv run tsugimi --root "$scratch" demo
 echo '{"qid":"A","query":"coastline","kind":"manga","split":"smoke","task":"plot"}' > "$scratch/queries.jsonl"
 uv run python -m evals.retrieval.pilot --root "$scratch" "$scratch/queries.jsonl" "$scratch/run" prepare --seed 12
 cat "$scratch/run/pool.jsonl"

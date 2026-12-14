@@ -1,6 +1,6 @@
-# LAM-next
+# Tsugimi
 
-Local anime and manga search prototype. Five fictional titles are searchable offline. No API keys or model files are needed.
+**Find your next story.** Tsugimi is a local anime and manga search prototype. Five fictional titles are searchable offline. No API keys or model files are needed.
 
 ## Run
 
@@ -8,14 +8,14 @@ Use Python 3.12+ with SQLite FTS5 and uv 0.13.15. From this repository run
 
 ```sh
 uv sync --locked
-uv run lam demo
-uv run lam search 'Glass Harbor' --kind manga
-uv run lam serve
+uv run tsugimi demo
+uv run tsugimi search 'Glass Harbor' --kind manga
+uv run tsugimi serve
 ```
 
-Open [local search](http://127.0.0.1:8000/). Try “lighthouse”, “Paper Moon” or “Glass Harbor” with different media filters. Use Ctrl+C to stop the local server. The first install needs package access. In the current workspace you can use the existing .venv/bin/lam directly.
+Open [local search](http://127.0.0.1:8000/). Try “lighthouse”, “Paper Moon” or “Glass Harbor” with different media filters. Use Ctrl+C to stop the local server. The first install needs package access. In the current workspace you can use the existing .venv/bin/tsugimi directly.
 
-The CLI defaults to .lam in the current working directory. Pass `--root PATH` before the command to use another demo directory. A directory represents one source snapshot. Use a fresh directory for a different input. The app rejects changed pages during replay.
+The CLI defaults to .tsugimi in the current working directory. Pass `--root PATH` before the command to use another demo directory. For a pre-rename demo, use `--root .lam`. Use a fresh run ID for each changed snapshot. The app rejects changed pages during replay.
 
 ## Verify
 
@@ -33,10 +33,10 @@ Create a local fixture in an empty temporary directory. Use the same data root t
 
 ```sh
 scratch=$(mktemp -d)
-uv run lam --root "$scratch" demo
-uv run python -c 'from lam.ingest import demo; import json; print(json.dumps(demo()))' > "$scratch/pages.json"
-uv run lam --root "$scratch" refresh-fixture "$scratch/pages.json" --run rehearsal
-uv run lam --root "$scratch" search lighthouse
+uv run tsugimi --root "$scratch" demo
+uv run python -c 'from tsugimi.ingest import demo; import json; print(json.dumps(demo()))' > "$scratch/pages.json"
+uv run tsugimi --root "$scratch" refresh-fixture "$scratch/pages.json" --run rehearsal
+uv run tsugimi --root "$scratch" search lighthouse
 ```
 
 An incomplete run exits with status 3. Supply the remaining pages with the same run ID. A full snapshot replaces prior membership, so omitted records disappear. Use synthetic data only. There is no network collection in this command.

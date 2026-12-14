@@ -4,10 +4,10 @@ import subprocess
 import pytest
 from fastapi.testclient import TestClient
 
-from lam.catalog import publish, sync
-from lam.ingest import demo
-from lam.search import search
-from lam.web import create_app
+from tsugimi.catalog import publish, sync
+from tsugimi.ingest import demo
+from tsugimi.search import search
+from tsugimi.web import create_app
 
 
 def test_restart(tmp_path):
@@ -34,7 +34,7 @@ def test_restart(tmp_path):
 def test_clients(tmp_path):
     def cli(*args):
         return json.loads(
-            subprocess.check_output(["lam", "--root", str(tmp_path), *args])
+            subprocess.check_output(["tsugimi", "--root", str(tmp_path), *args])
         )
 
     client = TestClient(create_app(tmp_path))

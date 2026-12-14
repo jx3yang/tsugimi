@@ -9,7 +9,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from lam.contracts import Document, Retriever
+from tsugimi.contracts import Document, Retriever
 
 Transport = Callable[[dict], dict]
 ROUTE = {

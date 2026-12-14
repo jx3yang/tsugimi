@@ -23,3 +23,9 @@ A web test stalled under isolation. Bound the run, examine the stack, repeat the
 2026-12-14 · Observed practice
 
 When asked to explore a metered dependency, check the provider contract and build a deterministic test double first. Exercise the request boundary, disabled mode, malformed outputs, fallback and budget exhaustion. Require a deliberate live option and explicit call limit. Report mock evidence separately from service quality or savings. This preserves reproducibility while leaving real interoperability to an authorized live test. See the [experiment record](../../docs/experiments.md#experimental-typesafe-jev-decisions).
+
+## W020 · Verify a product rename before publishing
+
+2026-12-14 · Observed practice
+
+The owner selected a new product name before the first remote push. Update distribution, imports, entry points, UI, diagrams, lockfile and docs together. Preserve historical reference names and keep old local data accessible through an explicit path. Keep the checkout path stable while other worktrees depend on it. Confirm a clean wheel install and the documented CLI examples before publication. Report local verification and remote publication separately.

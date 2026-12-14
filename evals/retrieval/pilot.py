@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from lam.search import LexicalRetriever, snapshot
+from tsugimi.search import LexicalRetriever, snapshot
 
 from .demo_compare import build_methods
 from .experiment import Run, blind_pool, collect, leaderboard, load_cases
@@ -46,7 +46,7 @@ def report(root: Path, queries: Path, folder: Path, grades: Path) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(".lam"))
+    parser.add_argument("--root", type=Path, default=Path(".tsugimi"))
     parser.add_argument("queries", type=Path)
     parser.add_argument("folder", type=Path)
     commands = parser.add_subparsers(required=True, dest="command")

@@ -6,9 +6,9 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lam.catalog import refresh
-from lam.ingest import demo
-from lam.search import LexicalRetriever, snapshot
+from tsugimi.catalog import refresh
+from tsugimi.ingest import demo
+from tsugimi.search import LexicalRetriever, snapshot
 
 from .demo_compare import build_methods
 from .experiment import Case, compare

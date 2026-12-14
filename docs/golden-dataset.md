@@ -1,4 +1,4 @@
-# LAM golden dataset and experiment protocol
+# Tsugimi golden dataset and experiment protocol
 
 **Planning draft.** No human queries have been collected or judged. Only fictional smoke cases have been scored. Sizes, effort and gates are proposed. This is the evaluation contract for [C5](components/design.md) and [C9–C13](recsys.md). The evaluation owner maintains an independent benchmark. Method owners receive development cases and aggregate final results.
 

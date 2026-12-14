@@ -18,10 +18,10 @@ class RequestBody(BaseModel):
 
 
 def create_app(root: Path) -> FastAPI:
-    app = FastAPI(title="LAM")
-    template = Environment(loader=PackageLoader("lam"), autoescape=True).get_template(
-        "index.html"
-    )
+    app = FastAPI(title="Tsugimi")
+    template = Environment(
+        loader=PackageLoader("tsugimi"), autoescape=True
+    ).get_template("index.html")
 
     def unavailable(request, exc):
         return JSONResponse({"detail": "catalog_unavailable"}, status_code=503)
@@ -61,7 +61,8 @@ def create_app(root: Path) -> FastAPI:
         except (OSError, sqlite3.Error):
             return HTMLResponse(
                 template.render(
-                    **context, error="Catalog unavailable. Run lam demo and try again."
+                    **context,
+                    error="Catalog unavailable. Run tsugimi demo and try again.",
                 ),
                 503,
             )
