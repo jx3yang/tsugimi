@@ -22,3 +22,7 @@ The owner authorized implementation after plan review on 2026-12-14. Use synthet
 Local Python 3.14.4, uv 0.13.15. The first test failed on missing lam.catalog. The completed scripts/check run passed formatting, lint, mypy, 11 tests and a clean wheel install. The web test client stalled in the sandbox and passed outside with uv offline. Starlette warned about the httpx test client dependency. A temporary loopback server returned ready and filtered HTML, then was stopped. No graphical browser inspection, Python 3.12 run or hosted CI run yet.
 
 A disposable copy with the page continuity check loosened failed test_restart as intended. Six fictional lookups produced 1.0 for each smoke metric. These are mechanical assertions. Next implement isolated catalog refresh runs and provider capability checks, then exercise a controlled retrieval comparison. The human pilot and allowed source scope remain open.
+
+## Experimental decision provider · 2026-12-14
+
+[TypeSafe Jev rehearsal](experiments.md#experimental-typesafe-jev-decisions) is available only in evaluation tooling. Local verification passed 91 tests including 13 new mock-based cases, lint, typing and package smoke. No live Jev calls, cost measurements or quality claims. The existing Starlette test-client warning remains.

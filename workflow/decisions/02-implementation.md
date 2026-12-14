@@ -17,3 +17,9 @@ A passing suite alone gives limited evidence that it detects an important failur
 2026-12-14 · Observed practice
 
 A web test stalled under isolation. Bound the run, examine the stack, repeat the same offline check in an authorized environment and confirm the result through a real loopback request. Document both outcomes without weakening the assertion. [Verification evidence](../../docs/status.md) records the test conditions. Broader execution permission is a tradeoff and must follow the environment's rules.
+
+## W019 · Separate approval to experiment from approval to spend
+
+2026-12-14 · Observed practice
+
+When asked to explore a metered dependency, check the provider contract and build a deterministic test double first. Exercise the request boundary, disabled mode, malformed outputs, fallback and budget exhaustion. Require a deliberate live option and explicit call limit. Report mock evidence separately from service quality or savings. This preserves reproducibility while leaving real interoperability to an authorized live test. See the [experiment record](../../docs/experiments.md#experimental-typesafe-jev-decisions).

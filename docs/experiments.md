@@ -64,3 +64,15 @@ uv run python -m evals.retrieval.pilot --root "$scratch" "$scratch/queries.jsonl
 ```
 
 The prepare command creates a new folder and refuses to overwrite an existing one. Only pool.jsonl is intended for blind review. Keep private.json with the evaluation owner. Report generation reuses the saved rankings and refuses a different catalog release. The default encoder is a synthetic term-count control. A trusted local encoder can be supplied to prepare with --model PATH. Record the model digest independently for any real experiment.
+
+## Experimental TypeSafe Jev decisions
+
+Run `uv run python -m evals.retrieval.jev_demo` from the checkout. The default transport is a deterministic local double, even if a key is present. This six-request rehearsal compares lexical, term-count vectors, hybrid, routed and reranked lists against the same fictional judgments. It exercises the code path only. Jev is absent from serving, normal evaluations and the application wheel.
+
+- [Choice](https://docs.typesafe.ai/primitives/choice) selects lexical or hybrid. The router sees request and medium. An exact alias bypasses remote decisions. Routing cannot change filter constraints.
+- [Score](https://docs.typesafe.ai/primitives/score) grades relevance on a continuous 0–2 scale. The judge sees request, candidate medium, title and up to 1,200 plot characters. The separate reranker orders the first three hybrid candidates by descending score, preserving ties and the tail. Model judgments stay outside human labels and the sealed benchmark.
+- Confidence below 0.75, provider failure, malformed decisions or exhausted budget preserve the hybrid order. The threshold is provisional. Cache results, including failures, only within one sequential run. No paid retries. Inspect bypasses, fallbacks, versions and usage before interpreting rankings.
+
+**Optional paid rehearsal.** Only after approving external transmission and spend, supply TYPESAFE_API_KEY through the environment and append `--live --max-calls 12` to the command. The [System One API](https://docs.typesafe.ai/introduction/quickstart) receives only built-in fictional data from this CLI. Use a cap from 1 to 12 shared across both methods. The cap counts attempted requests, not dollars. Routing runs first so low caps can starve reranking. Review [current pricing](https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost) before running. Reported token counts omit unknown usage on failed requests. A missing usage count prevents a reliable spend estimate.
+
+Before considering adoption, use permitted development cases, pin the evaluated model version, calibrate confidence against independent labels, and compare quality, fallback rates, latency and total cost against both local methods and any paid alternative. The current serving path has no paid inference. Adding a hosted call alone increases its API costs.
