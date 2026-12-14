@@ -11,8 +11,12 @@ from .coverage import select
 from .search import LexicalRetriever
 
 
-def build(root: Path, data: dict) -> dict:
+def build(root: Path, data: dict, *, mal: Path | None = None) -> dict:
     works, stats = select(data)
+    if mal is not None:
+        from .enrichment import enrich
+
+        stats.update(enrich(works, data, mal))
     root.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=root) as tmp:
         target = Path(tmp) / "research.sqlite"

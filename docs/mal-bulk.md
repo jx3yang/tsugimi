@@ -19,3 +19,18 @@ Each invocation requests at most one archive from Kaggle and follows its downloa
 Read with UTF-8-SIG and a CSV parser. Join `anime_id` only against an unambiguous MyAnimeList anime identity. These counts precede identity matching, age filtering and quality checks. Exclude blank values, UNKNOWN, the missing-description message and text starting with “No synopsis”. Some retained descriptions are brief credits. Ratings are source claims and the archive includes explicit material. Keep both snapshots separate from public serving and judgment data.
 
 Kaggle's [2026 metadata](https://www.kaggle.com/api/v1/datasets/view/darkbarrierhub/anime-dataset-2026) and [2023 metadata](https://www.kaggle.com/api/v1/datasets/view/dbdmobile/myanimelist-dataset) list Open Database and Database Contents licenses. Preserve provenance, embedded credits and uploader attribution. Review underlying synopsis rights, source terms and redistribution obligations before external use. No raw content or user records belong in Git.
+
+## Build the local research index
+
+Use the [Manami archive](anilist.md#offline-anime-pilot) and Python 3.14. After the default download above, run these commands.
+
+```sh
+.venv/bin/tsugimi research-index .cache/manami.json.zst --mal .cache/anime-dataset-2026.csv
+.venv/bin/tsugimi research-search 'Cowboy Bebop' --k 1
+```
+
+The command atomically replaces the private research database. Omitting --mal rebuilds a metadata-only index. Both modes retain Manami provider links, episodes, production details, related titles, scores and image URLs. Images stay remote. Only the enriched mode joins genres, ratings, synopsis and source attribution. A record must have one AniList ID and one MAL ID, each claimed by only one Manami row. No title guessing. The 2026 input is SHA-256 pinned. A failed build leaves the previous database intact.
+
+The 2026-12-14 run selected 18,749 candidates and matched 16,922. It excluded 436 matches under a conservative research filter for Rx, R+ and conflicting genre signals. Among 18,313 retained works, 16,157 have a source rating, 15,662 have nonplaceholder synopsis text and 13,659 have at least 60 characters. These figures do not establish age suitability or plot accuracy. Public serving remains separate.
+
+Of 2,651 missing descriptions, 1,827 lack an unambiguous match and 824 have a matched record without usable text. The [companion archive](companion.md) supplied no additional nonplaceholder descriptions for those 824 IDs. Only four potential additions surfaced in the older snapshot. No fallback was merged. The [Wikidata links](crosswalk.md) cover 43 of the missing works by AniList ID before identity review. Use [paced acquisition](acquisition.md) for approved supplementary JSON endpoints. A request interval cannot grant bulk access.

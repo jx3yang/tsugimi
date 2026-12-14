@@ -34,6 +34,7 @@ def main() -> int:
         help="Build an isolated index of unclassified local research candidates",
     )
     build.add_argument("archive", type=Path)
+    build.add_argument("--mal", type=Path, help="Pinned 2026 MAL metadata CSV")
     research = commands.add_parser(
         "research-search", help="Local research only. Content ratings are unknown."
     )
@@ -84,7 +85,11 @@ def main() -> int:
         elif args.command == "research-index":
             from .research import build as build_research
 
-            print(json.dumps(build_research(args.root, read_archive(args.archive))))
+            print(
+                json.dumps(
+                    build_research(args.root, read_archive(args.archive), mal=args.mal)
+                )
+            )
         elif args.command == "research-search":
             from .research import find as find_research
 

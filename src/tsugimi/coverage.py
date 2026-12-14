@@ -121,7 +121,25 @@ def select(data: dict) -> tuple[list[dict], dict]:
         if row.isAdult or tags & _EXCLUDED_TAGS:
             excluded["adult_signal"] += 1
             continue
-        records.append(_project(row, key, sorted(tags)))
+        work = _project(row, key, sorted(tags))
+        work["metadata"] = {
+            field: item[field]
+            for field in (
+                "sources",
+                "episodes",
+                "status",
+                "animeSeason",
+                "picture",
+                "thumbnail",
+                "duration",
+                "score",
+                "studios",
+                "producers",
+                "relatedAnime",
+            )
+            if field in item
+        }
+        records.append(work)
 
     records.sort(key=lambda r: r["id"])
     return records, {

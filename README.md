@@ -75,7 +75,8 @@ Omit --minilm for lexical search. Local embeddings use plot text when available 
 Start with the [pinned archive](docs/anilist.md#offline-anime-pilot) and Python 3.14. The research commands index unclassified metadata separately from the serving catalog. Keep the database private. The plot step downloads [attributed excerpts](docs/plots.md) for the 16 selected titles only.
 
 ```sh
-.venv/bin/tsugimi research-index .cache/manami.json.zst
+.venv/bin/python scripts/fetch_mal_bulk.py
+.venv/bin/tsugimi research-index .cache/manami.json.zst --mal .cache/anime-dataset-2026.csv
 .venv/bin/tsugimi research-search Trigun --k 1
 .venv/bin/python scripts/fetch_plots.py
 .venv/bin/tsugimi import-pilot .cache/manami.json.zst --plots .cache/plots.json

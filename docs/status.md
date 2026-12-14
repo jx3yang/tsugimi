@@ -47,3 +47,9 @@ Published main to [jx3yang/tsugimi](https://github.com/jx3yang/tsugimi). The hos
 - C4–C5 · Added [plot evidence](plots.md) to all 16 pilot works, including 11 franchise excerpts. Local release 66bb3d49 produced 64 credited cards in ignored .tsugimi/review-01 for four synthetic queries across lexical, MiniLM and hybrid. No labels or effectiveness claims.
 - C7–C8 · Work details disclose spoiler risk and source scope. [Local blind review](annotation.md) supports resuming and revising grades. Semantic scripts/check passed 147 tests, lint, formatting, types and installed wheel smoke. Browser screenshot verification remains unavailable due to missing Chromium libraries.
 - Next · Verify a classification source and adaptation identity on a small sample before expanding. Collect independent human requests, calibrate the grade rubric and adjudicate disagreements before comparing nDCG@10. Keep acquired content and grades private.
+
+## Bulk metadata · 2026-12-14
+
+C1–C4 · [Rebuild steps and gap counts](mal-bulk.md#build-the-local-research-index). Downloaded and verified both MAL snapshots, the [companion anime and manga archive](companion.md) and [Wikidata links](crosswalk.md). No provider data was published. The local research database now contains 18,313 works and 15,662 synopses. SQLite quick_check passed. A description-only FTS query for Ryuk matched Death Note. A broad BM25 search for Ryuk Yagami ranked another work first. Retain this as a diagnostic for retrieval evaluation. The web pilot remains at 16 titles.
+
+The semantic suite passed 162 tests and installed wheel verification. The [paced downloader](acquisition.md) completed two live Kaggle discovery queries and skipped both on replay. Next review the 43 candidate links for missing plots and investigate additional identifiers for unmatched titles. Metadata coverage remains separate from publication clearance and human relevance review.

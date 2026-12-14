@@ -29,6 +29,7 @@ def test_project_unknown_and_deterministic():
     assert work["tags"] == ["adult cast", "water"]
     assert work["genres"] == []
     assert work["title"] == "Blue Wave"
+    assert work["metadata"]["animeSeason"] == {"year": 2000}
     assert work["classification"] == "unknown"
     assert work["scope"] == "local-research"
     assert work["description"] == ""

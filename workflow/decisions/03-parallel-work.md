@@ -37,3 +37,9 @@ The owner prioritized data acquisition before further downstream tuning. Give an
 The owner asked the lead to start ready tasks without waiting for individual prompts. Assign disjoint worktrees and a single integration owner. While contributors verify their changes, the lead can resolve publication and shared checks within the agreed scope. Merge completed branches, run a combined acceptance case and check hosted results at the published revision. Continue to surface decisions that require new authority.
 
 A warm local cache hid a missing installation step on both hosted interpreters. Make dependency preparation explicit and verify the installed artifact in isolation. Preserve the [failed run diagnosis and outcome](../../docs/status.md#public-code-and-local-research--2026-12-14) for the next release.
+
+## W025 · Give scale-up an owner and a measurable stopping point
+
+2026-12-14 · Owner direction and observed practice
+
+The owner challenged the pause after a small pilot and requested parallel acquisition with pacing. Once the pilot works, keep a named contributor on the upstream dependency. Assign independent sources and shared automation to separate worktrees. Have the integrator reconcile overlaps, measure usable coverage after validation and report the remaining gap. Prefer a verified bulk artifact when available. For permitted incremental access, exercise throttling, interrupted writes and a second run that skips completed work. Separate request pacing from permission to perform an operation. See the [integrated results](../../docs/status.md#bulk-metadata--2026-12-14).
