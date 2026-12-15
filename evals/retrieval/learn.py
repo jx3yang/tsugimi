@@ -148,6 +148,17 @@ def experiment(
     models = {"content": train(engine, graph, held)}
     if audience is not None:
         models["collaborative"] = train(engine, graph, held, audience)
+    return evaluate_models(engine, graph, held, rows, models, audience)
+
+
+def evaluate_models(
+    engine: Ranker,
+    graph: dict,
+    held: set[int],
+    rows: list[dict],
+    models: dict,
+    audience: Any = None,
+) -> dict:
     scores: dict[str, list[float]] = defaultdict(list)
     examples = []
     groups = []

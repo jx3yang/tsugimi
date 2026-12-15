@@ -125,3 +125,5 @@ The [source audit and reproducible experiment](docs/feedback-sources.md) compare
 The [learned reranker experiment](docs/learned-ranking.md) compares content, audience overlap and hybrid retrieval on separate sets of 119 and 441 reference franchises. It includes [candidate recall](docs/ceiling.md), [additional suggestion data](docs/suggestions.md) and [blind adjudication](docs/adjudication.md). The public serving path uses none of the fitted weights or private feedback archives.
 
 Run [Qwen3 8B listwise ranking](docs/listwise.md) locally to reorder a hybrid shortlist and inspect sensitivity to candidate order.
+
+[Codex teacher distillation](docs/distillation.md) turns mirrored GPT-6.3 Astra rankings into local preference models and tests them against historical community recommendations.

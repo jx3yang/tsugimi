@@ -73,3 +73,9 @@ Before fitting, identify related examples across all roles in the data. Block he
 2026-12-14 · Observed practice after owner feedback
 
 A restricted process reported the accelerator was inaccessible. An authorized host check identified an available device. Before choosing a slower execution path, distinguish environment restrictions from machine capabilities. Verify the actual backend in a real run and capture evidence in its report. Make fallback visible so it cannot contaminate timing comparisons. See [listwise execution](../../docs/listwise.md).
+
+## W031 · Separate agent judgments from deterministic processing
+
+2026-12-14 · Owner direction and observed practice
+
+Use a named Codex model in independent fresh contexts for bounded judgment tasks. Give each worker a separate sanitized input and output. Reverse presentation order and keep both workers blind to prior answers. Validate completeness and consistency in code before using outputs. Preserve abstentions and report how much evidence survived. Agreement between agents sharing a model does not establish human agreement. See [the pilot](../../docs/distillation.md).
