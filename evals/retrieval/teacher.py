@@ -57,9 +57,7 @@ def _vote(data: str, order: tuple[int, ...], score: Scorer) -> tuple[int | None,
     ).hexdigest()
 
 
-def judge(database: Path, source: Path, target: Path, score: Scorer) -> None:
-    if target.exists():
-        raise FileExistsError(target)
+def read_pairs(source: Path) -> list[Pair]:
     pairs = [Pair.model_validate_json(line) for line in source.read_text().splitlines()]
     queries: dict[str, tuple[str, list[int]]] = {}
     seen = set()
@@ -77,6 +75,13 @@ def judge(database: Path, source: Path, target: Path, score: Scorer) -> None:
         ):
             raise ValueError("Invalid or inconsistent teacher pair")
         seen.add(key)
+    return pairs
+
+
+def judge(database: Path, source: Path, target: Path, score: Scorer) -> None:
+    if target.exists():
+        raise FileExistsError(target)
+    pairs = read_pairs(source)
     provenance = {
         "method": "qwen-pointwise-v1",
         "model": MODEL,
