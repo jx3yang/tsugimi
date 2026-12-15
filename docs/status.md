@@ -81,3 +81,7 @@ Final local verification ran TSUGIMI_CHECK_SEMANTIC=1 scripts/check with 281 pas
 ## Listwise ranking and teacher distillation · 2026-12-14
 
 M2 · C5 and C9–C13. The RTX 5060 ran all 37 layers of [Qwen3 8B](listwise.md) but reversing inputs reversed the full ranking. Reject those labels. The owner chose [GPT-6.3 Astra Codex agents](distillation.md) for teaching. Two distinct agents ranked 24 training requests each. The local .tsugimi/distill-v1/students directory holds both fitted rankers, the frozen rankings and transfer report. The audience-aware student with hybrid fallback improved historical suggestion recovery. Keep production defaults unchanged. Next test matched alternative supervision and evaluate independent human requests. Full semantic scripts/check passed 302 tests and the wheel smoke check.
+
+## Fine-tuned language model students · 2026-12-14
+
+M2 · C5 and C10–C13. The [versioned training runbook](llm-student.md) replaces linear models as the student workflow. Run scripts/student from the root. The local teacher files are in .tsugimi/distill-v1, prepared inputs in .tsugimi/lm-v2 and final adapters in .tsugimi/qwen3-letter-v2 and .tsugimi/qwen3-relevance-v2. Both restored successfully. Live query replay worked. Neither beat hybrid on observed-vote nDCG. Keep serving unchanged and address order sensitivity before promotion. Human evaluation is outstanding.

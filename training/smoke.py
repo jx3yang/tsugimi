@@ -40,7 +40,16 @@ def run():
         save_file({k: v.detach() for k, v in params.items()}, path)
         restore(attach(clone), path)
         torch.testing.assert_close(scores(clone.eval(), tokens, labels, 0), tuned)
-    print("Training and adapter reload succeeded.")
+    # Compare the multi-position readout to independent causal prefixes.
+    sentence = list(range(1, 12))
+    pair = torch.tensor([10, 11])
+    positions = list(range(3, 11))
+    joint = scores(model, [(sentence, positions)], pair, 0)
+    assert joint.shape == (1, 8)
+    for i, end in enumerate(positions):
+        single = scores(model, [(sentence[: end + 1], [end])], pair, 0)
+        torch.testing.assert_close(joint[0, i], single[0, 0])
+    print("Training, adapter reload and causal scoring succeeded.")
 
 
 if __name__ == "__main__":

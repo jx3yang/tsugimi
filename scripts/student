@@ -26,7 +26,7 @@ case "$command" in
   query) "$app" -m evals.retrieval.lm_query "$@" ;;
   run)
     "$0" verify
-    "$0" train "$1" "$2"
+    "$0" train "$1" "$2" --readout "${3:-letter}"
     "$0" predict "$1" "$2"
     "$0" score "$1" "$2" > "$2/metrics.json"
     cat "$2/metrics.json"

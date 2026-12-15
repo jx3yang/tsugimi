@@ -31,7 +31,7 @@ Prepare the local [research catalog](mal-bulk.md), [vectors](semantic-evaluation
 ```sh
 teacher=.tsugimi/distill-v1
 data=.tsugimi/lm-v2
-run=.tsugimi/qwen3-lora-v1
+run=.tsugimi/qwen3-letter-v2
 scripts/student teacher "$teacher"
 ```
 
@@ -48,11 +48,12 @@ For teacher agreement evaluation, repeat the two assignments with **fresh** agen
 ## Training, reload and scoring
 
 ```sh
-scripts/student run "$data" "$run"
+scripts/student run "$data" "$run" letter
+scripts/student run "$data" .tsugimi/qwen3-relevance-v2 relevance
 scripts/student query "$data" "$run" 'i want some animes like attack on titan'
 ```
 
-The equivalent steps for debugging follow. Choose a fresh run directory for training. After interruption at prediction or scoring, restart from that step. Existing checkpoint and prediction paths are protected. A partially trained epoch cannot be resumed.
+The equivalent steps for debugging the letter model follow. Add `--readout relevance` to the train step to train the other variant. Prediction reads the saved choice. Choose a fresh run directory for training. After interruption at prediction or scoring, restart from that step. Existing checkpoint and prediction paths are protected. A partially trained epoch cannot be resumed.
 
 ```sh
 scripts/student train "$data" "$run"
@@ -60,10 +61,28 @@ scripts/student predict "$data" "$run"
 scripts/student score "$data" "$run"
 ```
 
-The [trainer](../training/student.py) feeds the complete list to a causal LLM and projects its last prompt state onto the original vocabulary rows for A through H. These next-token logits determine the ranking. Optimize mean softplus of the less-preferred logit minus the preferred logit over agreed pairs. The base weights remain frozen in BF16. Rank-eight LoRA matrices in the last twelve layers' query and value projections train in FP32 with alpha 16. Use AdamW at 0.0002, gradient clipping at 1, batch size four, four epochs and seed 42. CUDA arithmetic may vary across devices.
+The [trainer](../training/student.py) feeds the complete list to a causal LLM. In letter mode it projects the last prompt state onto the original vocabulary rows for A through H. In relevance mode the prompt lists all choices first, then repeats each title with a relevance question. The score at each question is the next-token logit for Yes minus that for No. Earlier questions contain no teacher responses. Both variants share the same language model and train separate adapters.
+
+Optimize mean softplus of the less-preferred logit minus the preferred logit over agreed pairs. The base weights remain frozen in BF16. Rank-eight LoRA matrices in the last twelve layers' query and value projections train in FP32 with alpha 16. Use AdamW at 0.0002, gradient clipping at 1, batch size four, four epochs and seed 42. CUDA arithmetic may vary across devices.
 
 The checkpoint consists of adapter.safetensors and run.json with hashes, model revision, training configuration, losses, GPU, software versions and peak allocated memory. Prediction launches in a fresh process, scores the original model, verifies and reloads the saved adapter, then reruns the same prompts. It writes predictions.json. Restore using the same source revision and input hashes. The combined run also saves metrics.json. The [query command](../evals/retrieval/lm_query.py) accepts a fresh request and reranks eight distinct hybrid candidates. It leaves upcoming titles in their original slots.
 
 ## Interpretation
 
 Compare hybrid, untouched Qwen and LoRA on identical candidate lists. Present the first eight results twice in opposite orders, combine by rank sum with original order breaking ties, restore preview slots, and retain positions nine and ten for observed-vote nDCG@10. Report mean between-order Kendall tau and paired 95% bootstrap intervals over requests. Estimate teacher pair accuracy as a macro average over stable evaluation requests. Always report coverage. Keep the teacher metric separate from historical votes and human judgments. Reject promotion on training loss alone. Inspect regressions and require independent human evaluation before a serving change.
+
+## Local pilot · 2026-12-14
+
+Each adapter trained 491,520 parameters on the RTX 5060 Laptop GPU with PyTorch 2.10.0+cu130 and Transformers 4.57.6. The 24 training requests supplied 624 distinct agreed comparisons and 96 shuffled examples. The evaluation contained 119 different seed families. Two fresh Astra agents ranked a fixed 24-request subset. Of those, 23 requests with 594 agreed pairs passed the stability rule. Their scores are model agreement, not human labels.
+
+| Model | Observed-vote nDCG@10 | Teacher pair accuracy | Order tau |
+|---|---:|---:|---:|
+| Hybrid | 0.3137 | 59.35% | n/a |
+| Base, letter | 0.2989 | 49.94% | 0.658 |
+| LoRA, letter | 0.2912 | 54.25% | −0.444 |
+| Base, relevance | 0.3000 | 52.04% | 0.332 |
+| LoRA, relevance | 0.2962 | 51.91% | −0.004 |
+
+The final letter training process took 18.1 seconds and peaked at 2.06 GiB allocated. Relevance took 23.9 seconds and peaked at 2.42 GiB. These numbers exclude setup and evaluation. An earlier letter run at 1714d1c scored 0.2860. Exact ranks vary across GPU runs. The second variant was tried after inspecting the first results, so these are development measurements.
+
+Both checkpoint reloads succeeded. Neither adaptation improved measured vote recovery over its own base. The paired 95% intervals for the change from the respective untuned models were [−0.0326, +0.0177] and [−0.0226, +0.0154]. Order sensitivity increased after tuning. Keep both experimental. Before a larger run, expand the number of distinct training requests, test order-consistency training and use a new independent evaluation set.
