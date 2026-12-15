@@ -1,0 +1,35 @@
+#!/bin/sh
+# Run from the repository root. GPU dependencies are isolated from the application.
+set -eu
+umask 077
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false OPENBLAS_NUM_THREADS=1
+app=.venv/bin/python
+python=.cache/student-env/bin/python
+command=${1:-help}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$command" in
+  setup)
+    export UV_HTTP_TIMEOUT=600
+    if [ ! -x "$python" ]; then
+      uv venv .cache/student-env --python 3.12.16
+    fi
+    uv pip install --python "$python" --require-hashes --only-binary :all: --index-url https://download.pytorch.org/whl/cu130 -r training/torch.txt
+    uv pip install --python "$python" --require-hashes --only-binary :all: -r training/transformers.txt
+    uv pip check --python "$python"
+    "$python" -m training.assets --fetch
+    ;;
+  verify) "$python" -m training.assets && "$python" -m training.smoke ;;
+  teacher) "$app" -m evals.retrieval.distill prepare "$@" ;;
+  prepare) "$app" -m evals.retrieval.lm_student "$@" ;;
+  train|predict) "$python" -m training.student "$command" "$@" ;;
+  score) "$app" -m evals.retrieval.lm_student "$1" --predictions "$2/predictions.json" ;;
+  query) "$app" -m evals.retrieval.lm_query "$@" ;;
+  run)
+    "$0" verify
+    "$0" train "$1" "$2"
+    "$0" predict "$1" "$2"
+    "$0" score "$1" "$2" > "$2/metrics.json"
+    cat "$2/metrics.json"
+    ;;
+  *) echo 'See docs/llm-student.md for setup, verify, teacher, prepare, run, train, predict, score and query.' >&2; exit 2 ;;
+esac

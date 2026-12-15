@@ -79,3 +79,9 @@ A restricted process reported the accelerator was inaccessible. An authorized ho
 2026-12-14 · Owner direction and observed practice
 
 Use a named Codex model in independent fresh contexts for bounded judgment tasks. Give each worker a separate sanitized input and output. Reverse presentation order and keep both workers blind to prior answers. Validate completeness and consistency in code before using outputs. Preserve abstentions and report how much evidence survived. Agreement between agents sharing a model does not establish human agreement. See [the pilot](../../docs/distillation.md).
+
+## W032 · Version the complete training procedure
+
+2026-12-14 · Owner direction and observed practice
+
+The owner requires training pipelines and their documentation in source control. Version preparation, dependency pins, training configuration, checkpoint verification, replay, evaluation and failure handling together. Keep bulky or restricted artifacts private and identify them by digest. Reopen the checkpoint in a fresh process and compare on unchanged examples. See the [training runbook](../../docs/llm-student.md).
