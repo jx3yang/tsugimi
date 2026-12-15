@@ -10,12 +10,14 @@ from statistics import fmean
 
 from tsugimi.recommend import Ranker
 
+from .ceiling import recall
 from .compare_students import paired
 from .feedback import edges, recovery
 from .learn import digest
 from .listwise import preserve
 from .listwise_metrics import compare
 from .lm_student import accuracy, lines, read, stable_pairs
+from .teacher_audit import rank
 
 
 def combine(order, a, b, prior):
@@ -85,6 +87,11 @@ def evaluate(engine, targets, test, values):
         mixed = preserve(s["ids"], mixed, engine.upcoming)
         if pairs:
             teacher.append(accuracy(ranked, pairs))
+        for prefix, order_ids in (("", ranked), ("blend_", mixed)):
+            for metric, value in recall(
+                order_ids + s["tail"], truth, engine.family
+            ).items():
+                result.setdefault(prefix + metric, []).append(value)
         ndcg.append(recovery(ranked + s["tail"], truth, engine.family))
         blend.append(recovery(mixed + s["tail"], truth, engine.family))
     return dict(result, ndcg=ndcg, blend=blend, teacher=teacher, tau=taus)
@@ -105,6 +112,7 @@ def report(root, data, names, engine):
     votes = edges(Path(".cache/ratings/anime_anime.csv"), engine)
     targets = []
     hybrid = []
+    baselines: dict[str, dict[str, list[float]]] = {"hybrid": {}, "astra": {}}
     for s, r in zip(
         lines(source / "private.jsonl"), lines(data / "eval.jsonl"), strict=True
     ):
@@ -112,6 +120,20 @@ def report(root, data, names, engine):
             raise ValueError("Evaluation mismatch")
         truth = {i: v for i, v in votes[s["seed"]].items() if v >= 3}
         pairs = stable_pairs(s, [a[s["qid"]] for a in labels], engine.family, set())
+        answers = [a[s["qid"]] for a in labels]
+        reference = {"hybrid": s["ids"]}
+        if all(answers):
+            reference["astra"] = rank(
+                s["ids"], s["seed"], answers, engine.family, engine.upcoming
+            )[0]
+        for method, order in reference.items():
+            full = order + s["tail"]
+            metrics = {
+                "ndcg": recovery(full, truth, engine.family),
+                **recall(full, truth, engine.family),
+            }
+            for metric, value in metrics.items():
+                baselines[method].setdefault(metric, []).append(value)
         targets.append((s, truth, pairs, r["ids"]))
         hybrid.append(recovery(s["ids"] + s["tail"], truth, engine.family))
     source_meta = read(source / "data.json")
@@ -156,7 +178,7 @@ def report(root, data, names, engine):
                 diffs[key + "-" + mode + " vs hybrid"] = paired(scores["ndcg"], hybrid)
             diffs[key + " plots minus short"] = {
                 k: paired(raw[key + "-plots"][k], raw[key + "-short"][k])
-                for k in ("ndcg", "pair")
+                for k in ("ndcg", "pair", "recall@3", "recall@5")
             }
         for mode in ("short", "plots"):
             for ref in (name + "-control", name + "-base", names[0] + "-adapter"):
@@ -166,7 +188,7 @@ def report(root, data, names, engine):
                     k: paired(
                         raw[name + "-adapter-" + mode][k], raw[ref + "-" + mode][k]
                     )
-                    for k in ("ndcg", "pair")
+                    for k in ("ndcg", "pair", "recall@3", "recall@5")
                 }
         for mode in ("short", "plots"):
             for stage in ("point", "pointfit"):
@@ -181,10 +203,18 @@ def report(root, data, names, engine):
                     if ref != key and ref in raw:
                         diffs[f"{key} vs {ref}"] = {
                             k: paired(raw[key][k], raw[ref][k])
-                            for k in ("ndcg", "pair")
+                            for k in ("ndcg", "pair", "recall@3", "recall@5")
                         }
     return {
         "hybrid": fmean(hybrid),
+        "baselines": {
+            name: {
+                "queries": len(v.get("ndcg", [])),
+                **{k: fmean(xs) for k, xs in v.items()},
+            }
+            for name, v in baselines.items()
+        },
+        "baseline_raw": baselines,
         "summary": {key: {k: fmean(v) for k, v in s.items()} for key, s in raw.items()},
         "differences": diffs,
         "raw": raw,

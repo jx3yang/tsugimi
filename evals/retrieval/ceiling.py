@@ -18,6 +18,24 @@ def _dcg(values):
     return sum(v / log2(2 + i) for i, v in enumerate(values[:10]))
 
 
+def recall(
+    ids: list[int],
+    votes: dict[int, int],
+    family: dict[int, int],
+    cutoffs: tuple[int, ...] = (1, 3, 5, 8, 10),
+) -> dict[str, float]:
+    """Fraction of all supported families recovered, irrespective of vote strength."""
+    relevant = {family[i] for i, count in votes.items() if count >= 3}
+    if not relevant or not cutoffs or min(cutoffs) < 1:
+        raise ValueError("Need observed gains and positive cutoffs")
+    groups = [family[i] for i in ids[: max(cutoffs)]]
+    if len(set(groups)) != len(groups):
+        raise ValueError("Need distinct candidate families")
+    return {
+        f"recall@{k}": len(set(groups[:k]) & relevant) / len(relevant) for k in cutoffs
+    }
+
+
 def metrics(
     ids: list[int], votes: dict[int, int], family: dict[int, int]
 ) -> dict[str, float]:
@@ -27,15 +45,11 @@ def metrics(
             group = family[item]
             gains[group] = max(gains.get(group, 0.0), log2(1 + count))
     groups = [family[i] for i in ids[:100]]
-    if not gains or len(set(groups)) != len(groups):
-        raise ValueError("Need observed gains and distinct candidate families")
+    recalls = recall(ids, votes, family, (1, 3, 5, 8, 10, 20, 50, 100))
     ideal = _dcg(sorted(gains.values(), reverse=True))
     candidate_gains = [gains.get(group, 0.0) for group in groups]
     return {
-        **{
-            f"recall@{k}": len(set(groups[:k]) & gains.keys()) / len(gains)
-            for k in (10, 50, 100)
-        },
+        **recalls,
         "ndcg@10": _dcg(candidate_gains) / ideal,
         "oracle@10": _dcg(sorted(candidate_gains, reverse=True)) / ideal,
     }

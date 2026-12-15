@@ -73,3 +73,23 @@ The paired columns show **short cards / synopsis excerpts**. Similarity and blen
 - On eight hand-authored Attack on Titan requests, Qwen3 reached 2/8 intended first titles in all four tuned conditions. Qwen3.5 listwise reached 4/8 with short cards and 0/8 with excerpts. With excerpts it picked Deadman Wonderland five times and Gachiakuta three times. Pointwise Qwen3.5 reached 4/8 with either evidence format. This small test was designed after inspecting the list and does not represent a blind sample.
 
 Keep hybrid and explicit metadata filters. Test query-specific plot sentences on fresh lists with independent preferences for different story elements. Match prompt length with an unrelated-text control and vary reference and candidate evidence separately. Require improvements on story preferences before expanding training.
+
+## Recall alongside nDCG · 2026-12-14
+
+For each request, count distinct relevant franchises retrieved in the first K results and divide by all distinct relevant franchises for that request, including those outside the candidate pool. Average these fractions equally over the 119 development requests. A relevant franchise needs at least one mapped title with three or more recorded suggestions in the pinned 2022 graph. Each counts once regardless of vote strength. Recall@1 differs from top-one hit rate. Unobserved titles may still be relevant.
+
+| Ranking with short cards | Recall@1 | Recall@3 | Recall@5 | Recall@10 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Hybrid | 4.04% | 11.03% | 14.73% | 24.98% | .3137 |
+| GPT-6.3 Astra | 7.15% | 14.45% | 19.03% | 24.98% | .3657 |
+| Qwen3.5 listwise untuned | 3.66% | 9.94% | 15.43% | 24.98% | .3009 |
+| Qwen3.5 listwise weighted + consistency | 3.28% | 9.36% | 14.21% | 24.98% | .2955 |
+
+The tuned change in Recall@5 was −1.22 percentage points with a paired 95% interval [−2.84, +0.35]. All methods retained the same candidates through rank eight and fixed positions nine and ten. Every per-query Recall@8 and Recall@10 matched across the 20 model conditions, blends and both baselines. Use early recall for reranking and deeper recall for retrieval. Hybrid Recall@8 was 21.46%, @20 was 36.63%, @50 was 54.76% and @100 was 69.04%.
+
+Reproduce from the original artifacts without GPU inference. The focus report includes per-query arrays and means for standalone and blended runs. The ceiling report replays the longer retrieval lists.
+
+```sh
+.venv/bin/python -m evals.retrieval.focus_score .tsugimi/focus-v2 q3 q35
+.venv/bin/python -m evals.retrieval.ceiling .tsugimi/research.sqlite .tsugimi/fit-v2 .tsugimi/community.jsonl .tsugimi/colikes.npz
+```

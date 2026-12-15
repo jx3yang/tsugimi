@@ -66,7 +66,24 @@ def compare(
         # not identify teacher answers or the held-out titles in slots 9–10.
         report = assess(engine, database, data, predictions, graph, per_query=True)
         scores[str(run)] = report.pop("per_query")
-        if report != read(run / "metrics.json"):
+        archived = read(run / "metrics.json")
+        # Original checkpoints predate Recall@K. Compare all fields they recorded.
+        replay = report
+        if not any(
+            k.startswith("recall@")
+            for metrics in archived.get("metrics", {}).values()
+            for k in metrics
+        ):
+            replay = {
+                **report,
+                "metrics": {
+                    name: {
+                        k: v for k, v in values.items() if not k.startswith("recall@")
+                    }
+                    for name, values in report["metrics"].items()
+                },
+            }
+        if replay != archived:
             raise ValueError(f"Metrics replay mismatch in {run}")
         metrics = report["metrics"]
         inputs = {

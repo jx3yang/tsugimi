@@ -10,6 +10,7 @@ from statistics import fmean
 
 from tsugimi.recommend import Ranker
 
+from .ceiling import recall
 from .distill import TEACHER, packet, preferences, validate
 from .experiment import _unique_fields
 from .feedback import edges, recovery
@@ -207,6 +208,7 @@ def assess(
         tau = []
         agreement = []
         ndcg = []
+        recalls: dict[str, list[float]] = {}
         for j, s in enumerate(cases):
             seed = s["seed"]
             ids = s["ids"]
@@ -226,15 +228,20 @@ def assess(
             if s["qid"] in teacher:
                 agreement.append(accuracy(ranked, teacher[s["qid"]]))
             # Rank eight candidates and leave positions 9–10 fixed.
-            ndcg.append(recovery(ranked + s["tail"], truth, engine.family))
+            full = ranked + s["tail"]
+            ndcg.append(recovery(full, truth, engine.family))
+            for key, value in recall(full, truth, engine.family).items():
+                recalls.setdefault(key, []).append(value)
         if name == "tuned":
             individual = {
+                **recalls,
                 "observed_vote_ndcg@10": ndcg,
                 "teacher_pair_accuracy": agreement,
                 "mean_order_tau": tau,
             }
         scores[name] = ndcg
         output[name] = {
+            **{k: fmean(v) for k, v in recalls.items()},
             "observed_vote_ndcg@10": fmean(ndcg),
             "teacher_pair_accuracy": fmean(agreement) if agreement else None,
             "mean_order_tau": fmean(tau) if tau else None,

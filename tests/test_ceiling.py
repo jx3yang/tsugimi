@@ -36,3 +36,21 @@ def test_cutoffs_and_disabled_duplicate_families():
     assert [result[f"recall@{k}"] for k in (10, 50, 100)] == [0.25, 0.5, 0.75]
     with pytest.raises(ValueError):
         metrics([1, 1], {1: 3}, family)
+
+
+def test_reranking_changes_early_recall_only():
+    from evals.retrieval.ceiling import recall
+
+    family = {i: i for i in range(1, 13)}
+    family[12] = 1
+    votes = {1: 4, 12: 5, 6: 3, 11: 3, 3: 2}
+    first = recall(list(range(1, 11)), votes, family)
+    second = recall([6, 1, 2, 3, 4, 5, 7, 8, 9, 10], votes, family)
+    assert first["recall@1"] == first["recall@3"] == first["recall@5"] == 1 / 3
+    assert second["recall@3"] == second["recall@5"] == 2 / 3
+    for k in (8, 10):
+        assert first[f"recall@{k}"] == second[f"recall@{k}"] == 2 / 3
+    with pytest.raises(ValueError):
+        recall([1], {1: 2}, family)
+    with pytest.raises(ValueError):
+        recall([1, 12], votes, family)
