@@ -89,3 +89,7 @@ M2 · C5 and C10–C13. The [versioned training runbook](llm-student.md) replace
 ## Matched teacher audit · 2026-12-14
 
 [Audit and replay](teacher-audit.md). Completed 119 paired teacher rankings with 117 stable. Private results are in .tsugimi/teacher-audit/metrics.json and .tsugimi/qwen3-rotate. Teacher vote nDCG@10 reached .3657. Moving training preferences four slots shifted the letter student's preferred positions accordingly. Prioritize balanced presentation, more independent requests and human calibration. No serving changes.
+
+## Expanded student inputs · 2026-12-14
+
+The [training pool](training-pool.md) in .tsugimi/scale-v1 contains 10,898 distinct requests and 87,184 balanced presentations. The 10,000-query benchmark remains separate. Teacher inputs and rankings are in .tsugimi/distill-scale. Audit and byte-for-byte rebuild passed. Full local verification passed 317 tests and the installed wheel check. No new checkpoint or serving change. Next compare balanced teacher-only and mixed training on the same held-out queries and rerun the position diagnostic.

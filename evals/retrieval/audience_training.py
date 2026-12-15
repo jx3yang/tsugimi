@@ -1,5 +1,6 @@
 """Generate local synthetic multi-title training requests from supported co-likes."""
 
+from collections import Counter
 from collections.abc import Iterator
 from itertools import combinations, zip_longest
 from math import prod
@@ -76,7 +77,12 @@ def _seeds(graph: dict[int, dict[int, float]], rng: Random):
 
 
 def generate(
-    engine: Ranker, held: set[int], index: CoLikes, limit: int = 6000
+    engine: Ranker,
+    held: set[int],
+    index: CoLikes,
+    limit: int = 6000,
+    *,
+    exposure_cap: int | None = None,
 ) -> Iterator[dict]:
     """Emit synthetic requests with weak audience contrasts, never human grades."""
     if limit < 1:
@@ -84,8 +90,11 @@ def generate(
     rng = Random(42)
     graph = _graph(engine, held, index)
     seen: set[str] = set()
+    exposures: Counter[int] = Counter()
     for refs in _seeds(graph, rng):
         common = set.intersection(*(set(graph[i]) for i in refs))
+        if exposure_cap is not None:
+            common = {i for i in common if exposures[i] < exposure_cap}
         if len(common) < 8:
             continue
         gains = {j: prod(graph[i][j] for i in refs) ** (1 / len(refs)) for j in common}
@@ -106,6 +115,7 @@ def generate(
         if key in seen:
             continue
         seen.add(key)
+        exposures.update(ids)
         rng.shuffle(ids)
         yield {"query": query, "references": refs, "ids": ids, "pairs": pairs}
         if len(seen) == limit:

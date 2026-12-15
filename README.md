@@ -129,3 +129,5 @@ Run [Qwen3 8B listwise ranking](docs/listwise.md) locally to reorder a hybrid sh
 [Codex teacher distillation](docs/distillation.md) turns mirrored GPT-6.3 Astra rankings into local preference models and tests them against historical community recommendations.
 
 [Fine-tune the Qwen3 language-model student](docs/llm-student.md) with LoRA from GPT-6.3 Codex preferences. The isolated pipeline includes model provisioning, data preparation, training, adapter reload, evaluation and query replay.
+
+[Build and audit 10,000+ training queries](docs/training-pool.md) using aggregate audience preferences, explicit catalog constraints and separately labeled GPT-6.3 comparisons.

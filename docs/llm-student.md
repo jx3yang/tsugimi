@@ -88,3 +88,5 @@ The final letter training process took 18.1 seconds and peaked at 2.06 GiB alloc
 Both checkpoint reloads succeeded. Neither adaptation improved measured vote recovery over its own base. The paired 95% intervals for the change from the respective untuned models were [−0.0326, +0.0177] and [−0.0226, +0.0154]. Order sensitivity increased after tuning. Keep both experimental. Before a larger run, expand the number of distinct training requests, test order-consistency training and use a new independent evaluation set.
 
 The subsequent [teacher and community audit](teacher-audit.md) measures GPT‑6.3 on the same 119 requests and tests for learned position bias by rotating the training slots.
+
+For the larger training set, use the [expanded pool procedure](training-pool.md) after preparing the frozen evaluation inputs. It adds independent training requests, preserves label provenance and balances every candidate position.

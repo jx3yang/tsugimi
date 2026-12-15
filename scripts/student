@@ -19,7 +19,11 @@ case "$command" in
     "$python" -m training.assets --fetch
     ;;
   verify) "$python" -m training.assets && "$python" -m training.smoke ;;
+  preflight) "$python" -m training.preflight "$@" ;;
   teacher) "$app" -m evals.retrieval.distill prepare "$@" ;;
+  batches) "$app" -m evals.retrieval.teacher_batches "$@" ;;
+  pool) "$app" -m evals.retrieval.training_pool "$@" ;;
+  audit) "$app" -m evals.retrieval.pool_audit "$@" ;;
   prepare) "$app" -m evals.retrieval.lm_student "$@" ;;
   train|predict) "$python" -m training.student "$command" "$@" ;;
   score) "$app" -m evals.retrieval.lm_student "$1" --predictions "$2/predictions.json" ;;
@@ -31,5 +35,5 @@ case "$command" in
     "$0" score "$1" "$2" > "$2/metrics.json"
     cat "$2/metrics.json"
     ;;
-  *) echo 'See docs/llm-student.md for setup, verify, teacher, prepare, run, train, predict, score and query.' >&2; exit 2 ;;
+  *) echo 'See docs/llm-student.md for setup, verify, teacher, batches, pool, audit, preflight, prepare, run, train, predict, score and query.' >&2; exit 2 ;;
 esac

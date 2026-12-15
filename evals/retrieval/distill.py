@@ -248,12 +248,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("prepare", "fit"))
     p.add_argument("out", type=Path)
+    p.add_argument("--count", type=int, default=24)
     p.add_argument("--database", type=Path, default=Path(".tsugimi/research.sqlite"))
     p.add_argument("--queries", type=Path, default=Path(".tsugimi/benchmark.jsonl"))
     p.add_argument("--graph", type=Path, default=Path(".cache/ratings/anime_anime.csv"))
     p.add_argument("--audience", type=Path, default=Path(".tsugimi/colikes.npz"))
     args = p.parse_args()
     if args.action == "prepare":
-        prepare(args.database, args.queries, args.graph, args.out)
+        prepare(args.database, args.queries, args.graph, args.out, n=args.count)
     else:
         distill(args.database, args.queries, args.graph, args.out, args.audience)

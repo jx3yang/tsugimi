@@ -48,3 +48,11 @@ def test_insufficient_evidence():
     engine, index = fixture()
     with pytest.raises(ValueError):
         list(generate(engine, set(engine.family.values()), index, 2))
+
+
+def test_candidate_cap_applies_before_selection():
+    from collections import Counter
+
+    engine, index = fixture()
+    rows = list(generate(engine, {19}, index, 10, exposure_cap=7))
+    assert max(Counter(i for r in rows for i in r["ids"]).values()) <= 7

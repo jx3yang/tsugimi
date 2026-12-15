@@ -91,3 +91,9 @@ The owner requires training pipelines and their documentation in source control.
 2026-12-14 · Observed practice
 
 When a learned system performs unexpectedly, preserve the labeled relationships and change one incidental property of the training examples. Retrain with the same settings and check whether behavior follows that property on unchanged evaluation inputs. Record both the original outcome and the counterfactual before proposing a fix. See the [position diagnostic](../../docs/teacher-audit.md#position-diagnostic).
+
+## W034 · Count distinct inputs before expanding examples
+
+2026-12-14 · Owner direction and observed practice
+
+Define the unit of coverage before scaling a dataset. Count distinct user intents separately from labels, permutations and repeated presentations. Reserve evaluation inputs first. Audit the exported records independently for overlap, dominant examples and presentation bias. Record corrections and rerun the audit before training. See the [training pool](../../docs/training-pool.md).

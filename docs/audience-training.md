@@ -28,3 +28,5 @@ Here benchmark is the frozen 10,000-request smoke suite, engine is a Ranker over
 The 2026-12-14 snapshot with 1,997 held families yielded 6,000 distinct queries from 6,000 distinct reference sets spanning 357 reference families. There were 3,031 pairs of references, 2,969 triples and 126,798 candidate preference pairs. Requesting 7,000 yielded 3,531 pairs of references, 3,469 triples and 147,626 preferences before additional split checks. The audit checked every endpoint and all candidate comparisons. Run `.venv/bin/python -m pytest -q tests/test_audience_training.py` for synthetic checks.
 
 These are weak audience labels. Historical popularity, exposure and availability bias the examples toward older shows. Evaluation against the same co-like evidence would be circular. Use independently judged requests to assess relevance and report the unique family count alongside query count.
+
+The [expanded training pool](training-pool.md) uses the optional exposure_cap of 450 and removes benchmark overlaps after generation. This changes candidate selection and preference counts from the uncapped generator audit above.
