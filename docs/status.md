@@ -69,3 +69,11 @@ Frozen local rankings are .tsugimi/rankings-v2.jsonl. Use .tsugimi/compare-v2/po
 ## Community evidence · 2026-12-14
 
 [Reproduction and limitations](feedback-sources.md#local-pilot). Local ratings archive, aggregate suggestions, 1,418 weak observations, and a seven-pair teacher diagnostic remain ignored. Review .tsugimi/community-report.json and .tsugimi/triage.jsonl. The 119-seed community comparison found no clear hybrid advantage. The teacher failed its controls and supplied no training labels. Human review is outstanding. The optional [English stemmer](semantic-evaluation.md#optional-english-stemming) improved one miss with mixed aggregate impact. Semantic scripts/check passed 246 tests. No LAM edits.
+
+## Learned ranking and independent review · 2026-12-14
+
+M2 · C5 and C9–C13. Starting from 1ec39f5, [the learned ranking experiment](learned-ranking.md) reached dae5e48. The local run is .tsugimi/fit-v2. The audience cache and 2025 directed pairs remain private. Two independent fits produced identical ranking files. On 119 development queries the collaborative change from hybrid was +0.0042 with a 95% interval spanning zero. On 441 additional families binary recovery dropped by 0.0154. No serving changes. The [candidate audit](ceiling.md) found 69.0% recall at 100.
+
+The private .tsugimi/fit-review-v3 directory contains 2,794 aligned candidates in two independently shuffled queues and a separate teacher input. Both queues loaded. [Adjudication](adjudication.md) rejected the missing grades. Real reviewers and independent requests remain outstanding. The [larger local teacher](teacher.md) failed both off-topic Attack on Titan controls. See .tsugimi/triage-v2.jsonl. Neither teacher supplied accepted labels. Next compare an independent candidate generator with the existing hybrid top 100, freeze new real requests and validate human agreement before promotion.
+
+Final local verification ran TSUGIMI_CHECK_SEMANTIC=1 scripts/check with 281 passing tests, Ruff, mypy and a clean installed-wheel smoke test. The private catalog and experimental model caches remain outside the published code.

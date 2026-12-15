@@ -39,3 +39,43 @@ def test_supplement_skips_retrieved_franchises_and_low_support():
     votes = {2: 10, 3: 8, 4: 7, 5: 3, 6: 2, 7: 4, 8: 3}
     assert missing(votes, family, {1}) == {3, 5, 7}
     assert missing(votes, family, {1, 3, 7}) == {5, 8}
+
+
+def test_end_to_end_only_audience_distinguishes_synthetic_candidates():
+    from types import SimpleNamespace
+
+    from evals.retrieval.learn import experiment
+
+    np = pytest.importorskip("numpy")
+    ids = range(1, 9)
+    family = {i: i for i in ids}
+    engine = SimpleNamespace(
+        family=family,
+        vectors={i: {} for i in ids},
+        works={i: {"genres": [], "format": "TV", "year": 2020} for i in ids},
+        prior=dict.fromkeys(ids, 0.0),
+        channel=SimpleNamespace(positions=family, matrix=np.zeros((9, 2))),
+        query=lambda q, kind, k: {
+            "references": [int(q)],
+            "strategy": "similar",
+            "hits": [{"id": i, "upcoming": False} for i in range(4, 9)],
+        },
+    )
+    cases = [
+        {
+            "qid": str(i),
+            "query": str(i),
+            "references": [i],
+            "task": "similar",
+            "split": "smoke",
+        }
+        for i in (1, 2)
+    ]
+    graph = {i: {j: j for j in range(4, 9)} for i in (1, 2, 3)}
+    audience = SimpleNamespace(score=lambda seed, target: target / 10)
+    result = experiment(engine, graph, cases, audience)
+    assert result["models"]["collaborative"]["fit_seeds"] == 1
+    assert result["models"]["collaborative"]["pairs"] == 10
+    scores = result["observed_vote_ndcg@10"]
+    assert scores["hybrid"] == scores["content"] < scores["collaborative"] == 1
+    assert result["delta_vs_hybrid_ci95"]["collaborative"][0] > 0
