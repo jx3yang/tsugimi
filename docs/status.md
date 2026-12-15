@@ -85,3 +85,7 @@ M2 · C5 and C9–C13. The RTX 5060 ran all 37 layers of [Qwen3 8B](listwise.md)
 ## Fine-tuned language model students · 2026-12-14
 
 M2 · C5 and C10–C13. The [versioned training runbook](llm-student.md) replaces linear models as the student workflow. Run scripts/student from the root. The local teacher files are in .tsugimi/distill-v1, prepared inputs in .tsugimi/lm-v2 and final adapters in .tsugimi/qwen3-letter-v2 and .tsugimi/qwen3-relevance-v2. Both restored successfully. Live query replay worked. Neither beat hybrid on observed-vote nDCG. Keep serving unchanged and address order sensitivity before promotion. Human evaluation is outstanding.
+
+## Matched teacher audit · 2026-12-14
+
+[Audit and replay](teacher-audit.md). Completed 119 paired teacher rankings with 117 stable. Private results are in .tsugimi/teacher-audit/metrics.json and .tsugimi/qwen3-rotate. Teacher vote nDCG@10 reached .3657. Moving training preferences four slots shifted the letter student's preferred positions accordingly. Prioritize balanced presentation, more independent requests and human calibration. No serving changes.

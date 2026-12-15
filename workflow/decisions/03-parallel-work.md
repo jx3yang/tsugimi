@@ -85,3 +85,9 @@ Use a named Codex model in independent fresh contexts for bounded judgment tasks
 2026-12-14 · Owner direction and observed practice
 
 The owner requires training pipelines and their documentation in source control. Version preparation, dependency pins, training configuration, checkpoint verification, replay, evaluation and failure handling together. Keep bulky or restricted artifacts private and identify them by digest. Reopen the checkpoint in a fresh process and compare on unchanged examples. See the [training runbook](../../docs/llm-student.md).
+
+## W033 · Test shortcuts with a controlled change
+
+2026-12-14 · Observed practice
+
+When a learned system performs unexpectedly, preserve the labeled relationships and change one incidental property of the training examples. Retrain with the same settings and check whether behavior follows that property on unchanged evaluation inputs. Record both the original outcome and the counterfactual before proposing a fix. See the [position diagnostic](../../docs/teacher-audit.md#position-diagnostic).
