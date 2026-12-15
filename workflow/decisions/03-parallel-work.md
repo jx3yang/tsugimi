@@ -115,3 +115,9 @@ When a model improves on a narrow, mechanically verifiable test, check the inten
 2026-12-14 · Owner direction and observed practice
 
 Before drawing a conclusion from a flat metric, identify what the experiment allows to change. Construct a small example that changes the outcome through that path. When broadening the experiment, repeat the overlap audit on the expanded inputs. Report the number of distinct examples used by the checkpoint alongside the number available and the number of repeated presentations. See the [expanded evaluation](../../docs/focus.md#reranking-100-candidates).
+
+## W038 · Verify what the training objective consumes
+
+2026-12-15 · Observed practice
+
+Describe the original labels, model input, loss and inference output separately in every experiment handoff. A label can be converted into a different training signal. Preserve raw judgments and their display order so later experiments can change the objective while keeping the examples fixed. Verify that recovery reproduces the earlier export before fitting a new model. See the [listwise experiment](../../docs/list-mle.md).

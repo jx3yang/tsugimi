@@ -121,3 +121,7 @@ M2 · C5 and C10–C13. [Protocol, commands and split audit](focus.md#reranking-
 ## Full-pool run completed · 2026-12-15
 
 M2 · C5 and C10–C13. [Results](focus.md#full-pool-results--2026-12-15) at 941d24f. Both CI jobs passed. All 10,820 optimization steps completed, the adapter reloaded, and all 11,900 scores are saved in .tsugimi/deep-scale-v1. The report reproduced byte for byte. Standalone nDCG@10 .1522 and Recall@10 13.01%, blend .2967 and 24.01%, hybrid .3137 and 24.98%. Keep hybrid. Next collect deeper single-reference teacher labels and freeze fresh evaluation queries. Synopsis work remains paused.
+
+## ListMLE experiment · 2026-12-15
+
+M2 · C5 and C10–C13. [Method and commands](list-mle.md). Recovered both full permutations for 10,819 queries and reproduced the training export byte for byte. Active run in .tsugimi/list-mle-v1 uses eight-title groups, title and genres only. Balanced group evaluation uses the original 119 hybrid top-100 inputs. Objective smoke, 348 tests and wheel smoke passed. Serving unchanged.

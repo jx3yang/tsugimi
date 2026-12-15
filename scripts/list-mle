@@ -1,0 +1,24 @@
+#!/bin/sh
+# Use scripts/focus setup and the archived inputs described in docs/list-mle.md.
+set -eu
+umask 077
+data=${1:?output directory}
+inputs=.tsugimi/deep-scale-v1/inputs.jsonl
+test -s "$inputs"
+if [ ! -d "$data" ]; then
+    .venv/bin/python -m evals.retrieval.list_targets "$data"
+fi
+(
+    export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+    export PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages"
+    py=.cache/student-env/bin/python
+    "$py" -m training.list_smoke
+    if [ ! -f "$data/recipe.json" ]; then
+        "$py" -m training.list_mle "$data"
+    fi
+    if [ ! -f "$data/predictions.json" ]; then
+        "$py" -m training.list_predict "$data" "$inputs"
+    fi
+)
+.venv/bin/python -m evals.retrieval.list_score "$data" > "$data/report.tmp"
+mv "$data/report.tmp" "$data/report.json"
