@@ -1,10 +1,12 @@
 # Listwise anime ranking
 
-M2 · C5, C10–C12. Run [the local experiment](../evals/retrieval/listwise.py) with [Qwen3 8B Q4_K_M](https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974) and [llama.cpp CPU b13269](https://github.com/ggml-org/llama.cpp/releases/tag/b13269). This is an offline reranker. It returns relative preferences within a fixed list. It cannot find missing candidates or establish absolute relevance when every candidate is weak.
+M2 · C5, C10–C12. Run [the local experiment](../evals/retrieval/listwise.py) with [Qwen3 8B Q4_K_M](https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974) and [llama.cpp b13269](https://github.com/ggml-org/llama.cpp/releases/tag/b13269). This is an offline reranker. It returns relative preferences within a fixed list. It cannot find missing candidates or establish absolute relevance when every candidate is weak.
 
 ## Reproduction
 
-Use the [private catalog and hybrid index](semantic-evaluation.md), the semantic Python extra, Linux x86-64 and OpenMP. The explicit --fetch flag provisions the runtime and 5,027,783,488 bytes of model weights, verifying SHA-256. Omit it for offline use. The prior 1.5B model is unnecessary. Keep runtime libraries in a trusted directory. See [local OpenMP setup](teacher.md#structured-local-teacher) if needed.
+The default CUDA backend requires an NVIDIA device accessible to the running process, compatible drivers and room for all model layers. Use --device cpu explicitly for a CPU run. The CUDA path verifies the layer count and device buffer in the runtime log on each ballot. If a sandbox rejects GPU access, check device visibility in the authorized execution environment.
+
+Use the [private catalog and hybrid index](semantic-evaluation.md), the semantic Python extra, Linux x86-64 and OpenMP. The explicit --fetch flag provisions the runtime (about 848 MB for CUDA 12.8 or 24 MB for CPU) and 5,027,783,488 bytes of model weights, verifying SHA-256. Omit it for offline use. The prior 1.5B model is unnecessary. Keep runtime libraries in a trusted directory. See [local OpenMP setup](teacher.md#structured-local-teacher) if needed.
 
 ```sh
 py=.venv/bin/python
@@ -26,3 +28,11 @@ Use fresh output paths. Omit --graph to skip the [archived vote diagnostic](feed
 - Read votes only after ranking. For one reference, use the highest observed family gain from edges with three or more recommendations. Report vote recovery at ten separately from human evaluation. A small probe cannot justify changing defaults. Never export these relative rankings as human grades.
 
 The report contains local titles, fingerprints, ballot timings, the candidate order, both rankings and final placement. Keep it in ignored storage. For a larger comparison freeze a separate set of requests, use the same candidates across methods, collect independent judgments and measure paired nDCG@10 alongside order sensitivity and latency.
+
+## Local diagnostics on 2026-12-14
+
+On the RTX 5060 Laptop GPU, llama.cpp reported all 37 layers offloaded in both control passes. Each pass starts a new process and loads the model. The measured 33.72 and 50.70 seconds include launch, loading and decoding. These timings do not predict warm server latency.
+
+On the seven fixed candidates, K-On! moved from second to sixth when the order flipped. Nichijou moved from seventh to fifth. The two top threes had no overlap and Kendall's tau was −0.333. The diagnostic failed. Combining both rankings left K-On! above The Promised Neverland. Exclude these results from training labels and human judgments.
+
+On the live hybrid ten, the same GPU offloaded 37/37 layers in each pass (20.18 and 8.66 seconds). The ballots were exact reversals with Kendall's tau −1 and no top-three overlap. Every rank sum tied, preserving hybrid nDCG@10 of 0.8226 by construction. Reject this teacher for distillation. A single query offers no evidence for generalizing this score.

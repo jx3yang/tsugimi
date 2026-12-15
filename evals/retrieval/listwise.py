@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sqlite3
 import subprocess
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from tsugimi.enrich import digest
 from tsugimi.recommend import Ranker
 from tsugimi.research import Settings
 
+from .cuda_runtime import environment, fetch_cuda
 from .fetch_teacher import RUNTIME, _fetch, fetch_runtime
 from .local_teacher import _EXECUTABLE
 from .teacher import read_pairs
@@ -122,11 +124,32 @@ def ballot(
     return decode(ask(prompt, rules), order), sha256(prompt.encode()).hexdigest()
 
 
+CUDA_EXECUTABLE = "15472995c69d23fd6350f84b1fb73156698bab77b20438b617bcd8e1e9a9a11f"
+
+
+def offloaded(log: str) -> int:
+    match = re.search(r"offloaded (\d+)/(\d+) layers to GPU", log)
+    if (
+        not match
+        or match[1] != match[2]
+        or int(match[1]) == 0
+        or not re.search(r"CUDA\d+.*model buffer", log)
+    ):
+        raise RuntimeError("CUDA full layer offload was not confirmed")
+    return int(match[1])
+
+
 class Local:
-    def __init__(self, assets: Path, weights: Path):
+    def __init__(self, assets: Path, weights: Path, cuda: bool):
+        self.cuda = cuda
+        self.layers: list[int] = []
+        self.env = environment(assets) if cuda else None
         self.exe = assets / RUNTIME / "llama-completion"
         self.weights = weights
-        if digest(self.exe) != _EXECUTABLE or digest(weights) != WEIGHTS:
+        if (
+            digest(self.exe) != (CUDA_EXECUTABLE if cuda else _EXECUTABLE)
+            or digest(weights) != WEIGHTS
+        ):
             raise ValueError("Unexpected runtime or model digest")
 
     def __call__(self, prompt: str, rules: str) -> str:
@@ -138,10 +161,12 @@ class Local:
                 [
                     self.exe,
                     "--offline",
+                    "--verbosity",
+                    "4",
                     "--color",
                     "off",
                     "-ngl",
-                    "0",
+                    "99" if self.cuda else "0",
                     "--no-context-shift",
                     "--no-display-prompt",
                     "--no-conversation",
@@ -172,11 +197,14 @@ class Local:
                 capture_output=True,
                 text=True,
                 timeout=600,
+                env=self.env,
             )
         if result.returncode:
             raise RuntimeError(
                 f"Local inference failed ({result.returncode}) {result.stderr[-500:]}"
             )
+        if self.cuda:
+            self.layers.append(offloaded(result.stderr))
         return result.stdout.strip().removesuffix(" [end of text]")
 
 
@@ -190,17 +218,20 @@ def main():
     p.add_argument("--limit", type=int, choices=range(2, 11), default=10)
     p.add_argument("--graph", type=Path)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--assets", type=Path, default=Path(".cache/teacher"))
+    p.add_argument("--assets", type=Path)
+    p.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     p.add_argument("--weights", type=Path, default=Path(".cache/q3/model.gguf"))
     p.add_argument("--fetch", action="store_true")
     args = p.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
+    cuda = args.device == "cuda"
+    assets = args.assets or Path(".cache/cuda" if cuda else ".cache/teacher")
     if args.fetch:
-        fetch_runtime(args.assets)
+        (fetch_cuda if cuda else fetch_runtime)(assets)
         args.weights.parent.mkdir(parents=True, exist_ok=True)
         _fetch(args.weights, URL, WEIGHTS, 5027783488)
-    ask = Local(args.assets, args.weights)
+    ask = Local(assets, args.weights, cuda)
     with closing(
         sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro", uri=True)
     ) as db:
@@ -225,6 +256,8 @@ def main():
             revision=REVISION,
             weights=WEIGHTS,
             runtime=RUNTIME,
+            device=args.device,
+            gpu_layers=ask.layers,
             catalog=digest(args.database),
             seed=args.seed,
             query=query,

@@ -74,3 +74,45 @@ def test_relevant_tags_survive_truncation():
     card = evidence(work, 480, "zombie anime", {"sports"})
     assert card["tags"][:2] == ["zombie", "sports"]
     assert len(card["tags"]) == 10 and "drama" not in card["tags"]
+
+
+def test_cuda_requires_full_offload():
+    from evals.retrieval.listwise import offloaded
+
+    good = "llama_model_load: CUDA0 model buffer size = 4800 MiB\nload_tensors: offloaded 37/37 layers to GPU"
+    assert offloaded(good) == 37
+    for bad in (
+        "",
+        good.replace("37/37", "0/37"),
+        good.replace("37/37", "12/37"),
+        good.replace("CUDA0", "CPU"),
+    ):
+        with pytest.raises(RuntimeError):
+            offloaded(bad)
+
+
+def test_gpu_command_checks_runtime_evidence(tmp_path, monkeypatch):
+    from evals.retrieval import listwise
+
+    monkeypatch.setattr(
+        listwise,
+        "digest",
+        lambda p: (
+            listwise.WEIGHTS if p.name == "model.gguf" else listwise.CUDA_EXECUTABLE
+        ),
+    )
+
+    def run(command, **kwargs):
+        assert command[command.index("--verbosity") + 1] == "4"
+        assert command[command.index("-ngl") + 1] == "99"
+        assert "cudart" in kwargs["env"]["LD_LIBRARY_PATH"]
+        return SimpleNamespace(
+            returncode=0,
+            stdout="A B",
+            stderr="CUDA0 model buffer size = 4800 MiB\noffloaded 37/37 layers to GPU",
+        )
+
+    monkeypatch.setattr(listwise.subprocess, "run", run)
+    ask = listwise.Local(tmp_path, tmp_path / "model.gguf", True)
+    assert ask("prompt", grammar(2)) == "A B"
+    assert ask.layers == [37]

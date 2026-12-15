@@ -67,3 +67,9 @@ The owner asked for independent external research alongside implementation. Assi
 2026-12-14 · Observed practice
 
 Before fitting, identify related examples across all roles in the data. Block held groups wherever a training comparison can touch them. Keep an unchanged baseline, fingerprint the exact examples, and compare independent replays. When an exploratory subgroup reveals a failure, state a fallback rule before measuring it on different groups. Record both outcomes even when the second result weakens the original claim. See [the two comparisons](../../docs/learned-ranking.md#matched-comparisons).
+
+## W030 · Check hardware in the intended execution environment
+
+2026-12-14 · Observed practice after owner feedback
+
+A restricted process reported the accelerator was inaccessible. An authorized host check identified an available device. Before choosing a slower execution path, distinguish environment restrictions from machine capabilities. Verify the actual backend in a real run and capture evidence in its report. Make fallback visible so it cannot contaminate timing comparisons. See [listwise execution](../../docs/listwise.md).
