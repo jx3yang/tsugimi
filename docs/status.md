@@ -101,3 +101,7 @@ M2 · C5 and C10–C13. See [runbook](student-experiments.md). The first ten pai
 ## Completed mirrored grading and six GPU runs · 2026-12-14
 
 M2 · C5 and C10–C13. [Results and reproduction](student-experiments.md). All batches collected into .tsugimi/teacher-export-v6 with 10,819 distinct teacher-judged requests. Audit, byte replay and both tokenizer checks passed. Six Qwen3 adapters trained on 128 queries each in .tsugimi/arms-v1 and .tsugimi/paired-v1, then reloaded and scored. Their compare.json reports replayed successfully. Best student vote nDCG@10 .3063, hybrid .3137. The .tsugimi/probe-v1 and .tsugimi/probe-rotate controls show weak dependence on the actual request. No promotion or full-pool training. Verification at 41b41a3 passed 335 tests, wheel smoke and both CI jobs. Next freeze paired requests with identical candidate lists and opposing preferences before scaling training.
+
+## Student diagnosis · 2026-12-14
+
+M2 · C5 and C10–C13. [Diagnosis and replay](rank-diagnosis.md) with private .tsugimi/diagnose-v1/report.json. Replayed six scores and probed two GPU checkpoints. Position changes disrupted the top result more often than wrong queries. Keep serving unchanged. Test paired requests with fixed lists and order-consistency training next.
