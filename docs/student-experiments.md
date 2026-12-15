@@ -91,3 +91,33 @@ Use only pairs covered by both sources. Average accuracy across both candidate o
 | Mixed student | 74.45% | 78.52% | 78.22% |
 
 A title-only rule recovers most of the apparent gain. For a harder diagnostic, match opposite preferences for the same title pair one to one in sample order, giving both directions equal weight. A fixed title order scores 50%. On 91 community reversals, teacher, community and mixed students scored 64.01%, 57.97% and 60.99%. With the wrong query they still scored 62.36%, 59.07% and 59.89%. The remaining candidates can also supply clues. These pairs are correlated. For the next test hold the entire list fixed while changing only the request, and solicit independent judgments where the correct preference should reverse.
+
+## Different request mixes · 2026-12-14
+
+The separate arms-v1 experiment used 128 requests per arm with 3,281 teacher comparisons, 2,664 community comparisons and 2,960 in the mixed arm. After an initial CUDA failure before checkpoint creation, all three completed with synchronous error reporting. The matched experiment ran with normal asynchronous execution. Both reports replayed successfully.
+
+| Training recipe | Vote nDCG@10 | Teacher pair accuracy | Order tau | 95% interval for nDCG change vs hybrid |
+|---|---:|---:|---:|---|
+| Teacher, single reference | .2823 | 56.91% | .363 | [−.0507, −.0129] |
+| Community, multiple references | .2958 | 51.48% | .432 | [−.0363, −.0002] |
+| Mixed | .2930 | 55.09% | .220 | [−.0399, −.0026] |
+
+All three point estimates fell below hybrid. Teacher minus community was −.0135 [−.0333, +.0057]. These runs change both the label source and the distribution of requests and candidates. Use the matched experiment above for a cleaner comparison. No model was promoted.
+
+## Completed teacher queue · 2026-12-14
+
+Six independent Astra workers processed 313 batches in each direction. Left ranges were 000–155 and 156–312. Right ranges were 000–155, 156–218, 219–265 and 266–312. The completed export is .tsugimi/teacher-export-v6. With every batch present, rerun collection to a new directory. Replay reproduced both request and training files byte for byte.
+
+| Query type | Retained |
+|---|---:|
+| Prior single-reference judgments | 898 |
+| Two references | 3,012 |
+| Three references | 2,943 |
+| Genre constraints | 3,966 |
+| Total distinct queries | 10,819 |
+
+Of 10,000 newly judged queries, 9,921 passed, 77 failed agreement and two had an abstention. Only the 281,658 agreed preferences are supervised. All 86,552 presentations passed the independent audit with 4,603 distinct candidate IDs, at most 492 appearances per candidate before rotation and 1,997 similarity benchmark families excluded. The train.jsonl SHA-256 is `fa37028dbf58590325329accdec6901e0a74bc3cd70ab09420d9a678beb9e612`.
+
+Among retained multi-reference queries, the teacher confirmed 104,422 audience comparisons, contradicted 14,384 and left 5,853 uncovered. For constraints the corresponding counts were 63,454, zero and two. Near-perfect agreement on explicit tags is expected. Repeated model judgments and synthetic queries do not establish human relevance. The six small experiments above ran on frozen subsets, before the full export. Reserve a fresh query-sensitive evaluation set before training against this whole file.
+
+Run `scripts/student preflight .tsugimi/teacher-export-v6` and repeat with `--readout relevance`. Both checked 86,552 inputs. Letter scoring peaked at 392 tokens and consumed 23,794,858 unpadded tokens per epoch. Relevance scoring peaked at 594 and consumed 31,441,394.

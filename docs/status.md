@@ -97,3 +97,7 @@ The [training pool](training-pool.md) in .tsugimi/scale-v1 contains 10,898 disti
 ## Student supervision experiments · 2026-12-14
 
 M2 · C5 and C10–C13. See [runbook](student-experiments.md). The first ten paired batches of .tsugimi/teacher-queue-v1 yielded 318 accepted requests and two disagreements, bringing .tsugimi/teacher-export-v1 to 1,216 teacher queries. Frozen .tsugimi/paired-v1 has 128 matched requests, with 2,144 of 2,500 preferences shared. The separate .tsugimi/arms-v1 changes request mix as well. All six subsets passed audit. Full local verification passed 331 tests and the wheel check. Keep generated answers local. Collect later batches to a fresh path.
+
+## Completed mirrored grading and six GPU runs · 2026-12-14
+
+M2 · C5 and C10–C13. [Results and reproduction](student-experiments.md). All batches collected into .tsugimi/teacher-export-v6 with 10,819 distinct teacher-judged requests. Audit, byte replay and both tokenizer checks passed. Six Qwen3 adapters trained on 128 queries each in .tsugimi/arms-v1 and .tsugimi/paired-v1, then reloaded and scored. Their compare.json reports replayed successfully. Best student vote nDCG@10 .3063, hybrid .3137. The .tsugimi/probe-v1 and .tsugimi/probe-rotate controls show weak dependence on the actual request. No promotion or full-pool training. Verification at 41b41a3 passed 335 tests, wheel smoke and both CI jobs. Next freeze paired requests with identical candidate lists and opposing preferences before scaling training.
