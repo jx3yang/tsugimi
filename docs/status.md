@@ -117,3 +117,7 @@ M2 · C5 and C10–C13. [Recall replay](focus.md#recall-alongside-ndcg--2026-12-
 ## Full top-100 reranking · 2026-12-14
 
 M2 · C5 and C10–C13. [Protocol, commands and split audit](focus.md#reranking-100-candidates). From 5f28c43, added frozen top-100 scoring and full-pool pointwise training. Pilot in .tsugimi/deep-v1 scored .1014 nDCG@10 and 9.29% Recall@10 versus .3137 and 24.98% for hybrid on 119 development queries. Owner stopped the synopsis pass. Short cards only going forward. Full 10,819-query job started with scripts/scale-point, logging to .tsugimi/scale-point-v1/train.log with automatic scoring to .tsugimi/deep-scale-v1/report.json. Check for the running process before restarting. Local semantic checks, 346 tests and wheel smoke passed. No serving changes. Next review full-scale results and reserve fresh similarity queries.
+
+## Full-pool run completed · 2026-12-15
+
+M2 · C5 and C10–C13. [Results](focus.md#full-pool-results--2026-12-15) at 941d24f. Both CI jobs passed. All 10,820 optimization steps completed, the adapter reloaded, and all 11,900 scores are saved in .tsugimi/deep-scale-v1. The report reproduced byte for byte. Standalone nDCG@10 .1522 and Recall@10 13.01%, blend .2967 and 24.01%, hybrid .3137 and 24.98%. Keep hybrid. Next collect deeper single-reference teacher labels and freeze fresh evaluation queries. Synopsis work remains paused.

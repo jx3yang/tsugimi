@@ -153,3 +153,18 @@ scripts/scale-point "$data" "$out" > "$data/train.log" 2>&1
 ```
 
 Read progress from train.log and the final comparison from report.json in the evaluation directory. The runner reuses a completed checkpoint for scoring. Interrupted training before checkpoint creation restarts from the base weights. Keep the private directories out of Git.
+
+### Full-pool results · 2026-12-15
+
+Both epochs completed on 10,819 distinct queries with 281,658 teacher preferences. Training loss averaged .4656 then .4028. Training took 5,093 active seconds and inference took 208 seconds on the laptop GPU. The fresh process loaded the adapter and evaluated 11,900 title and genre prompts on the same byte-identical input file as the pilot. The saved report reproduced byte for byte.
+
+| Order | nDCG@10 | Recall@10 | Mean replacements | Lost | Added |
+|---|---:|---:|---:|---:|---:|
+| Hybrid | .3137 | 24.98% | 0 | 0 | 0 |
+| Pointwise, 128 training queries | .1014 | 9.29% | 8.78 | 257 | 79 |
+| Pointwise, 10,819 training queries | .1522 | 13.01% | 8.72 | 241 | 105 |
+| Hybrid and full-pool rank blend | .2967 | 24.01% | 4.03 | 91 | 86 |
+
+Across the 119 development queries, full-pool pointwise scoring improved over the pilot by .0508 nDCG (paired 95% interval .0222 to .0799) and 3.71 recall percentage points (1.24 to 6.15). Relative to hybrid it lost .1616 nDCG (−.2063 to −.1183) and 11.98 recall points (−15.74 to −8.34). Blending reduced the gap. Its paired intervals against hybrid include zero on both metrics. Keep hybrid as the default.
+
+All methods retained 69.04% Recall@100. The full model displaced most of the top ten despite better average scores. Only 898 training queries have one reference and every training list has eight candidates. Next test teacher preferences on single-reference lists sampled across the full retrieval depth, including hard negatives. Compare a model that uses hybrid rank as an input against the fixed blend on a fresh split. The current comparison cannot isolate the effect of scale from training mix or candidate familiarity.
