@@ -45,3 +45,31 @@ old=.tsugimi/paired-v1
 scripts/student predict "$old/teacher" "$old/run-teacher" --request "$d/prior.jsonl" --output "$d/prior.json"
 .venv/bin/python -m evals.retrieval.old_plots "$d" --score
 ```
+
+## Local results · 2026-12-14
+
+The RTX 5060 Laptop GPU ran the 596,049,920-parameter Qwen3 and 752,393,024-parameter Qwen3.5 text models. Each adapter trained 131,072 or 147,456 parameters respectively. All six were reloaded. The new model used the native PyTorch fallback for gated linear attention. A second build of the data and manifest matched byte for byte.
+
+The paired columns show **short cards / synopsis excerpts**. Similarity and blended similarity use nDCG@10. Genre accuracy averages preference decisions on the opposing lists. The last column counts lists where the first choice satisfied both requests in their respective runs. Hybrid alone scored .3137 on similarity.
+
+| Model | Scoring and training | Similarity | Blended similarity | Genre accuracy | Both correct out of 48 |
+|---|---|---:|---:|---:|---:|
+| Qwen3 | Listwise, untuned | 0.2987 / 0.2983 | 0.3181 / 0.3151 | 55.7% / 50.2% | 1 / 0 |
+| Qwen3 | Listwise, plain loss | 0.2781 / 0.2686 | 0.3077 / 0.3068 | 67.6% / 54.3% | 20 / 6 |
+| Qwen3 | Listwise, weighted + consistency | 0.2754 / 0.2692 | 0.3071 / 0.3060 | 66.7% / 54.4% | 21 / 3 |
+| Qwen3 | Pointwise, untuned | 0.2965 / 0.2930 | 0.3029 / 0.3122 | 98.7% / 96.2% | 48 / 47 |
+| Qwen3 | Pointwise, weighted | 0.2942 / 0.2989 | 0.3098 / 0.3106 | 99.0% / 96.7% | 48 / 48 |
+| Qwen3.5 | Listwise, untuned | 0.3009 / 0.2982 | 0.3175 / 0.3143 | 76.2% / 52.1% | 33 / 7 |
+| Qwen3.5 | Listwise, plain loss | 0.2924 / 0.2752 | 0.3169 / 0.3083 | 95.4% / 70.1% | 47 / 23 |
+| Qwen3.5 | Listwise, weighted + consistency | 0.2955 / 0.2867 | 0.3152 / 0.3093 | 95.6% / 68.0% | 48 / 28 |
+| Qwen3.5 | Pointwise, untuned | 0.2833 / 0.2741 | 0.3043 / 0.3052 | 100.0% / 96.9% | 48 / 48 |
+| Qwen3.5 | Pointwise, weighted | 0.2841 / 0.2799 | 0.3097 / 0.3081 | 99.9% / 98.2% | 48 / 48 |
+
+### Interpretation
+
+- With short cards, Qwen3.5 beat Qwen3 under the combined loss by .0201 nDCG [+.0044, +.0360] and 28.84 percentage points on the genre test. Qwen3.5 still trailed hybrid by .0183 [−.0357, −.0010]. Its change against its own plain-loss control was +.0031 [−.0075, +.0138]. Mean order tau for the combined loss was .034 with short cards and −.124 with excerpts. The new objective did not resolve order sensitivity.
+- Adding excerpts to the combined-loss Qwen3.5 reduced genre accuracy by 27.54 percentage points [−30.86, −24.09]. Its similarity change of −.0088 [−.0252, +.0074] was inconclusive. On the previous best paired-v1 teacher adapter the same evidence change moved nDCG from .3063 to .2969. The original adapter never trained on plots. The current design cannot disentangle prompt length, excerpt quality or reference and candidate text.
+- The strongest blended result was .3181 for untuned Qwen3 with short cards, a change of +.0044 [−.0035, +.0125] against hybrid. No promotion. Explicit constraints are already machine-checkable from metadata. A near-perfect score on this constructed test gives little information about story similarity.
+- On eight hand-authored Attack on Titan requests, Qwen3 reached 2/8 intended first titles in all four tuned conditions. Qwen3.5 listwise reached 4/8 with short cards and 0/8 with excerpts. With excerpts it picked Deadman Wonderland five times and Gachiakuta three times. Pointwise Qwen3.5 reached 4/8 with either evidence format. This small test was designed after inspecting the list and does not represent a blind sample.
+
+Keep hybrid and explicit metadata filters. Test query-specific plot sentences on fresh lists with independent preferences for different story elements. Match prompt length with an unrelated-text control and vary reference and candidate evidence separately. Require improvements on story preferences before expanding training.

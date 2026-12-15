@@ -105,3 +105,7 @@ M2 · C5 and C10–C13. [Results and reproduction](student-experiments.md). All 
 ## Student diagnosis · 2026-12-14
 
 M2 · C5 and C10–C13. [Diagnosis and replay](rank-diagnosis.md) with private .tsugimi/diagnose-v1/report.json. Replayed six scores and probed two GPU checkpoints. Position changes disrupted the top result more often than wrong queries. Keep serving unchanged. Test paired requests with fixed lists and order-consistency training next.
+
+## Qwen3.5 and synopsis experiments · 2026-12-14
+
+M2 · C5 and C10–C13. [Protocol and measured results](focus.md) at ea25847. Six adapters completed and reloaded in .tsugimi/focus-v2, including independent per-candidate scoring. Results are in results.json, with hand-authored probes under q3 and q35. The combined-loss Qwen3.5 reached .2955 nDCG@10 with short cards and .2867 with 24-word excerpts, below .3137 for hybrid. Strong explicit genre results did not transfer. No promotion. Next isolate relevant plot evidence from prompt length. Local verification passed 338 tests, model smoke, wheel checks and CI on both Python versions.
