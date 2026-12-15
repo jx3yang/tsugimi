@@ -178,17 +178,27 @@ def _verify(
 
 
 def blind_pool(
-    run: Run, cases: list[Case], documents: list[Document], *, seed: int
+    run: Run,
+    cases: list[Case],
+    documents: list[Document],
+    *,
+    seed: int,
+    extras: dict[str, set[int]] | None = None,
 ) -> list[dict]:
     """Hide method, rank and labels. Use a different seed per judge."""
     catalog = _verify(run, cases, documents)
+    extras = extras or {}
+    if extras.keys() - {c.qid for c in cases}:
+        raise ValueError("Unknown extra query")
     rows = []
     for c in cases:
+        extra = extras.get(c.qid, set())
+        _eligible(c, list(extra), catalog)
         lists = [results[c.qid] for results in run.rankings.values()]
         top = {i for ids in lists for i in ids[:10]}
         deep = sorted({i for ids in lists for i in ids[10:]} - top)
         sample = Random(f"{c.qid}:deep").sample(deep, min(5, len(deep)))
-        pool = sorted(top.union(sample, c.grades))
+        pool = sorted(top.union(sample, c.grades, extra))
         Random(f"{c.qid}:{seed}").shuffle(pool)
         for wid in pool:
             d = catalog[wid]

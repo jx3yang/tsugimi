@@ -61,3 +61,9 @@ Parallel contributors built local artifacts while the integrator tested their in
 2026-12-14 · Owner direction and observed practice
 
 The owner asked for independent external research alongside implementation. Assign separate owners to source verification, aggregation and model judgments. Keep the judge blind to the other inputs, compare outputs only after capture, and include both likely positives and controls. Test whether a judge discriminates between them before scaling. Record failed probes and preserve unknowns. Human acceptance remains separate. See [pilot evidence](../../docs/feedback-sources.md#building-a-human-benchmark).
+
+## W029 · Freeze evaluation groups across parallel tasks
+
+2026-12-14 · Observed practice
+
+Before fitting, identify related examples across all roles in the data. Block held groups wherever a training comparison can touch them. Keep an unchanged baseline, fingerprint the exact examples, and compare independent replays. When an exploratory subgroup reveals a failure, state a fallback rule before measuring it on different groups. Record both outcomes even when the second result weakens the original claim. See [the two comparisons](../../docs/learned-ranking.md#matched-comparisons).

@@ -118,3 +118,15 @@ def test_reject_incomplete_method_and_sealed_case(files):
     path.write_text(json.dumps({**row, "split": "sealed"}))
     with pytest.raises(ValueError, match="split"):
         prepare(db, path, run)
+
+
+def test_extra_review_candidates_are_blind_and_never_scored_as_a_method(files):
+    db, path, run, grades = files
+    assert prepare(db, path, run, extras={"q": {1, 3}}) == 3
+    review = Review(run / "pool.jsonl", grades)
+    assert review.keys == {("q", 1), ("q", 2), ("q", 3)}
+    review.write({("q", 1): 1, ("q", 2): 0, ("q", 3): 2})
+    scores = report(run, grades)["leaderboard"]
+    assert len(scores) == 2 and scores[0]["metrics"]["ndcg@10"] < 1
+    with pytest.raises(ValueError):
+        prepare(db, path, run.parent / "bad", extras={"foreign": {1}})

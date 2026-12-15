@@ -121,3 +121,5 @@ The default stays metadata-based until we have human relevance evidence. Optiona
 ### Community feedback
 
 The [source audit and reproducible experiment](docs/feedback-sources.md) compare direct recommendations, [shared ratings](docs/collaborative.md) and [experimental model grades](docs/teacher.md). Keep these signals out of the independent [human review](docs/research-review.md).
+
+The [learned reranker experiment](docs/learned-ranking.md) compares content, audience overlap and hybrid retrieval on separate sets of 119 and 441 reference franchises. It includes [candidate recall](docs/ceiling.md), [additional suggestion data](docs/suggestions.md) and [blind adjudication](docs/adjudication.md). The public serving path uses none of the fitted weights or private feedback archives.

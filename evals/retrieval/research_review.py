@@ -91,9 +91,18 @@ def _evidence(work: dict) -> tuple[Document, str]:
     return Document(work["id"], work["title"], work["kind"], text), credit
 
 
-def prepare(database: Path, rankings: Path, folder: Path, *, seed: int = 42) -> int:
+def prepare(
+    database: Path,
+    rankings: Path,
+    folder: Path,
+    *,
+    seed: int = 42,
+    extras: dict[str, set[int]] | None = None,
+) -> int:
     cases, ranks = _read(rankings)
     wanted = {i for rows in ranks.values() for ids in rows.values() for i in ids}
+    for items in (extras or {}).values():
+        wanted.update(items)
     docs = []
     credits = {}
     with database.open("rb") as source:
@@ -111,7 +120,7 @@ def prepare(database: Path, rankings: Path, folder: Path, *, seed: int = 42) -> 
             docs.append(doc)
     _, inputs_hash = _inputs(cases, docs)
     run = Run(release, inputs_hash, ranks, _digest(ranks))
-    cards = blind_pool(run, cases, docs, seed=seed)
+    cards = blind_pool(run, cases, docs, seed=seed, extras=extras)
     for card in cards:
         card["credit"] = credits[card["work_id"]]
     payload = "".join(
