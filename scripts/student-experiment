@@ -1,0 +1,25 @@
+#!/bin/sh
+# Resume between stages without overwriting existing adapters.
+set -eu
+umask 077
+root=${1:?Expected student subsets directory}
+for arm in teacher community mixed; do
+    data=$root/$arm
+    run=$root/run-$arm
+    scripts/student audit "$data"
+    if [ ! -d "$run" ]; then
+        scripts/student train "$data" "$run" --readout letter
+    fi
+    if [ ! -f "$run/predictions.json" ]; then
+        scripts/student predict "$data" "$run"
+    fi
+    if [ ! -f "$run/metrics.json" ]; then
+        scripts/student score "$data" "$run" > "$run/metrics.tmp"
+        mv "$run/metrics.tmp" "$run/metrics.json"
+    fi
+done
+scripts/student compare --run "$root/teacher" "$root/run-teacher" \
+    --run "$root/community" "$root/run-community" \
+    --run "$root/mixed" "$root/run-mixed" > "$root/compare.tmp"
+mv "$root/compare.tmp" "$root/compare.json"
+cat "$root/compare.json"

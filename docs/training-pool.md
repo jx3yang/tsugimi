@@ -55,3 +55,5 @@ The audit found 4,614 distinct candidate IDs, with at most 496 appearances per I
 The supervision mix favors constraints and audience overlap. Compare the mixed student with a teacher-only baseline on identical held-out inputs and report results by intent. The aggregate pool does not measure human relevance.
 
 Both Qwen3 tokenizer checks passed all 87,184 rows against the 1,024-token limit. Letter scoring peaked at 392 tokens with 23,966,922 tokens per epoch. Relevance scoring peaked at 594 with 31,668,530 tokens per epoch. Counts exclude padding.
+
+For mirrored regrading, shared candidate pairs, expanded evaluation coverage and resumable GPU comparisons, use the [student experiments](student-experiments.md).

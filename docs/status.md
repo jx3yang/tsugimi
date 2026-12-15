@@ -93,3 +93,7 @@ M2 · C5 and C10–C13. The [versioned training runbook](llm-student.md) replace
 ## Expanded student inputs · 2026-12-14
 
 The [training pool](training-pool.md) in .tsugimi/scale-v1 contains 10,898 distinct requests and 87,184 balanced presentations. The 10,000-query benchmark remains separate. Teacher inputs and rankings are in .tsugimi/distill-scale. Audit and byte-for-byte rebuild passed. Full local verification passed 317 tests and the installed wheel check. No new checkpoint or serving change. Next compare balanced teacher-only and mixed training on the same held-out queries and rerun the position diagnostic.
+
+## Student supervision experiments · 2026-12-14
+
+M2 · C5 and C10–C13. See [runbook](student-experiments.md). The first ten paired batches of .tsugimi/teacher-queue-v1 yielded 318 accepted requests and two disagreements, bringing .tsugimi/teacher-export-v1 to 1,216 teacher queries. Frozen .tsugimi/paired-v1 has 128 matched requests, with 2,144 of 2,500 preferences shared. The separate .tsugimi/arms-v1 changes request mix as well. All six subsets passed audit. Full local verification passed 331 tests and the wheel check. Keep generated answers local. Collect later batches to a fresh path.

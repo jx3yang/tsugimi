@@ -71,3 +71,22 @@ def test_refuse_drift_and_short_pool(source, tmp_path):
     with pytest.raises(ValueError, match="Changed"):
         build(source, out, 4)
     assert not out.exists()
+
+
+def test_matched_only_varies_pair_direction(source, tmp_path):
+    from evals.retrieval.subsets import matched
+
+    records = lines(source / "requests.jsonl")
+    teacher = [
+        {**r, "source": TEACHER, "pairs": [r["pairs"][0][::-1], [0, 6]]}
+        for r in records
+        if r["source"] == "audience"
+    ]
+    groups = matched(records, teacher, 4)
+    for i, (t, c, m) in enumerate(zip(*groups.values(), strict=True)):
+        assert t["qid"] == c["qid"] == m["qid"]
+        assert t["pairs"] == [c["pairs"][0][::-1]]
+        assert m == (c if i % 2 else t)
+    teacher[0]["query"] = "changed"
+    with pytest.raises(ValueError, match="drift"):
+        matched(records, teacher, 4)

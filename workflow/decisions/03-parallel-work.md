@@ -97,3 +97,9 @@ When a learned system performs unexpectedly, preserve the labeled relationships 
 2026-12-14 · Owner direction and observed practice
 
 Define the unit of coverage before scaling a dataset. Count distinct user intents separately from labels, permutations and repeated presentations. Reserve evaluation inputs first. Audit the exported records independently for overlap, dominant examples and presentation bias. Record corrections and rerun the audit before training. See the [training pool](../../docs/training-pool.md).
+
+## W035 · Separate recipe comparisons from controlled comparisons
+
+2026-12-14 · Observed practice
+
+Matching sample counts alone can leave several variables changing together. Preserve a broad comparison of realistic workflows, then build a second comparison that holds the inputs, presentation and budget fixed. Record which examples were eligible for both treatments and which were lost. Test that the intended variable is the only one that changes. See the [student experiments](../../docs/student-experiments.md).

@@ -82,3 +82,23 @@ def test_partial_queue_checks_even_unpaired_answers_and_cards(example):
     with pytest.raises(ValueError, match="Changed teacher"):
         collect(source, queue, output)
     assert not output.exists()
+
+
+def test_shared_labels_only():
+    from evals.retrieval.label_agreement import agreement
+
+    r = {"source": "audience", "qid": "a", "pairs": [[1, 2], [2, 3], [3, 4]]}
+    t = {**r, "source": TEACHER, "pairs": [[1, 2], [3, 2], [4, 1]]}
+    assert agreement([r], [t]) == {
+        "audience": {
+            "queries": 1,
+            "agree": 1,
+            "disagree": 1,
+            "uncovered": 1,
+            "queries_with_conflict": 1,
+        }
+    }
+    with pytest.raises(ValueError, match="Unexpected"):
+        agreement([r], [t, t])
+    with pytest.raises(ValueError, match="Contradictory"):
+        agreement([r], [{**t, "pairs": [[1, 2], [2, 1]]}])

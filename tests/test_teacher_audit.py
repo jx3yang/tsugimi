@@ -54,3 +54,47 @@ def test_rotation_preserves_all_supervised_comparisons():
     assert new["cards"] != row["cards"] and rotate(new) == row
     for (i, j), (x, y) in zip(row["pairs"], new["pairs"], strict=True):
         assert (row["cards"][i], row["cards"][j]) == (new["cards"][x], new["cards"][y])
+
+
+def test_full_eval_keeps_training_bytes_and_checks_packets(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from evals.retrieval import full_eval
+    from evals.retrieval.distill import packet
+    from evals.retrieval.learn import digest
+    from evals.retrieval.listwise import orders
+    from evals.retrieval.lm_student import lines, read, write
+
+    db = tmp_path / "db"
+    db.touch()
+    source = tmp_path / "pool"
+    extra = tmp_path / "extra"
+    out = tmp_path / "expanded"
+    source.mkdir()
+    extra.mkdir()
+    engine = SimpleNamespace(
+        works={i: {"title": str(i), "genres": []} for i in range(8)}
+    )
+    monkeypatch.setattr(full_eval, "Ranker", lambda db: engine)
+    cases = [
+        {"seed": i, "qid": str(i), "query": str(i), "ids": list(range(8))}
+        for i in (8, 9)
+    ]
+    for name in ("private", "eval", "train", "requests"):
+        write(source / f"{name}.jsonl", cases)
+    for i, side in enumerate(("left", "right")):
+        for row, base in zip(cases, [source / side, extra / f"{side}0"], strict=True):
+            write(
+                base.with_suffix(".jsonl"),
+                [packet(engine, row, orders(row["ids"], row["seed"])[i])],
+            )
+            base.with_suffix(".json").write_text(json.dumps({row["qid"]: "ABCDEFGH"}))
+    meta = {p.name: digest(p) for p in source.glob("*.jsonl")}
+    (source / "data.json").write_text(json.dumps({**meta, "catalog": digest(db)}))
+    full_eval.expand(source, extra, db, out)
+    assert digest(out / "train.jsonl") == meta["train.jsonl"]
+    assert len(lines(out / "left.jsonl")) == len(read(out / "right.json")) == 2
+    (extra / "right0.jsonl").write_text("")
+    with pytest.raises(ValueError, match="teacher input"):
+        full_eval.expand(source, extra, db, tmp_path / "changed")
