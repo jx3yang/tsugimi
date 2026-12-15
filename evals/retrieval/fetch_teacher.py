@@ -31,7 +31,7 @@ def _fetch(path: Path, url: str, checksum: str, size: int) -> None:
         raise ValueError("Unexpected cached asset digest")
 
 
-def fetch(root: Path) -> None:
+def fetch_runtime(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     bundle = root / "llama.tar.gz"
     _fetch(
@@ -44,6 +44,10 @@ def fetch(root: Path) -> None:
         with TemporaryDirectory(dir=root) as scratch, tarfile.open(bundle) as archive:
             archive.extractall(scratch, filter="data")
             os.rename(Path(scratch) / RUNTIME, root / RUNTIME)
+
+
+def fetch(root: Path) -> None:
+    fetch_runtime(root)
     _fetch(
         root / "model.gguf",
         f"https://huggingface.co/{MODEL}/resolve/{REVISION}/qwen2.5-1.5b-instruct-q4_k_m.gguf",
