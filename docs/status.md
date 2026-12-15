@@ -129,3 +129,7 @@ M2 · C5 and C10–C13. [Method and commands](list-mle.md). Recovered both full 
 ## LightOn experiment setup · 2026-12-15
 
 M2 · C5 and C10–C13. [Generative sequence protocol](list-mle.md#generating-the-ranking-with-lighton). LightOn LW 0.8B pinned in training/light_assets.py and verified locally. Both epochs passed tokenizer preflight. Constrained probability tests, 350 tests and wheel smoke passed. Use scripts/light-rank after the ListMLE run. Compare with the released weights and preserve the window-size caveat.
+
+## Listwise results · 2026-12-15
+
+M2 · C5 and C10–C13. [Results and rotation check](list-mle.md#measured-results--2026-12-15). Both full-pool runs completed at e6717c4 and 5330813. Both reports replayed byte for byte. Local checks passed 350 tests and wheel smoke. Both pipeline commits passed CI. Qwen ListMLE scored .1527 nDCG@10 and 13.32% Recall@10. LightOn scored .2866 and 25.07% before tuning and .2694 and 24.94% after. Tuned LightOn retained its winner under all four input rotations on 30 of 119 queries. Keep hybrid. Next test order-balanced deeper lists on fresh queries. Synopsis work remains paused.
