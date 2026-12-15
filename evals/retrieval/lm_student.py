@@ -166,7 +166,13 @@ def accuracy(order: list[int], pairs: list[tuple[int, int]]) -> float:
 
 
 def assess(
-    engine: Ranker, database: Path, folder: Path, predictions: Path, graph: Path
+    engine: Ranker,
+    database: Path,
+    folder: Path,
+    predictions: Path,
+    graph: Path,
+    *,
+    per_query: bool = False,
 ) -> dict:
     meta = read(folder / "data.json")
     if digest(database) != meta["catalog"]:
@@ -193,6 +199,7 @@ def assess(
         raise ValueError("Different student run")
     output: dict = {}
     scores = {}
+    individual = {}
     for name in ("hybrid", "base", "tuned"):
         methods = result.get(name, [])
         if name != "hybrid" and len(methods) != 2 * len(cases):
@@ -220,6 +227,12 @@ def assess(
                 agreement.append(accuracy(ranked, teacher[s["qid"]]))
             # Rank eight candidates and leave positions 9–10 fixed.
             ndcg.append(recovery(ranked + s["tail"], truth, engine.family))
+        if name == "tuned":
+            individual = {
+                "observed_vote_ndcg@10": ndcg,
+                "teacher_pair_accuracy": agreement,
+                "mean_order_tau": tau,
+            }
         scores[name] = ndcg
         output[name] = {
             "observed_vote_ndcg@10": fmean(ndcg),
@@ -238,6 +251,7 @@ def assess(
         )
         output["tuned"][f"delta_vs_{name}_ci95"] = [cuts[0], cuts[-1]]
     return {
+        **({"per_query": individual} if per_query else {}),
         "queries": len(cases),
         "teacher_queries": len(teacher),
         "teacher_pairs": sum(map(len, teacher.values())),

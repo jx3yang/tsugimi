@@ -117,3 +117,16 @@ def test_teacher_coverage_and_split_hash(experiment):
     # Different slots 9–10, but no vote on either, so aggregates still match.
     with pytest.raises(ValueError, match="Different evaluation"):
         comparison.compare(*experiment)
+
+
+def test_matched_difference():
+    assert comparison.paired([], []) is None
+    with pytest.raises(ValueError):
+        comparison.paired([0.5], [])
+    assert comparison.paired([0.75, 0.5], [0.5, 0.25]) == {
+        "queries": 2,
+        "mean": 0.25,
+        "ci95": [0.25, 0.25],
+        "wins": 2,
+        "losses": 0,
+    }

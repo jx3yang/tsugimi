@@ -4,7 +4,10 @@ import argparse
 import json
 import sqlite3
 from contextlib import closing
+from itertools import combinations
 from pathlib import Path
+from random import Random
+from statistics import fmean, quantiles
 
 from tsugimi.recommend import Ranker
 
@@ -19,6 +22,25 @@ def delta(tuned: dict, baseline: dict) -> dict:
     }
 
 
+def paired(first: list[float], second: list[float]) -> dict | None:
+    diffs = [a - b for a, b in zip(first, second, strict=True)]
+    if not diffs:
+        return None
+    rng = Random(42)
+    cuts = quantiles(
+        (fmean(rng.choices(diffs, k=len(diffs))) for _ in range(10000)),
+        n=40,
+        method="inclusive",
+    )
+    return {
+        "queries": len(diffs),
+        "mean": fmean(diffs),
+        "ci95": [cuts[0], cuts[-1]],
+        "wins": sum(x > 0 for x in diffs),
+        "losses": sum(x < 0 for x in diffs),
+    }
+
+
 def compare(
     engine: Ranker, database: Path, graph: Path, runs: list[tuple[Path, Path]]
 ) -> dict:
@@ -26,6 +48,7 @@ def compare(
         raise ValueError("Provide at least two distinct student runs")
     shared: dict = {}
     results = []
+    scores = {}
     for data, run in runs:
         recipe = read(run / "run.json")
         predictions = run / "predictions.json"
@@ -41,7 +64,8 @@ def compare(
             raise ValueError(f"Checkpoint or training input mismatch in {run}")
         # Recompute against the same vote graph. Prediction hashes alone do
         # not identify teacher answers or the held-out titles in slots 9–10.
-        report = assess(engine, database, data, predictions, graph)
+        report = assess(engine, database, data, predictions, graph, per_query=True)
+        scores[str(run)] = report.pop("per_query")
         if report != read(run / "metrics.json"):
             raise ValueError(f"Metrics replay mismatch in {run}")
         metrics = report["metrics"]
@@ -84,6 +108,16 @@ def compare(
         "catalog": digest(database),
         "graph": digest(graph),
         "runs": results,
+        "paired": [
+            {
+                "first": a,
+                "second": b,
+                "first_minus_second": {
+                    k: paired(v, scores[b][k]) for k, v in scores[a].items()
+                },
+            }
+            for a, b in combinations(scores, 2)
+        ],
     }
 
 
