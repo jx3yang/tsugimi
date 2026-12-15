@@ -113,3 +113,7 @@ M2 · C5 and C10–C13. [Protocol and measured results](focus.md) at ea25847. Si
 ## Family recall · 2026-12-14
 
 M2 · C5 and C10–C13. [Recall replay](focus.md#recall-alongside-ndcg--2026-12-14) in .tsugimi/recall-v1. Added early recall to student and focus scoring and deeper cutoffs to retrieval replay. Verified unchanged top-eight and top-ten coverage for every query and replayed archived student metrics. 339 tests and wheel smoke passed. No new inference or serving changes. To improve Recall@10, evaluate larger candidate sets before truncation.
+
+## Full top-100 reranking · 2026-12-14
+
+M2 · C5 and C10–C13. [Protocol, commands and split audit](focus.md#reranking-100-candidates). From 5f28c43, added frozen top-100 scoring and full-pool pointwise training. Pilot in .tsugimi/deep-v1 scored .1014 nDCG@10 and 9.29% Recall@10 versus .3137 and 24.98% for hybrid on 119 development queries. Owner stopped the synopsis pass. Short cards only going forward. Full 10,819-query job started with scripts/scale-point, logging to .tsugimi/scale-point-v1/train.log with automatic scoring to .tsugimi/deep-scale-v1/report.json. Check for the running process before restarting. Local semantic checks, 346 tests and wheel smoke passed. No serving changes. Next review full-scale results and reserve fresh similarity queries.

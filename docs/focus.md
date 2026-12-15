@@ -93,3 +93,63 @@ Reproduce from the original artifacts without GPU inference. The focus report in
 .venv/bin/python -m evals.retrieval.focus_score .tsugimi/focus-v2 q3 q35
 .venv/bin/python -m evals.retrieval.ceiling .tsugimi/research.sqlite .tsugimi/fit-v2 .tsugimi/community.jsonl .tsugimi/colikes.npz
 ```
+
+## Reranking 100 candidates
+
+M2 · C5 and C10–C13 · 2026-12-14. Measure how freely replacing the top ten affects both retrieval coverage and ordering. Offline only. Use the frozen hybrid top 100 from fit-v2 for each of the same 119 single-reference development queries. Reject duplicate franchises, seed leakage or changes to the original top ten. Every slot is movable, including upcoming titles. Production preview rules stay unchanged.
+
+Use the Qwen3.5-0.8B pointwise checkpoint from focus-v2. Its independent Yes minus No score allows comparison across batches. The earlier listwise checkpoint has eight output letters. Neither the listwise model nor the teacher has been evaluated on all 100. Score all 11,900 pairs for each evidence condition. Sort descending, breaking ties by hybrid order. A secondary comparison sorts by twice the hybrid rank plus the model rank, lower first. Only then take ten. Excerpts were available for 11,772 candidate slots and all references.
+
+### Which data did the checkpoint see?
+
+| Set | Distinct queries | Role |
+|---|---:|---|
+| Audited teacher pool | 10,819 | 898 single-title, 3,012 two-title, 2,943 three-title and 3,966 genre requests |
+| Actual adapter training | 128 | 64 single-title requests from that pool plus 64 generated genre contrasts |
+| Similarity development | 119 | Distinct reference franchises, repeatedly used to compare experiments |
+| Genre test | 96 | Two opposing requests on each of 48 lists, separate from similarity scoring |
+
+There is no percentage split of the full pool in this experiment. Its 86,552 presentations are eight orderings of each teacher query. The adapter saw 1,024 query-candidate slots per epoch over two epochs. Genre contrasts are additional synthetic examples. The 10,000-case smoke benchmark serves a separate purpose. Reserve a fresh similarity test set before choosing a larger model or training recipe.
+
+The original exclusion of all benchmark seed families and all top-ten candidate families left only 108 eligible single-title teacher queries. Extending candidate exclusion to all 100 would leave three. No training franchise appears as a development reference or original top-ten candidate. At depth 100, every query includes at least one franchise encountered in training, totaling 867 of 11,900 slots. This is a test of unseen reference franchises with a partially familiar catalog. For scale, report unseen-reference and completely unseen-candidate performance separately.
+
+### Reproduce the comparison
+
+Use the environment and pointwise training commands above, the frozen fit-v2 rankings and the verified community snapshot. Start with a fresh directory. Raw scores and text stay local.
+
+```sh
+d=.tsugimi/deep-v1
+.venv/bin/python -m evals.retrieval.deep_rerank "$d"
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+  PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages" \
+  .cache/student-env/bin/python -m training.deep_rerank "$d"
+.venv/bin/python -m evals.retrieval.deep_rerank "$d" --score > "$d/report.json"
+```
+
+Apply the three-recommender threshold and count each franchise once. Recall divides by all supported franchises for the reference, including those outside the 100. nDCG uses the strongest log2(1 + votes) gain per family and the global ideal top ten. Average queries equally. Missing community suggestions earn zero gain and can include valid recommendations. Intervals use 10,000 paired query resamples. Lost and added counts compare supported top-ten entries with hybrid across all requests.
+
+### Pilot measurements
+
+| Order over the same 100 | nDCG@10 | Recall@10 | Mean replacements | Lost | Added |
+|---|---:|---:|---:|---:|---:|
+| Hybrid | .3137 | 24.98% | 0 | 0 | 0 |
+| Qwen3.5 pointwise, title and genres | .1014 | 9.29% | 8.78 | 257 | 79 |
+| Hybrid and pointwise rank blend | .2469 | 21.22% | 4.28 | 116 | 67 |
+
+Recall@100 stayed at 69.04%. The standalone change was −.2124 nDCG (95% interval −.2515 to −.1728) and −15.69 percentage points of recall (−19.16 to −12.40). Of 1,190 top-ten slots, 77 included training families after standalone reranking and 34 after blending. For Attack on Titan, the count of supported results fell from eight to four. The model promoted Dr. Stone from 99 to three. The community snapshot has incomplete coverage, especially for recent shows.
+
+Keep hybrid in serving. The synopsis pass was stopped at the owner's request. No synopsis result is reported for the 100-candidate test. The earlier pilot adapter had seen both evidence styles during training.
+
+### Full teacher pool
+
+Run the short-card experiment from the same base checkpoint. Prepare one eight-candidate list per teacher query. Both epochs use only the query, title and genres. The original pointwise trainer ignores empty evidence fields. Two requests per step give 5,410 steps per epoch, including the last singleton. The run excludes all 1,997 single-title benchmark reference families from training in every role. The 119 development seed families remain unseen. Candidate families may recur, including 680 of the original 1,190 top-ten slots and 7,011 of 11,900 overall. The change in training mix, candidate overlap and evidence means any difference from the pilot cannot be attributed solely to sample size.
+
+```sh
+data=.tsugimi/scale-point-v1
+out=.tsugimi/deep-scale-v1
+.venv/bin/python -m evals.retrieval.scale_point "$data"
+.venv/bin/python -m evals.retrieval.deep_rerank "$out"
+scripts/scale-point "$data" "$out" > "$data/train.log" 2>&1
+```
+
+Read progress from train.log and the final comparison from report.json in the evaluation directory. The runner reuses a completed checkpoint for scoring. Interrupted training before checkpoint creation restarts from the base weights. Keep the private directories out of Git.

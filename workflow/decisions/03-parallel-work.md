@@ -109,3 +109,9 @@ Matching sample counts alone can leave several variables changing together. Pres
 2026-12-14 · Observed practice
 
 When a model improves on a narrow, mechanically verifiable test, check the intended behavior separately using realistic requests with the same choices. Keep examples authored after seeing the choices separate from preregistered tests. Report where the result transfers and where it fails. Preserve old checkpoints and isolate incompatible dependencies so the original comparison remains runnable. See the [model comparison](../../docs/focus.md).
+
+## W037 · Check that the intervention can change the metric
+
+2026-12-14 · Owner direction and observed practice
+
+Before drawing a conclusion from a flat metric, identify what the experiment allows to change. Construct a small example that changes the outcome through that path. When broadening the experiment, repeat the overlap audit on the expanded inputs. Report the number of distinct examples used by the checkpoint alongside the number available and the number of repeated presentations. See the [expanded evaluation](../../docs/focus.md#reranking-100-candidates).

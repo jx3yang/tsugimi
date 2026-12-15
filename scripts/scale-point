@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run after scripts/focus setup and preparation of both input directories.
+set -eu
+umask 077
+data=${1:?training directory}
+out=${2:?frozen evaluation directory}
+(
+    export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false OPENBLAS_NUM_THREADS=1
+    export PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages"
+    py=.cache/student-env/bin/python
+    if [ ! -f "$data/q35-point/recipe.json" ]; then
+        "$py" -m training.scale_point "$data"
+    fi
+    "$py" -m training.deep_rerank "$out" --data "$data"
+)
+.venv/bin/python -m evals.retrieval.deep_rerank "$out" --score --data "$data" > "$out/report.json"
