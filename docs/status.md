@@ -125,3 +125,7 @@ M2 · C5 and C10–C13. [Results](focus.md#full-pool-results--2026-12-15) at 941
 ## ListMLE experiment · 2026-12-15
 
 M2 · C5 and C10–C13. [Method and commands](list-mle.md). Recovered both full permutations for 10,819 queries and reproduced the training export byte for byte. Active run in .tsugimi/list-mle-v1 uses eight-title groups, title and genres only. Balanced group evaluation uses the original 119 hybrid top-100 inputs. Objective smoke, 348 tests and wheel smoke passed. Serving unchanged.
+
+## LightOn experiment setup · 2026-12-15
+
+M2 · C5 and C10–C13. [Generative sequence protocol](list-mle.md#generating-the-ranking-with-lighton). LightOn LW 0.8B pinned in training/light_assets.py and verified locally. Both epochs passed tokenizer preflight. Constrained probability tests, 350 tests and wheel smoke passed. Use scripts/light-rank after the ListMLE run. Compare with the released weights and preserve the window-size caveat.

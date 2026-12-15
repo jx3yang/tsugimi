@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+umask 077
+data=${1:?output directory}
+source=${2:?listwise training directory}
+inputs=.tsugimi/deep-scale-v1/inputs.jsonl
+test -s "$inputs"
+test -s "$source/train.jsonl"
+(
+    export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+    export PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages"
+    py=.cache/student-env/bin/python
+    "$py" -m training.light_smoke
+    if [ ! -f "$data/base.json" ]; then
+        "$py" -m training.light_rank "$data" base "$inputs"
+    fi
+    if [ ! -f "$data/recipe.json" ]; then
+        "$py" -m training.light_rank "$data" train "$source"
+    fi
+    if [ ! -f "$data/tuned.json" ]; then
+        "$py" -m training.light_rank "$data" tuned "$inputs"
+    fi
+)
+.venv/bin/python -m evals.retrieval.light_score "$data" "$source" > "$data/report.tmp"
+mv "$data/report.tmp" "$data/report.json"
