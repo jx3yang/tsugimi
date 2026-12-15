@@ -46,3 +46,48 @@ scripts/student-experiment .tsugimi/paired-v1
 Each experiment command audits each subset, trains the letter adapter for four epochs, reloads it for prediction, scores the results and saves compare.json. Resume with the same command after interruption. An interruption inside training restarts that arm from scratch. Preserve any incomplete checkpoint directory separately before restarting. Use CUDA_LAUNCH_BLOCKING=1 for synchronous error reporting if a CUDA call fails. This setting slows training.
 
 Comparison replays each score, checks prediction and checkpoint hashes, and rejects unequal evaluation files. Report observed-vote nDCG@10 with paired bootstrap intervals against hybrid and base, agreement on stable teacher pairs and Kendall tau across reversed input orders. For direct student comparisons the paired section subtracts the second run from the first on identical requests, then resamples those differences 10,000 times with seed 42. Intervals are exploratory, without adjustment for multiple comparisons or training variance. This is a development set for single-reference transfer. Promotion also needs independent human judgments and evaluation of additional intents.
+
+## Matched label results · 2026-12-14
+
+The first ten complete paired batches formed teacher-export-v1. Of 320 requests, 318 passed. Sampling 128 multi-reference requests with both sources gave 62 two-title and 66 three-title queries, 280 candidate IDs and 2,500 common comparisons. The two sources preferred the same title 2,144 times (85.76%). Each arm received 1,024 rows, with 356 distinct pair directions differing between pure arms. All adapters ran on the RTX 5060 and were reloaded before scoring.
+
+| Model or label source | Vote nDCG@10 | Teacher pair accuracy | Order tau | 95% interval for nDCG change vs hybrid |
+|---|---:|---:|---:|---|
+| Hybrid | .3137 | 62.62% | — | — |
+| Base Qwen3 | .2989 | 53.47% | .658 | — |
+| Teacher | .3063 | 55.94% | .364 | [−.0273, +.0118] |
+| Community | .3026 | 52.22% | .404 | [−.0304, +.0077] |
+| Mixed | .2925 | 53.31% | .382 | [−.0413, −.0019] |
+
+On 119 single-reference development cases, teacher minus community nDCG averaged +.0037 with a paired 95% interval of [−.0102, +.0178]. The same contrast for teacher agreement was +3.73 percentage points [+0.87, +6.59] across 117 stable cases with 3,046 pairs. Teacher agreement is an imitation metric. This comparison provides little evidence that community data explains the earlier nDCG drop. The mixed student underperformed hybrid in this run. All three students were more sensitive to input order than the untuned model. Retain hybrid and test generalization on the multi-reference task directly before inferring performance on that task.
+
+## How much does the query matter?
+
+Use the teacher-export-v3 snapshot from the first 83 paired batches, containing 3,544 stable teacher requests including the original 898. The probe samples 256 multi-reference requests unused by the three matched students. Individual titles can recur. This is a development probe inside the larger training pool. Do not use its scores to evaluate models trained on the entire pool.
+
+```sh
+d=.tsugimi/paired-v1
+for variant in original rotated; do
+    p=.tsugimi/probe-$variant
+    set -- .tsugimi/scale-v1 .tsugimi/teacher-export-v3 "$d" "$p"
+    if [ "$variant" = rotated ]; then set -- "$@" --rotate; fi
+    .venv/bin/python -m evals.retrieval.multi_probe "$@"
+    for arm in teacher community mixed; do
+        scripts/student predict "$d/$arm" "$d/run-$arm" \
+            --request "$p/prompts.jsonl" --output "$p/$arm.json"
+    done
+    .venv/bin/python -m evals.retrieval.multi_probe "$@" --score
+done
+```
+
+Use only pairs covered by both sources. Average accuracy across both candidate orders, then across requests. For the title control, rank each candidate by its community training wins plus one, divided by total training comparisons plus two, with half credit for a tie. For the rotated control, replace each query with the next query while holding the candidate list, order and labels fixed.
+
+| Method | Astra accuracy | Community accuracy | Community accuracy with rotated query |
+|---|---:|---:|---:|
+| Title win rate | 72.87% | 80.05% | 80.05% |
+| Base Qwen3 | 50.46% | 50.58% | 50.25% |
+| Teacher student | 73.85% | 75.39% | 74.08% |
+| Community student | 74.77% | 80.78% | 79.75% |
+| Mixed student | 74.45% | 78.52% | 78.22% |
+
+A title-only rule recovers most of the apparent gain. For a harder diagnostic, match opposite preferences for the same title pair one to one in sample order, giving both directions equal weight. A fixed title order scores 50%. On 91 community reversals, teacher, community and mixed students scored 64.01%, 57.97% and 60.99%. With the wrong query they still scored 62.36%, 59.07% and 59.89%. The remaining candidates can also supply clues. These pairs are correlated. For the next test hold the entire list fixed while changing only the request, and solicit independent judgments where the correct preference should reverse.

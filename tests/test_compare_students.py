@@ -130,3 +130,58 @@ def test_matched_difference():
         "wins": 2,
         "losses": 0,
     }
+
+
+def test_multi_probe_position_tie_and_label_reversal():
+    from evals.retrieval.listwise import orders
+    from evals.retrieval.multi_probe import measure
+
+    ids = list(range(8))
+    a, b = orders(ids, 0)[0][:2]
+    groups = {
+        "teacher": [{"ids": ids, "pairs": [[a, b]]}],
+        "community": [{"ids": ids, "pairs": [[b, a]]}],
+    }
+    assert measure(groups, ["ABCDEFGH", "HGFEDCBA"]) == {
+        "teacher": [1.0],
+        "community": [0.0],
+        "order_tau": [1.0],
+    }
+    assert measure(groups, ["ABCDEFGH", "ABCDEFGH"]) == {
+        "teacher": [0.5],
+        "community": [0.5],
+        "order_tau": [-1.0],
+    }
+    with pytest.raises(ValueError, match="Missing predictions"):
+        measure(groups, ["ABCDEFGH"])
+
+
+def test_title_only_and_swapped_queries():
+    from evals.retrieval.multi_probe import rotate_queries, title_control
+
+    prompts = [{"query": q, "cards": [i]} for i, q in enumerate("aabb")]
+    moved = rotate_queries(prompts)
+    assert [p["query"] for p in moved] == list("bbaa")
+    assert [p["cards"] for p in moved] == [p["cards"] for p in prompts]
+    a = {"pairs": [[1, 2], [3, 4]]}
+    b = {"pairs": [[2, 1], [4, 3]]}
+    assert title_control([{"pairs": [[1, 2]]}], {"teacher": [a], "community": [b]}) == {
+        "teacher": 0.75,
+        "community": 0.25,
+    }
+
+
+def test_reversal_control_disallows_title_shortcut():
+    from evals.retrieval.listwise import orders
+    from evals.retrieval.multi_probe import reversals
+
+    ids = list(range(8))
+    rows = [{"ids": ids, "pairs": [p]} for p in [[0, 1], [1, 0], [1, 0]]]
+    predictions = [
+        "".join("ABCDEFGH"[order.index(title)] for title in ids)
+        for i in range(3)
+        for order in orders(ids, i)
+    ]
+    assert reversals(rows, predictions) == {"matched_reversals": 1, "accuracy": 0.5}
+    predictions[2:4] = [s[::-1] for s in predictions[2:4]]
+    assert reversals(rows, predictions)["accuracy"] == 1
