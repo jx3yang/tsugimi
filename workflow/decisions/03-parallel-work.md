@@ -103,3 +103,9 @@ Define the unit of coverage before scaling a dataset. Count distinct user intent
 2026-12-14 · Observed practice
 
 Matching sample counts alone can leave several variables changing together. Preserve a broad comparison of realistic workflows, then build a second comparison that holds the inputs, presentation and budget fixed. Record which examples were eligible for both treatments and which were lost. Test that the intended variable is the only one that changes. See the [student experiments](../../docs/student-experiments.md).
+
+## W036 · Pair an explicit check with a realistic task
+
+2026-12-14 · Observed practice
+
+When a model improves on a narrow, mechanically verifiable test, check the intended behavior separately using realistic requests with the same choices. Keep examples authored after seeing the choices separate from preregistered tests. Report where the result transfers and where it fails. Preserve old checkpoints and isolate incompatible dependencies so the original comparison remains runnable. See the [model comparison](../../docs/focus.md).

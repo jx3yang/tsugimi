@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run from repository root. Keep the original Qwen3 environment and adapter hashes intact.
+set -eu
+umask 077
+if [ "${1:-}" = setup ]; then
+    if [ ! -x .cache/q35-env/bin/python ]; then
+        uv venv .cache/q35-env --python .cache/student-env/bin/python
+    fi
+    uv pip install --python .cache/q35-env/bin/python --require-hashes --only-binary :all: -r training/transformers35.txt
+    uv pip check --python .cache/q35-env/bin/python
+    exec .cache/student-env/bin/python -m training.q35_assets --fetch
+fi
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages"
+py=.cache/student-env/bin/python
+if [ "${1:-}" = smoke ]; then
+    exec "$py" -m training.focus_smoke
+fi
+if [ "$#" -lt 3 ]; then
+    echo 'See docs/focus.md for setup and experiments.' >&2
+    exit 2
+fi
+case "$3" in
+    aspects) exec "$py" -m training.aspect_probe "$1" "$2" ;;
+    pointfit) exec "$py" -m training.point_fit "$1" "$2" "$4" ;;
+    point) exec "$py" -m training.pointwise "$1" "$2" ;;
+    *) exec "$py" -m training.focus "$@" ;;
+esac

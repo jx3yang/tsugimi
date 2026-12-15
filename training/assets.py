@@ -41,8 +41,10 @@ def digest(path: Path) -> str:
         return file_digest(f, "sha256").hexdigest()
 
 
-def provision(folder: Path, fetch: bool = False) -> None:
-    for name, (size, expected) in FILES.items():
+def provision(
+    folder: Path, fetch: bool = False, *, model=MODEL, revision=REVISION, files=FILES
+) -> None:
+    for name, (size, expected) in files.items():
         path = folder / name
         if fetch and not path.exists():
             folder.mkdir(parents=True, exist_ok=True)
@@ -50,7 +52,7 @@ def provision(folder: Path, fetch: bool = False) -> None:
             offset = partial.stat().st_size if partial.exists() else 0
             if offset < size:
                 req = Request(
-                    f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}",
+                    f"https://huggingface.co/{model}/resolve/{revision}/{name}",
                     headers={"Range": f"bytes={offset}-"},
                 )
                 with urlopen(req, timeout=120) as source:

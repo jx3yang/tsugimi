@@ -90,3 +90,5 @@ Both checkpoint reloads succeeded. Neither adaptation improved measured vote rec
 The subsequent [teacher and community audit](teacher-audit.md) measures GPT‑6.3 on the same 119 requests and tests for learned position bias by rotating the training slots.
 
 For the larger training set, use the [expanded pool procedure](training-pool.md) after preparing the frozen evaluation inputs. It adds independent training requests, preserves label provenance and balances every candidate position.
+
+See the [small Qwen comparison](focus.md) for Qwen3.5, synopsis inputs, opposing requests, top-weighted training, order consistency and independent candidate scoring.
