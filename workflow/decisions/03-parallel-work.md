@@ -141,3 +141,9 @@ First outcome recorded in the [independent review](../../docs/matched-verificati
 2026-12-15 · Owner direction and observed practice
 
 Separate the people or agents generating evidence from the reviewer who checks the inputs, outputs and corrections. Give reviewers the original evidence, frozen identities and explicit failure cases. Before promoting a batch, replay it and check the large release separately from the small trial. Quarantine superseded output even if the job completed successfully. A trial establishes execution feasibility. Report its scope separately from any quality claim. See the [pilot and scope limits](../../docs/matched-pilot.md).
+
+## W042 · Check what the output means before scaling
+
+2026-12-15 · Observed practice
+
+Before a costly comparison, inspect the unrestricted response and verify the exact conversion to a decision. Use controlled examples where changing only the requested target must change the answer, and changing only presentation must preserve the answer. Check semantic correctness separately from structural validity. Independent replay of an incorrect interpretation can still pass. Quarantine failed methods and preserve the unmodified outputs, including omissions. See the [decoder checks](../../docs/matched-pilot.md#decoder-acceptance).

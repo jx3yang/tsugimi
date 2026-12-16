@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 matched pilot · 2026-12-15
+## Current · M2 decoder validation · 2026-12-15
+
+The [decoder diagnostic](matched-pilot.md#decoder-acceptance) rejected the released Qwen direct permutation format. Preserve both the failed readout and generation results as diagnostics. No further scaling or promotion of those configurations. The 20-case GPU run failed the model acceptance criteria as intended. Focused tests passed (111 passed, one optional module skipped). Next compare candidate-conditioned scores and a native listwise decoder with exact-title, exclusion, query sensitivity and rotation checks. Protect the holdout.
+
+## Previous · M2 matched pilot · 2026-12-15
 
 Read the [supervised experiment record](matched-pilot.md) and [fitting plan](matched-ranking-plan.md). Integrated 1707096 for the candidate builder and 2d90afc for shard grading. The 20,000 synthetic intents and 16,000 training pools are local. Five training queries have no full catalog match and are excluded from ranking supervision. Both Qwen3.5 and LightOn completed supervised one-step GPU pilots on four training queries, with independent adapter and label checks. This does not establish ranking quality. Do not resume the mismatched experiments or synopsis work.
 
