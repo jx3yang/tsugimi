@@ -2,6 +2,10 @@
 
 Tsugimi is an anime and manga search prototype. The offline demo includes five fictional works and needs no credentials or model files. The [anime recommendation experiments](#experimental-anime-ranking) run on a separate, private catalog.
 
+![Tsugimi searches for anime like Attack on Titan and compares Jina-MLP and Hybrid recommendations side by side](docs/tsugimi-demo.gif)
+
+*The [local research studio](#experimental-anime-ranking) ranks the same 100 candidates two ways. The recording shortens the loading pause.*
+
 ## How recommendations work
 
 **Jina-MLP is the default in `scripts/experiment`.** Hybrid retrieves the candidates and remains available as a standalone baseline. The [demo and web app](#run) use the lightweight search service.
