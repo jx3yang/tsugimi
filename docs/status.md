@@ -133,3 +133,7 @@ M2 · C5 and C10–C13. [Generative sequence protocol](list-mle.md#generating-th
 ## Listwise results · 2026-12-15
 
 M2 · C5 and C10–C13. [Results and rotation check](list-mle.md#measured-results--2026-12-15). Both full-pool runs completed at e6717c4 and 5330813. Both reports replayed byte for byte. Local checks passed 350 tests and wheel smoke. Both pipeline commits passed CI. Qwen ListMLE scored .1527 nDCG@10 and 13.32% Recall@10. LightOn scored .2866 and 25.07% before tuning and .2694 and 24.94% after. Tuned LightOn retained its winner under all four input rotations on 30 of 119 queries. Keep hybrid. Next test order-balanced deeper lists on fresh queries. Synopsis work remains paused.
+
+## Pretrained comparison · 2026-12-15
+
+M2 · C5 and C10–C13. [Model protocol](pretrained.md) and [case studies](ranker-cases.md). Verified four Jina order/instruction conditions plus two reference controls on 119 frozen inputs. Default .1041 nDCG@10 and 9.97% recall. Appending reference genres reached .1586 and 13.95%. Removing the hybrid rating adjustment reduced fixed-pool nDCG from .3137 to .2377. Training unchanged. Keep hybrid. Qwen3-Reranker-4B queued after weight verification. Local semantic checks, 354 tests and wheel smoke passed.

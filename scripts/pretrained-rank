@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+umask 077
+model=${1:?model name}
+out=${2:?output directory}
+inputs=.tsugimi/deep-scale-v1/inputs.jsonl
+(
+    export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+    export PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages"
+    .cache/student-env/bin/python -m training.pretrained "$model" "$inputs" "$out" --batch "${3:-8}" ${4:+"$4"}
+)
+.venv/bin/python -m evals.retrieval.pretrained "$model" "$out" > "$out/report.tmp"
+mv "$out/report.tmp" "$out/report.json"
