@@ -19,3 +19,8 @@ jobs:
       - run: scripts/check
         env:
           TSUGIMI_CHECK_SEMANTIC: ${{ matrix.python == '3.14' && 'deps' || '0' }}
+      - name: Verify sparse graph and whole-viewer holdout fixtures
+        if: matrix.python == '3.14'
+        run: |
+          uv pip install --target .cache/cf-libs --no-deps scipy==1.18.1
+          PYTHONPATH=.cache/cf-libs .venv/bin/python -m pytest -q tests/test_ratings_graph.py tests/test_profile_replay.py

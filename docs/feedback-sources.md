@@ -72,3 +72,34 @@ Deferred until independent labelers are available.
 Freeze the weak observations separately. For each real request pool diverse top results, direct suggestions and plausible hard negatives. Run an independent model blinded to method and counts. Store prompt, model, inputs, uncertainty and disagreement. Join the signals for sampling, then hide them again from reviewers. Sample agreement cases as well as conflicts to avoid bias. Require two independent human grades and adjudication for the human test split. Split seed families and mirrored edges together before using any weak labels for training. If a ranker later consumes the recommendation graph, evaluate it on disjoint evidence.
 
 The [local model](teacher.md) failed the seven-pair discrimination check. Three voted candidates got zero and two triggered abstentions. Keep these votes for error analysis only. Triage leaves every human grade null. Do not teach or evaluate a ranker against a model that has failed its controls.
+
+## Ratings refresh audit · 2026-12-16
+
+**Selected for private diagnostics.** [MRamazan, User Animelist Dataset](https://huggingface.co/datasets/mramazan/User-Animelist-Dataset/tree/6d0f78003440a90ca9a417389f13c47387f0c942), revision dated 2025-07-28. The [publisher](https://github.com/MRamazan/User-Animelist-Dataset) describes multi-site ratings and no event timestamps. The Hugging Face card declares [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes here include deduplication, linking by MAL URL, score thresholding, family aggregation and local statistical evaluation. Keep raw files and predictions private. Underlying platform rights, identity overlap and equivalence of scoring scales across sites remain unresolved. No deployment or redistribution approval is implied.
+
+The archive uses its own anime namespace. The 20,237 metadata rows have unique IDs and MAL URLs. Exactly 13,691 MAL links resolve to our catalog. Treating source IDs as MAL IDs would give 13,690 incorrect keys among these matches. For example, source 1 is Howl’s Moving Castle, MAL 431. MAL 1 is Cowboy Bebop. The file revision and title year do not date viewer activity. The NumPy ratings are integers including zeros despite the card’s minimum 0.1. Avoid interpreting zeros as dislikes. No verified recurring anonymized ratings feed emerged.
+
+| Alternative | Evidence from schema or publisher | Decision |
+| --- | --- | --- |
+| [June 2026 MAL/Jikan](https://www.kaggle.com/datasets/nafiulislam490/comprehensive-myanimelist-mal-dataset-2026) | CSV header includes username, score, episodes and updated_at | A list edit can change updated_at. Skip identifiable records. |
+| [MAL user archive](https://www.kaggle.com/datasets/dousitekounarundarou/largest-myanimelist-user-dataset-youll-ever-find) | Anime Parquet schema includes username, update and watch dates | Skip identifiable records. No rating history verified. |
+| [Neelagiri](https://www.kaggle.com/datasets/neelagiriaditya/anime-dataset-jan-1917-to-oct-2025) | Username, status and score without event time | Skip. |
+| [Bsurya27](https://www.kaggle.com/datasets/bsurya27/myanimelists-anime-and-user-anime-interactions) | Numeric user ID, score and status without event time | Pseudonymization unverified. Skip. |
+
+### Reproduce or check for updates
+
+Run in the repository after preparing the [research index](mal-bulk.md), [Cooper cache](colikes.md), [vectors](vectors.md) and [119 frozen lists](ranking-heads.md#experimental-default). Use the project’s Python 3.14 semantic environment. The first command requests only revision metadata. The second fetches the pinned files, about 1.79 GB. It resumes incomplete transfers, verifies both SHA-256 digests and refuses to overwrite an existing mismatched snapshot.
+
+```sh
+.venv/bin/python -m evals.retrieval.ratings_source
+.venv/bin/python -m evals.retrieval.ratings_source --fetch
+uv pip install --target .cache/cf-libs --python .venv/bin/python --no-deps scipy==1.18.1
+export PYTHONPATH=.cache/cf-libs
+.venv/bin/python -m pytest -q tests/test_ratings_graph.py tests/test_profile_replay.py
+.venv/bin/python -m evals.retrieval.graph_replay .tsugimi/graph-replay-v1.json
+.venv/bin/python -m evals.retrieval.profile_replay
+```
+
+Use a new private filename on each replay. The first replay emits two JSON lines of aggregate data and writes only ordered candidate IDs locally. The second emits aggregate metrics. See [anonymous item retrieval](retrieval-methods.md) and [three-like profile reconstruction](profile-replay.md).
+
+A weekly metadata check is proposed. No scheduler is enabled. When `review_needed` is true, retain the old revision, inspect the new card, redistribution terms, schema, duplicate policy, score histogram and ID namespaces. Pin new sizes, hashes and revision in a separate checkout and cache. Compare support per release cohort and run both replays before considering a switch. Never concatenate revisions with overlapping accounts. If the publisher stops updating, report stale coverage and keep content retrieval available. Without event timestamps there is no defensible recency decay or chronological holdout.
