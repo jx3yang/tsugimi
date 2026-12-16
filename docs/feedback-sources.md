@@ -103,3 +103,19 @@ export PYTHONPATH=.cache/cf-libs
 Use a new private filename on each replay. The first replay emits two JSON lines of aggregate data and writes only ordered candidate IDs locally. The second emits aggregate metrics. See [anonymous item retrieval](retrieval-methods.md) and [three-like profile reconstruction](profile-replay.md).
 
 A weekly metadata check is proposed. No scheduler is enabled. When `review_needed` is true, retain the old revision, inspect the new card, redistribution terms, schema, duplicate policy, score histogram and ID namespaces. Pin new sizes, hashes and revision in a separate checkout and cache. Compare support per release cohort and run both replays before considering a switch. Never concatenate revisions with overlapping accounts. If the publisher stops updating, report stale coverage and keep content retrieval available. Without event timestamps there is no defensible recency decay or chronological holdout.
+
+### Observed full-file audit
+
+Both published digests matched. The first run stopped on out-of-order profiles. In the full file 14,650 viewer IDs occur in disjoint runs. The corrected loader merges overlapping ID ranges and sorts only disordered windows before splitting work into whole-viewer chunks. The supervisor independently regrouped the disjoint IDs and verified the cleaning counts.
+
+| Stage | Observed |
+| --- | ---: |
+| Rows / distinct source viewer IDs | 148,170,496 / 1,774,522 |
+| Zero scores / rows in repeated pairs, including all copies | 186,337 / 6,151,399 |
+| Unique positive-score rows after both exclusions | 141,845,485 |
+| Viewers with more than 200 such scores, excluded | 192,737 |
+| Mapped likes ≥8 before title support filtering | 33,958,992 |
+| Likes / viewers after ten-like title threshold | 33,946,397 / 1,525,424 |
+| Supported works in current catalog | 7,197 of 18,313 |
+
+The zero and repeated-pair counts overlap. Support means at least ten retained high scores. It says nothing about the number of useful neighbors. The original Cooper index supported 2,916 works under the same recipe. The new graph includes 350, 286 and 93 works with local release years 2023, 2024 and 2025. Another 29 have catalog years 2026 or 2027, later than the archive revision. Release schedules change and advance ratings are possible. For example, Dorohedoro Season 2 has year 2025 in the source mapping and 2026 locally. Never interpret this as observed viewing through 2027. Future and undated interactions cannot be distinguished here. This limits chronological evaluation and current-season claims.

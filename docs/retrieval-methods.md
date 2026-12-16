@@ -38,3 +38,30 @@ Before reading outcomes, freeze the existing 119 seed families and original 100 
 
 - Drop every copy of repeated user–title pairs. Treat zero as unknown. Count unique positive scores across all titles before mapping or thresholding. Exclude viewers with more than 200. Keep scores of at least 8 linked by MAL URL to the catalog. Retain items with at least ten eligible fans. Compare popularity, raw shared fans, cosine, shrunk cosine, Jaccard, normalized P, P², their equal blend and P divided by square root of destination degree. Require ten shared fans for direct methods. For diffusion, report both a direct-support-matched arm and an unrestricted endpoint arm with item support intact. This separates the scoring change from access to indirect neighbors.
 - Standalone primary metric is macro family Recall@100. Empty lists count as zero. Secondary metrics include nDCG@10, Recall@10 and distinct families. Separately measure marginal Recall from up to 20 new families after preserving Hybrid’s 100, with actual budgets reported. This is a coverage diagnostic. Hybrid alone at 100 has less budget than a union. Exclude seed families and non-released candidates except ongoing works for CF. Order ties by smaller local ID. Save predictions before scoring. Compare with paired 95% bootstrap intervals against the same-source shrunk cosine. Describe all comparisons as exploratory.
+
+## Development results
+
+Run the [source audit and replay commands](feedback-sources.md#reproduce-or-check-for-updates). The registered plan is in commit `24a3b20`. No Jina or MLP ran in this test. nDCG and Recall@10 below describe the order produced by each retriever alone. The last column uses Hybrid’s 100 plus 20 additional families from that row. Compare this with Hybrid alone extended to 120. Cooper added 20 on only 95 queries and zero on 24, averaging 115.97 candidates. Its matched Hybrid control was 72.44%.
+
+| Retriever | nDCG@10 | Recall@10 | Recall@100 | Distinct families at 100 | Union recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hybrid | .3137 | 24.98% | 69.04% | 2,762 | 72.82% |
+| Cooper shrunk cosine | .3106 | 22.97% | 52.27% | 594 | 78.35% |
+| New popularity | .0721 | 4.86% | 27.07% | 101 | 71.21% |
+| Shared fans | .2131 | 15.11% | 56.99% | 492 | 75.78% |
+| Cosine | .4303 | 33.50% | 74.86% | 1,238 | 81.21% |
+| Shrunk cosine | .4312 | 33.56% | 73.90% | 1,035 | 81.45% |
+| Jaccard | .3662 | 28.13% | 68.72% | 1,187 | 79.78% |
+| Walk P | .2289 | 16.21% | 59.42% | 538 | 75.88% |
+| P divided by √destination degree | .4383 | 33.64% | 74.88% | 1,264 | 81.44% |
+| P² with direct support mask | .0882 | 6.25% | 36.69% | 191 | 72.82% |
+| P² | .0882 | 6.25% | 36.69% | 187 | 72.82% |
+| Equal blend of unmasked P and P² | .1485 | 10.84% | 51.66% | 379 | 73.73% |
+
+### What changed
+
+- **Source.** Matching the shrunk cosine formula, the new graph answered all 119 requests. The paired Recall@100 gain was 21.63 percentage points (95% interval 16.53–27.18). In a post-hoc check on the 95 covered by both, recall went from 65.47% to 73.84% (54 wins, 8 losses, 33 ties). The 24 previously empty cases averaged 74.11% on the new graph. This separates coverage from a change in scores on commonly supported seeds. It does not isolate data age from differences in audience or sample size.
+- **Scoring.** Penalizing popularity in P recovered much of the performance lost by a plain walk. Its advantage over shrunk cosine was inconclusive (−0.04 to +2.03 points). P² concentrated results on few families. For Wolf’s Rain, shrunk cosine returned Trigun, Fullmetal Alchemist, Witch Hunter Robin and Ergo Proxy. P² returned Death Note, Attack on Titan, Fullmetal Alchemist Brotherhood and Spirited Away. This finding concerns the dense normalized overlap walk. A sparse learned user graph could behave differently.
+- **Complementarity.** Hybrid plus shrunk cosine gained 8.63 points over equal-budget Hybrid (95% interval +6.59 to +10.77). The penalized walk is nearly tied. Keep both for whole-list scoring. Test nDCG@10 and Recall@10 using the same frozen reranker and input checks on each complete 120-item pool. No system default changed.
+
+The supervisor independently regrouped the raw histories and reconstructed all ten new ordered top-100 list hashes with NumPy, then checked the metrics against the raw suggestion file. The graph replay took 38 seconds on this checkout including source loading. Results are exploratory. The 2022 community proxy misses newer titles and shares audience biases with the ratings. No external holdout, temporal split or reader satisfaction claim.

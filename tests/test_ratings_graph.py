@@ -117,3 +117,16 @@ def test_fetch_requires_resume_alignment_and_digest(tmp_path, monkeypatch):
     dest.write_bytes(b"01234")
     with pytest.raises(ValueError, match="cached"):
         source.fetch(dest)
+
+
+def test_noncontiguous_profiles_are_regrouped_before_duplicate_removal():
+    np = pytest.importorskip("numpy")
+    rows = np.array(
+        [[1, 1, 9], [2, 1, 8], [3, 1, 10], [4, 2, 10], [1, 1, 8], [2, 2, 9]]
+    )
+    parts = list(blocks(rows, 2))
+    assert np.concatenate(parts)[:, 0].tolist() == [1, 1, 2, 2, 3, 4]
+    stats = Counter()
+    keep = np.array([False, True, True])
+    assert sum(len(clean(p, keep, stats)[0]) for p in parts) == 4
+    assert stats["users"] == 4 and stats["repeated_rows"] == 2

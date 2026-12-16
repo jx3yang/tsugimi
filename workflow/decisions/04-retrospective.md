@@ -23,3 +23,13 @@
 **Reusable procedure.** Before execution, record what varies, what stays fixed, what evidence would contradict the claim and what remains unmeasured. Reconstruct a small example before scaling. Compare identifiers and intermediate outputs as well as summary numbers. Check error handling through the user interface. If reconstruction fails, keep the disagreement visible and pause dependent changes.
 
 **Evidence.** The reviewer reconstructed [candidate pools](../../docs/expansion.md) from the source matrix, recomputed baseline predictions from weights and checked real CLI and API outputs. The [synthetic stress check](../../docs/intent-evaluation.md) exposed errors hidden by perfect clean-input results. Reproduction remains a manual review step.
+
+## W051 · Verify a replacement data source before attributing gains to an algorithm
+
+2026-12-16 · Owner priority and observed practice
+
+**Trigger.** The owner asked to improve the evidence base first and then explore other methods. The candidate replacement had a familiar schema and a newer publication date.
+
+**Decision and tradeoff.** Check example identities, duplicate semantics, value ranges, timing and permissions before scaling. Hold the original calculation fixed while swapping the source. Then hold the new source fixed and compare methods at the same budget. This adds a baseline run but separates changes in data coverage from algorithm changes. It still cannot isolate every difference between populations.
+
+**Evidence.** A [source audit](../../docs/feedback-sources.md#ratings-refresh-audit--2026-12-16) found incompatible identifier namespaces, undocumented zero values and missing event times. The [experiment protocol](../../docs/retrieval-methods.md) recorded the controls before scoring. The previous baseline outputs reproduced on all 119 inputs.

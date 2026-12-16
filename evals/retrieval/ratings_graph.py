@@ -34,14 +34,32 @@ def crosswalk(rows, mapping):
 
 
 def blocks(rows, size=1_000_000):
-    """Never split a viewer's history at a chunk boundary."""
+    """Merge overlapping viewer ranges before sorting, then preserve whole profiles."""
+    np = import_module("numpy")
+    windows: list[tuple[int, int, int, int]] = []
     start = 0
     while start < len(rows):
         end = min(start + size, len(rows))
         while end < len(rows) and rows[end, 0] == rows[end - 1, 0]:
             end += 1
-        yield rows[start:end]
+        user = rows[start:end, 0]
+        low, high = int(user.min()), int(user.max())
+        while windows and windows[-1][3] >= low:
+            start, _, prev_low, prev_high = windows.pop()
+            low, high = min(low, prev_low), max(high, prev_high)
+        windows.append((start, end, low, high))
         start = end
+    for start, end, _, _ in windows:
+        batch = rows[start:end]
+        if np.any(batch[1:, 0] < batch[:-1, 0]):
+            batch = batch[batch[:, 0].argsort()]
+        a = 0
+        while a < len(batch):
+            b = min(a + size, len(batch))
+            while b < len(batch) and batch[b, 0] == batch[b - 1, 0]:
+                b += 1
+            yield batch[a:b]
+            a = b
 
 
 def clean(chunk, keep, stats):

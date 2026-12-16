@@ -61,10 +61,14 @@ def vote(train, by_family, degrees, seeds, limit=50):
     # Only read the postings of the three references, then gather positive voters.
     voters, shared = np.unique(by_family[:, seeds].indices, return_counts=True)
     similarity = shared / np.sqrt(3.0 * degrees[voters])
-    selected = np.argsort(-similarity, kind="stable")[:limit]
+    order = np.argsort(-similarity, kind="stable")
+    selected = order[:limit]
+    # Post-hoc diagnostic. Exact three-like matches can have no unseen votes.
+    eligible = order[degrees[voters[order]] > shared[order]][:limit]
     return {
         "all": train[voters].T @ similarity,
         "nearest": train[voters[selected]].T @ similarity[selected],
+        "eligible": train[voters[eligible]].T @ similarity[eligible],
     }
 
 
@@ -96,7 +100,12 @@ def evaluate(train, cases):
     by_family = train.tocsc()
     degrees = np.diff(train.indptr)
     popularity = np.diff(by_family.indptr)
-    results: dict[str, list[dict]] = {"popularity": [], "all": [], "nearest": []}
+    results: dict[str, list[dict]] = {
+        "popularity": [],
+        "all": [],
+        "nearest": [],
+        "eligible": [],
+    }
     for seeds, targets in cases:
         votes = vote(train, by_family, degrees, seeds)
         for name, values in {"popularity": popularity, **votes}.items():
@@ -128,6 +137,7 @@ def evaluate(train, cases):
             f"{a}_minus_{b}": paired(recalls[a], recalls[b])
             for a, b in (
                 ("nearest", "all"),
+                ("eligible", "nearest"),
                 ("nearest", "popularity"),
                 ("all", "popularity"),
             )

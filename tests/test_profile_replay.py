@@ -56,3 +56,11 @@ def test_binary_metrics_consider_unreachable_targets():
     scores = measure([7, 2, 1], {7, 4})
     assert scores["recall@10"] == scores["recall@100"] == 0.5
     assert scores["ndcg@10"] == pytest.approx(1 / (1 + 1 / np.log2(3)))
+
+
+def test_exact_neighbors_can_have_nothing_left_to_recommend():
+    x = sparse.csr_matrix([[1, 1, 1, 0]] * 50 + [[1, 1, 0, 1]])
+    seeds = np.array([0, 1, 2])
+    result = vote(x, x.tocsc(), np.diff(x.indptr), seeds)
+    assert not len(rank(result["nearest"], seeds))
+    assert rank(result["eligible"], seeds).tolist() == [3]
