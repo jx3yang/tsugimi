@@ -5,6 +5,7 @@ import math
 import re
 import sqlite3
 from collections import Counter, defaultdict
+from dataclasses import replace
 from heapq import nlargest
 
 from .channels import SemanticChannel
@@ -126,7 +127,26 @@ class Ranker:
             return i
         return anchor
 
-    def _rank(self, plan: Intent, kind: str, k: int, query: str) -> list[dict]:
+    def _reference_scores(self, plan: Intent, query: str) -> dict[int, float]:
+        scores: dict[int, float] = {}
+        if self.method != "dense":
+            seed: Counter[str] = Counter()
+            for wid in plan.references:
+                seed.update(self.vectors[wid])
+            for t, value in seed.items():
+                weight = value / len(plan.references)
+                for i, v in self.postings[t]:
+                    scores[i] = scores.get(i, 0.0) + weight * v
+        if self.channel:
+            dense = self.channel.score(query, plan)
+            if self.method == "dense":
+                return dense
+            return {i: 0.65 * scores.get(i, 0.0) + 0.35 * d for i, d in dense.items()}
+        return scores
+
+    def _rank(
+        self, plan: Intent, kind: str, k: int, query: str, *, best_match: bool = False
+    ) -> list[dict]:
         if plan.unresolved or (plan.mode == "similar" and not plan.references):
             return []
         banned = {self.family[i] for i in plan.references}
@@ -138,25 +158,25 @@ class Ranker:
         for t in plan.exclude:
             blocked.update(self.by_feature.get(canonical(t), ()))
         scores: dict[int, float] = {}
+        seed: Counter[str] = Counter()
         if plan.references:
-            # Average the normalized reference vectors before probing postings.
-            seed: Counter[str] = Counter()
             for wid in plan.references:
                 seed.update(self.vectors[wid])
-            for t, value in seed.items() if self.method != "dense" else []:
-                weight = value / len(plan.references)
-                for i, v in self.postings[t]:
-                    scores[i] = scores.get(i, 0.0) + weight * v
+            if best_match:
+                for wid in plan.references:
+                    values = self._reference_scores(
+                        replace(plan, references=(wid,)), query
+                    )
+                    for i, score in values.items():
+                        scores[i] = max(scores.get(i, -math.inf), score)
+            else:
+                scores = self._reference_scores(plan, query)
         else:
             scores = dict.fromkeys(self.works if eligible is None else eligible, 0.0)
-        if self.channel:
+        if self.channel and not plan.references:
             dense = self.channel.score(query, plan)
             if self.method == "dense" and dense:
                 scores = dense
-            elif plan.mode == "similar":
-                scores = {
-                    i: 0.65 * scores.get(i, 0.0) + 0.35 * d for i, d in dense.items()
-                }
             elif plan.mode == "discover":
                 scores = {i: 0.30 * dense.get(i, 0.0) for i in scores}
             else:

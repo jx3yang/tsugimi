@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 discovery · 2026-12-15
+## Current · M2 multiple references · 2026-12-15
+
+[Multi-title comparisons](ranking-heads.md#multiple-references) support alternatives or blended similarity. Verified both orders of Attack on Titan or Death Note on CUDA. Each returned the same top ten for each method. The 119 single-title lists and cached predictions still reproduce. Next evaluate multi-title queries with independent labels and measure score calibration across references.
+
+## Previous · M2 discovery · 2026-12-15
 
 [Experimental free-text discovery](ranking-heads.md#free-text-discovery) accepts requests without a reference. Verified the chill and comfy query on CUDA and reproduced the 119 cached reference comparisons. Local semantic checks passed (489 passed, 3 skipped), minimal 3.12 checks passed (461 passed, 17 skipped), and all 17 research CLI tests passed. Next collect independent mood judgments before making quality claims.
 

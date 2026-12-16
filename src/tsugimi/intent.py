@@ -13,6 +13,7 @@ class Intent:
     include: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
     unresolved: tuple[str, ...] = ()
+    alternatives: bool = False
 
 
 # Bounded vocabulary avoids interpreting every incidental metadata tag as a
@@ -117,8 +118,9 @@ def _adjacent(text: str, aliases: dict[str, set[int]]) -> tuple[int, ...]:
 
 def _references(
     text: str, aliases: dict[str, set[int]]
-) -> tuple[tuple[int, ...], tuple[str, ...], str]:
+) -> tuple[tuple[int, ...], tuple[str, ...], str, bool]:
     references: list[int] = []
+    alternatives = False
     missing: list[str] = []
     text = re.sub(r"[, ]+please[.!?]*$", "", text)
     while text:
@@ -150,14 +152,21 @@ def _references(
                 missing.append(name)
             text = text[end:]
         if separator := _SEPARATOR.match(text):
+            alternatives |= separator.group().strip() == "or"
             text = text[separator.end() :]
             if (
                 separator.group().strip() == ","
-                and text.startswith("and ")
+                and text.startswith(("and ", "or "))
                 and not _resolve(text, aliases)
             ):
-                text = text[4:]
-    return tuple(dict.fromkeys(references)), tuple(dict.fromkeys(missing)), text
+                alternatives |= text.startswith("or ")
+                text = text.split(" ", 1)[1]
+    return (
+        tuple(dict.fromkeys(references)),
+        tuple(dict.fromkeys(missing)),
+        text,
+        alternatives,
+    )
 
 
 def parse(query: str, aliases: dict[str, set[int]]) -> Intent:
@@ -168,9 +177,11 @@ def parse(query: str, aliases: dict[str, set[int]]) -> Intent:
     if (wid := _resolve(text, aliases)) is not None:
         return Intent("lookup", (wid,))
     if cue := _LIKE.search(text):
-        references, missing, suffix = _references(text[cue.end() :], aliases)
+        references, missing, suffix, alternatives = _references(
+            text[cue.end() :], aliases
+        )
         include, exclude = _facets(text[: cue.start()] + " but " + suffix)
-        return Intent("similar", references, include, exclude, missing)
+        return Intent("similar", references, include, exclude, missing, alternatives)
     include, exclude = _facets(text)
     if not include and not exclude:
         return Intent("search")

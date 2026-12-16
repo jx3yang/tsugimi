@@ -35,7 +35,7 @@ def test_default_and_comparison_share_one_pool(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "text", ["anime like Harbor and Mirror", "action anime", "anime like Missing"]
+    "text", ["anime like Harbor and Missing", "action anime", "anime like Missing"]
 )
 def test_reject_unsupported_before_inference(text):
     with pytest.raises(ValueError, match="one known title"):
@@ -302,3 +302,36 @@ def test_discovery_batch_uses_independent_prompts(monkeypatch):
         for r in results
     )
     assert set(e.works) == {1, 2, 3}
+
+
+@pytest.mark.parametrize(
+    ("join", "expected"),
+    [("or", ["Lake [upcoming]", "Hill"]), ("and", ["Hill", "Lake [upcoming]"])],
+)
+def test_multi_reference_same_pool_and_reduction(monkeypatch, join, expected):
+    e = engine()
+    e.works[2]["description"] = "other story"
+    e.works[4] = {"title": "Hill"}
+    e.family[4] = 40
+
+    def retrieve(plan, kind, k, query, *, best_match):
+        assert plan.references == (1, 2)
+        assert best_match == (join == "or")
+        assert plan.exclude == ("horror",)
+        return [{"id": 4}, {"id": 3}]
+
+    e._rank = retrieve
+
+    def score(engine, rows):
+        assert [r["seed"] for r in rows] == [1, 2]
+        assert all(r["ids"] == [4, 3] for r in rows)
+        return {
+            r["qid"]: v for r, v in zip(rows, [[0.7, 0.9], [0.7, 0.1]], strict=True)
+        }
+
+    monkeypatch.setattr(exp, "live", score)
+    monkeypatch.setattr(exp, "predict", lambda e, rows, p: [p[r["qid"]] for r in rows])
+    (result,) = exp.run(e, [f"anime like Harbor {join} Mirror without horror"], 2, True)
+    assert result["references"] == ["Harbor", "Mirror"]
+    assert result["hybrid"] == ["Hill", "Lake [upcoming]"]
+    assert result["jina-mlp"] == expected

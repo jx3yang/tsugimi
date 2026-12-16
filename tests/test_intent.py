@@ -33,7 +33,9 @@ def test_direct_lookup_and_similarity_have_distinct_semantics():
     ],
 )
 def test_multi_seed_uses_longest_alias(text):
-    assert parse(text, ALIASES) == Intent("similar", (4, 6, 8))
+    assert parse(text, ALIASES) == Intent(
+        "similar", (4, 6, 8), alternatives=" or " in text
+    )
 
 
 def test_controls_do_not_consume_title_words():
@@ -105,3 +107,14 @@ def test_title_starting_with_connector():
     assert parse(
         "anime like AoT and And The Sky", {**ALIASES, "and the sky": {88}}
     ).references == (4, 88)
+
+
+def test_or_inside_titles_and_filters_is_not_a_reference_separator():
+    aliases = {**ALIASES, "rain or shine": {18}}
+    plan = parse("anime like Rain or Shine and AoT without horror or romance", aliases)
+    assert plan.references == (18, 4)
+    assert not plan.alternatives
+    assert parse("anime like Rain or Shine or AoT", aliases).alternatives
+
+    plan = parse("anime like AoT, Clear Sky, or Sun and Moon", aliases)
+    assert plan.alternatives and plan.references == (4, 6, 8)

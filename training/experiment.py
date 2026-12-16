@@ -96,20 +96,36 @@ def bind(engine, query, prefix, matches):
 def retrieve(engine, query, *, search=False):
     original = engine
     engine, plan = resolve_reference(engine, query, search=search)
-    if plan.mode != "similar" or plan.unresolved or len(plan.references) != 1:
+    if plan.mode == "similar" and (plan.references or len(plan.unresolved) > 1):
+        for name in dict.fromkeys(plan.unresolved):
+            engine, _ = resolve_reference(engine, f"like {name}", search=search)
+        plan = parse(query, engine.aliases)
+    if plan.mode != "similar" or plan.unresolved or not plan.references:
         raise ValueError(
-            f"Expected one known title in 'anime like TITLE'. Unresolved: {list(plan.unresolved)}"
+            f"Expected at least one known title after 'like'. Unresolved: {list(plan.unresolved)}"
         )
-    seed = plan.references[0]
-    if not engine.works[seed]["description"].strip():
-        raise ValueError("The reference has no synopsis in this snapshot")
-    result = engine.query(query, "anime", 100)
-    ids = [h["id"] for h in result["hits"]]
-    if not ids or len({engine.family[i] for i in [seed, *ids]}) != len(ids) + 1:
+    seeds = plan.references
+    seed = seeds[0]
+    for i in seeds:
+        if not engine.works[i]["description"].strip():
+            raise ValueError(
+                f"No synopsis for {engine.works[i]['title']} in this snapshot"
+            )
+    if len(seeds) > 1:
+        best = plan.alternatives
+        hits = engine._rank(plan, "anime", 100, query, best_match=best)
+    else:
+        hits = engine.query(query, "anime", 100)["hits"]
+    ids = [h["id"] for h in hits]
+    banned = {engine.family[i] for i in seeds}
+    groups = {engine.family[i] for i in ids}
+    if not ids or len(groups) != len(ids) or groups & banned:
         raise ValueError("Empty results or duplicate franchise")
     row = {"seed": seed, "ids": ids, "query": query}
-    if seed not in original.works:
-        row["reference_work"] = engine.works[seed]
+    if len(seeds) > 1:
+        row.update(seeds=seeds, aggregation="max" if best else "mean")
+    if extra := {i: engine.works[i] for i in seeds if i not in original.works}:
+        row["reference_works"] = extra
     return row
 
 
@@ -222,13 +238,26 @@ def run(engine, queries, k, compare):
         for i, q in enumerate(queries)
     ]
     extra = {r["seed"]: r["reference_work"] for r in rows if "reference_work" in r}
+    for row in rows:
+        extra.update(row.get("reference_works", {}))
     if extra:
         engine = copy(engine)
         engine.works = {**engine.works, **extra}
-    plots = live(engine, rows)
+    batches = [
+        [
+            {**row, "seed": seed, "qid": f"{row['qid']}-{j}"}
+            for j, seed in enumerate(row["seeds"])
+        ]
+        if "seeds" in row
+        else [row]
+        for row in rows
+    ]
+    plots = live(engine, [item for batch in batches for item in batch])
     results = []
-    for row in rows:
-        values = predict(engine, [row], plots)[0]
+    for row, batch in zip(rows, batches, strict=True):
+        logits = predict(engine, batch, plots)
+        reduce = max if row.get("aggregation") == "max" else fmean
+        values = [reduce(column) for column in zip(*logits, strict=True)]
         ids = row["ids"]
         order = rank(ids, values)
 
@@ -245,6 +274,13 @@ def run(engine, queries, k, compare):
             "candidates": len(ids),
             DEFAULT: titles(order),
         }
+        if "seeds" in row:
+            names = [engine.works[i]["title"] for i in row["seeds"]]
+            entry.update(
+                references=names,
+                reference=" / ".join(names),
+                aggregation=row["aggregation"],
+            )
         if "discovery" in row:
             entry["discovery"] = row["discovery"]
         if compare:
