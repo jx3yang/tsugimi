@@ -100,3 +100,16 @@ The original sampler missed all exact matches for 55 eligible requests. Before c
 After the two fits, `scripts/matched-diagnostics` runs or resumes both prediction arms sequentially. It writes scores-q.json, scores-l.json and matching review files under .tsugimi. A review is successful only after the fit source, teacher receipt, adapter and inputs have been verified, all 300 orders per arm have been validated and aggregate scores have been recomputed. This verifies the scoring path without rerunning GPU inference. The independent review rejected an injected .001 nDCG change. Preserve review hashes alongside any claims. The optional model contract suite exercises the training and prediction code on CPU.
 
 The scaled release has 15,995 potentially usable intents before judgment quality, context and abstention checks. At four groups and two ballots per query, collecting all labels would take 127,960 initial judgments before adjudication. A four-query step does not measure the time or quality of a full training run. Validate high-length cases, inspect evidence and agreement by intent, exclude unresolved and uninformative groups, and implement checkpointed multi-step fitting with validation before scaling. The current runner deliberately executes a single step.
+
+## Paired Qwen results on the first three diagnostic requests
+
+| Arm | nDCG@10 | Recall@10 | Slot A first | Slot C last |
+|---|---:|---:|---:|---:|
+| Qwen3.5 released | .038715 | .018018 | 283/300 | 300/300 |
+| Qwen3.5 one step | .037101 | .018018 | 279/300 | 300/300 |
+
+The reviewer independently reconstructed the Borda rankings from private mappings and recomputed every metric within 1e-12. The fit changed only 12 of 300 orders. The three requests covered Attack on Titan (four changes), Guilty Crown (five) and the level-max request (three). Only Attack on Titan recovered any supported family in the top ten. Ragna Crimson entered at rank five and NieR:Automata Ver1.1a left the top ten. nDCG for that query fell from .11614 to .11130 with unchanged recall.
+
+This is strong evidence of position dependence on this sample. The four available positions have balanced exposure. A fixed slot order would give every candidate the same total points, leaving the hash tie breaker to determine the entire ranking. No remapping or sorting error surfaced in independent review. The saved orders lack raw logits, so the contributions of numerical ties and model preference remain unmeasured. Before scaling, capture choice logits on identical quartets under all rotations, measure exact ties and winner consistency by title, and compare a fixed response prefix against the existing decoder while preserving the shared evidence. Do not draw a general fine-tuning conclusion from three cases and one update.
+
+Verified prediction digest `6b1949ad6809615b54e9fbf353627c160731171f9466716b70f7a47f9303ae41`. Score digest `20cfe37a0767486249d07cd821d4ceebad803753999ac34986483e3bc82256ec`. Review reports now also contain per-slot rank counts and changed group counts by query.

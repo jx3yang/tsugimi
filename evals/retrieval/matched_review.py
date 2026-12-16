@@ -74,6 +74,22 @@ def verify_fit(root: Path, fit: Path, prediction: dict):
             raise ValueError(f"Invalid fit statistic {key}")
 
 
+def positions(rows):
+    """Count slot choices by rank after the scorer validates every permutation."""
+    result: dict[str, object] = {}
+    for arm in ("released", "tuned"):
+        orders = [o for row in rows for o in row[arm]]
+        result[arm] = {
+            letter: [sum(o[rank] == slot for o in orders) for rank in range(4)]
+            for slot, letter in enumerate("ABCD")
+        }
+    result["changed_per_query"] = [
+        sum(a != b for a, b in zip(row["released"], row["tuned"], strict=True))
+        for row in rows
+    ]
+    return result
+
+
 def review(prediction: Path, fit: Path, scores: Path):
     root = Path(".tsugimi")
     original = digest(prediction)
@@ -92,6 +108,7 @@ def review(prediction: Path, fit: Path, scores: Path):
         "predictions": original,
         "scores": digest(scores),
         "orders_per_arm": 300,
+        "positions": positions(data["results"]),
     }
 
 

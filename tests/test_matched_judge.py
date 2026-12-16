@@ -182,7 +182,9 @@ def test_saved_score_must_match_replay(monkeypatch, tmp_path):
     from evals.retrieval import matched_review
 
     prediction = tmp_path / "paired.json"
-    prediction.write_text(json.dumps({"model": "q35", "adapter": "a" * 64}))
+    prediction.write_text(
+        json.dumps({"model": "q35", "adapter": "a" * 64, "results": []})
+    )
     scores = tmp_path / "scores.json"
     scores.write_text('{"tuned": {"ndcg@10": 0.25}}')
     monkeypatch.setattr(matched_review, "verify_fit", lambda *args: None)
@@ -194,3 +196,20 @@ def test_saved_score_must_match_replay(monkeypatch, tmp_path):
     scores.write_text('{"tuned": {"ndcg@10": 0.250001}}')
     with pytest.raises(ValueError, match="Saved scores"):
         matched_review.review(prediction, tmp_path, scores)
+
+
+def test_position_diagnostics_keep_query_boundaries():
+    from evals.retrieval.matched_review import positions
+
+    original = [0, 1, 3, 2]
+    changed = [1, 0, 3, 2]
+    report = positions(
+        [
+            {"released": [original] * 2, "tuned": [changed, original]},
+            {"released": [original], "tuned": [original]},
+        ]
+    )
+    assert report["released"]["A"] == [3, 0, 0, 0]
+    assert report["tuned"]["A"] == [2, 1, 0, 0]
+    assert report["tuned"]["C"] == [0, 0, 0, 3]
+    assert report["changed_per_query"] == [1, 0]
