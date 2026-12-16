@@ -42,8 +42,7 @@ def predictions(data, inputs, qids):
     if (
         not isinstance(data, dict)
         or set(data) != {"model", "adapter", "inputs", "results"}
-        or not isinstance(data["model"], str)
-        or not data["model"].strip()
+        or data["model"] not in ("q35", "light-lw")
         or not isinstance(data["adapter"], str)
         or not re.fullmatch("[0-9a-f]{64}", data["adapter"])
         or data["inputs"] != inputs

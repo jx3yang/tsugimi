@@ -29,13 +29,14 @@ def test_prediction_binding():
     data = {
         "inputs": "a" * 64,
         "adapter": "b" * 64,
-        "model": "test",
+        "model": "q35",
         "results": [{"qid": q, "released": orders, "tuned": orders} for q in "abc"],
     }
     assert predictions(data, "a" * 64, list("abc"))["b"]["released"] == orders
     for bad in (
         {"inputs": "c" * 64},
         {"adapter": "abc"},
+        {"model": "unknown"},
         {"results": data["results"][:2]},
         {"results": data["results"][::-1]},
     ):
