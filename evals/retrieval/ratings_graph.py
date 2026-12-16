@@ -148,8 +148,8 @@ def load_graph(folder: Path, engine, *, min_support=10):
     return x, ids, {**stats, "years": years}
 
 
-def walks(x, columns, batch=32768):
-    """Compute selected rows of P and P² without a user-user matrix."""
+def direct(x, columns):
+    """Compute shared fan counts and one normalized item walk."""
     np = import_module("numpy")
     degree = np.asarray(x.sum(axis=0)).ravel()
     if (degree <= 0).any():
@@ -160,6 +160,14 @@ def walks(x, columns, batch=32768):
     first = (seeds.multiply(inv[:, None]).T.tocsr() @ x).toarray() / degree[
         columns, None
     ]
+    return degree, common, first
+
+
+def walks(x, columns, batch=32768):
+    """Compute selected rows of P and P² without a user-user matrix."""
+    np = import_module("numpy")
+    degree, common, first = direct(x, columns)
+    inv = 1.0 / np.maximum(1, np.diff(x.indptr))
     # qP D_i^-1 X^T D_u^-1 X, blocking the dense user × query intermediate.
     inputs = np.ascontiguousarray((first / degree).T)
     second = np.zeros_like(inputs)

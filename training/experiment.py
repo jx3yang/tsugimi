@@ -22,7 +22,7 @@ from tsugimi.intent import parse
 from tsugimi.recommend import Ranker
 from tsugimi.vectors import load
 
-from . import discovery, reference_search
+from . import candidate_pool, discovery, reference_search
 from .assets import digest
 from .plot_features import CATALOG
 from .semantic_heads import jina
@@ -138,7 +138,7 @@ def bind(engine, query, prefix, matches):
     return local, checked_parse(local, query)
 
 
-def retrieve(engine, query, *, search=False):
+def retrieve(engine, query, *, search=False, pool=None):
     original = engine
     engine, plan = resolve_reference(engine, query, search=search)
     if plan.mode == "similar" and (plan.references or len(plan.unresolved) > 1):
@@ -165,11 +165,16 @@ def retrieve(engine, query, *, search=False):
     else:
         hits = engine.query(query, "anime", 100)["hits"]
     ids = [h["id"] for h in hits]
+    base_size = len(ids)
+    if pool:
+        ids = candidate_pool.extend(engine, plan, query, ids, pool)
     banned = {engine.family[i] for i in (*seeds, *plan.excluded_references)}
     groups = {engine.family[i] for i in ids}
     if not ids or len(groups) != len(ids) or groups & banned:
         raise ValueError("Empty results or duplicate franchise")
     row = {"seed": seed, "ids": ids, "query": query}
+    if pool:
+        row["base_size"] = base_size
     if len(seeds) > 1:
         row.update(seeds=seeds, aggregation="max" if best else "mean")
     if extra := {i: engine.works[i] for i in seeds if i not in original.works}:
@@ -273,19 +278,21 @@ def benchmark(engine, fresh):
     return result
 
 
-def prepare(engine, query, index):
+def prepare(engine, query, index, pool=None):
     mode = parse(query, engine.aliases).mode
     if mode in {"discover", "search"}:
+        if pool:
+            raise ValueError("--pool needs one unfiltered title.")
         row = discovery.retrieve(engine, query, -1 - index)
     else:
         # In the recommendation interface a bare catalog title is a seed.
         text = f"anime like {query}" if mode == "lookup" else query
-        row = retrieve(engine, text, search=True)
+        row = retrieve(engine, text, search=True, pool=pool)
     return {**row, "query": query, "qid": str(index)}
 
 
-def run(engine, queries, k, compare, *, method=DEFAULT):
-    rows = [prepare(engine, q, i) for i, q in enumerate(queries)]
+def run(engine, queries, k, compare, *, method=DEFAULT, pool=None):
+    rows = [prepare(engine, q, i, pool) for i, q in enumerate(queries)]
     extra = {r["seed"]: r["reference_work"] for r in rows if "reference_work" in r}
     for row in rows:
         extra.update(row.get("reference_works", {}))
@@ -301,9 +308,21 @@ def run(engine, queries, k, compare, *, method=DEFAULT):
         else [row]
         for row in rows
     ]
+    controls = {}
+    if compare and pool:
+        for row in rows:
+            if row["base_size"] < len(row["ids"]):
+                controls[row["qid"]] = {
+                    **row,
+                    "qid": row["qid"] + "-base",
+                    "ids": row["ids"][: row["base_size"]],
+                }
     rerank = compare or method == DEFAULT
     if rerank:
-        plots = live(engine, [item for batch in batches for item in batch])
+        plots = live(
+            engine,
+            [item for batch in batches for item in batch] + list(controls.values()),
+        )
     results = []
     for row, batch in zip(rows, batches, strict=True):
         ids = row["ids"]
@@ -320,6 +339,8 @@ def run(engine, queries, k, compare, *, method=DEFAULT):
             "reference": engine.works[row["seed"]]["title"],
             "candidates": len(ids),
         }
+        if pool:
+            entry.update(pool=pool, added=len(ids) - row["base_size"])
         if "seeds" in row:
             names = [engine.works[i]["title"] for i in row["seeds"]]
             entry.update(
@@ -331,7 +352,10 @@ def run(engine, queries, k, compare, *, method=DEFAULT):
             entry["discovery"] = row["discovery"]
         ranked_ids = {}
         if compare or method == "hybrid":
-            ranked_ids["hybrid"] = ids[:k]
+            ranked_ids["hybrid"] = ids[: row.get("base_size", len(ids))][:k]
+            if baseline := controls.get(row["qid"]):
+                (scores,) = predict(engine, [baseline], plots)
+                ranked_ids["jina-mlp-base"] = rank(baseline["ids"], scores)[:k]
         if rerank:
             logits = predict(engine, batch, plots)
             reduce = max if row.get("aggregation") == "max" else fmean
@@ -377,9 +401,16 @@ def main():
         metavar="PORT",
         help="Start the local research UI on 127.0.0.1 (default port 8765)",
     )
+    p.add_argument(
+        "--pool",
+        choices=candidate_pool.OPTIONS,
+        help="Experimental Jina-MLP pool for one unfiltered title. Append up to 20 candidates to Hybrid’s 100.",
+    )
     p.add_argument("--k", type=int, default=10)
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
+    if args.pool and (not args.queries or args.method == "hybrid"):
+        p.error("--pool requires a Jina-MLP query or --compare")
     if (
         sum(
             [
@@ -446,6 +477,7 @@ def main():
                 args.k,
                 args.compare,
                 method=args.method or DEFAULT,
+                pool=args.pool,
             )
         if args.json:
             print(json.dumps(results, ensure_ascii=False, indent=2))
@@ -454,9 +486,9 @@ def main():
             print(
                 f"\n{entry['query']}  ({entry['reference'] or 'discovery · experimental transfer'}, {entry['candidates']} candidates)"
             )
-            for name in (
-                ("hybrid", DEFAULT) if args.compare else (args.method or DEFAULT,)
-            ):
+            if args.pool:
+                print(f"  Pool: {args.pool} (+{entry['added']} candidates)")
+            for name in entry["ranked_ids"]:
                 print(f"\n{name}")
                 for j, title in enumerate(entry[name], 1):
                     print(f"{j:>3}. {title}")

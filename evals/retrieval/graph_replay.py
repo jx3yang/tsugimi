@@ -24,7 +24,7 @@ from .ratings_graph import load_graph, walks
 CACHE = Path(".cache/ratings")
 
 
-def scores(degree, common, first, second, col):
+def direct_scores(degree, common, first, col):
     np = import_module("numpy")
     n = np.where(common >= 10, common, 0)
     cosine = n / np.sqrt(degree.astype(float) * degree[col])
@@ -37,13 +37,20 @@ def scores(degree, common, first, second, col):
         "jaccard": n / (degree[col] + degree - n),
         "walk": direct,
         "penalized": direct / np.sqrt(degree),
-        "double_matched": np.where(n > 0, second, 0),
+    }
+
+
+def scores(degree, common, first, second, col):
+    np = import_module("numpy")
+    return {
+        **direct_scores(degree, common, first, col),
+        "double_matched": np.where(common >= 10, second, 0),
         "double": second,
         "blend": (first + second) / 2,
     }
 
 
-def shortlist(engine, seed, items, base):
+def shortlist(engine, seed, items, base, *, limit=100):
     seen = {engine.family[seed]}
     excluded = {engine.family[i] for i in base}
     standalone: list[int] = []
@@ -56,11 +63,11 @@ def shortlist(engine, seed, items, base):
         }:
             continue
         seen.add(family)
-        if len(standalone) < 100:
+        if len(standalone) < limit:
             standalone.append(i)
         if family not in excluded and len(extra) < 20:
             extra.append(i)
-        if len(standalone) == 100 and len(extra) == 20:
+        if len(standalone) == limit and len(extra) == 20:
             break
     return {"ids": standalone, "extra": extra}
 

@@ -34,11 +34,15 @@ def evidence(engine, row):
     return fingerprint(json.dumps([q, docs]))
 
 
-def check_scores(engine, row, values):
-    if len(values) != 100 or any(
-        (v is None) == bool(engine.works[i]["description"].strip())
-        or (v is not None and not -1.00001 <= v <= 1.00001)
-        for i, v in zip(row["ids"], values, strict=True)
+def check_scores(engine, row, values, *, size=100):
+    if (
+        len(values) != size
+        or len(row["ids"]) != size
+        or any(
+            (v is None) == bool(engine.works[i]["description"].strip())
+            or (v is not None and not -1.00001 <= v <= 1.00001)
+            for i, v in zip(row["ids"], values, strict=True)
+        )
     ):
         raise ValueError("Invalid plot score or missing-value alignment")
 
