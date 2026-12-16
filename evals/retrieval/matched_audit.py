@@ -59,9 +59,9 @@ def audit(out, models):
         tokenizer.no_padding()
         tokenizers[name] = tokenizer
     limits = {name: 0 for name in models}
-    missing = Counter()
+    missing: Counter[str] = Counter()
     seen = set()
-    control = {}
+    control: dict[tuple[str, int], list[list[int]]] = {}
     count = 0
     with (
         (out / "inputs.jsonl").open() as inputs,

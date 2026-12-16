@@ -133,3 +133,5 @@ Give every participant, including any agent creating supervision, the same versi
 2026-12-15 · Owner direction
 
 Commit the approved design before parallel implementation. Give workers fresh contexts, isolated paths and explicit interfaces. Appoint a separate reviewer who tests the integrated result and each worker's contribution, including the integrator. Require concrete findings, corrections and retests. Preserve the verdict in the handoff. See the [first assignments](../../docs/matched-ranking-plan.md#6-first-parallel-implementation-and-review).
+
+First outcome recorded in the [independent review](../../docs/matched-verification.md#independent-review). The reviewer found two defects in the integrator's work. Both fixes were retested before handoff. A successful synthetic capacity test still required a separate check against actual inputs.

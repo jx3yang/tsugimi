@@ -1,5 +1,11 @@
 # M1 and M2 · Integration status
 
+## Current · M2 matched ranking · 2026-12-15
+
+Start with the [approved plan and per-model tuning recipes](matched-ranking-plan.md) at b68979b and [verification record](matched-verification.md). Integrated through 51ef894 plus the request inventory. The independent supervisor passed the card, teacher, grouping, split and integrated checks after two corrections. Local `TSUGIMI_CHECK_SEMANTIC=1 scripts/check` passed 426 tests, lint, formatting, mypy and clean wheel smoke checks.
+
+The 119 diagnostic pools are for verification only. The archived request dry run yielded 2,257 train and 200 each validation and test, with no reference queries in either evaluation split. No matched labels or training runs yet. Next partition families before constructing more queries, add semantic duplicate checks, and verify identical evidence through the model wrappers. Keep the old Qwen 4B job stopped and synopsis work paused. Historical results below are for diagnosis.
+
 ## First parallel implementation · 2026-12-14
 
 - **Catalog** · [Full synthetic refreshes](catalog.md) support resumable runs, changed records, removal from current results and stale-run protection. AniList lookup has an injected transport exercised with mocks. Production access, purging, rights and provider identity remain open.
