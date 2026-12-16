@@ -3,6 +3,7 @@
 import argparse
 import json
 from collections import Counter
+from importlib import import_module
 from pathlib import Path
 
 from .learn import digest
@@ -44,7 +45,7 @@ def check_tokens(tok, text, limit):
 
 def audit(out, models):
     if models:
-        from tokenizers import Tokenizer
+        Tokenizer = import_module("tokenizers").Tokenizer
 
     meta = read(out / "manifest.json")
     for name in ("inputs.jsonl", "private.jsonl"):
