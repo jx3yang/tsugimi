@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from functools import cache
 from pathlib import Path
 
 from evals.retrieval.jina_snapshot import MANIFEST, SOURCE, cases, project
@@ -72,23 +73,33 @@ def minilm(rows):
     }
 
 
-def jina(rows):
-    import torch
+@cache
+def _jina_runtime():
+    """Load once per local process. The Studio serializes access to the model."""
     from tokenizers import Tokenizer
     from transformers import AttentionInterface
     from transformers.masking_utils import AttentionMaskInterface, flash_attention_mask
 
     from .jina_contract import load
-    from .jina_release import flash, score
+    from .jina_release import flash
+
+    model, tok, module = load()
+    raw = Tokenizer.from_file(str(Path(model.name_or_path) / "tokenizer.json"))
+    raw.no_truncation()
+    raw.no_padding()
+    AttentionInterface.register("jina_window", flash)
+    AttentionMaskInterface.register("jina_window", flash_attention_mask)
+    model.model.config._attn_implementation = "jina_window"
+    return model, tok, module, raw
+
+
+def jina(rows):
+    import torch
+
+    from .jina_release import score
 
     with torch.inference_mode():
-        model, tok, module = load()
-        raw = Tokenizer.from_file(str(Path(model.name_or_path) / "tokenizer.json"))
-        raw.no_truncation()
-        raw.no_padding()
-        AttentionInterface.register("jina_window", flash)
-        AttentionMaskInterface.register("jina_window", flash_attention_mask)
-        model.model.config._attn_implementation = "jina_window"
+        model, tok, module, raw = _jina_runtime()
         scores = {}
         for i, (qid, q, items) in enumerate(rows):
             prompt = module.format_docs_prompts_func(

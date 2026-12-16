@@ -355,3 +355,15 @@ def test_plot_search_does_not_force_incidental_genre():
     assert profile("a detective who solves mysterious murders without gore")[2] == (
         "gore",
     )
+
+
+def test_bare_seed_keeps_original_query_and_checks_collisions():
+    e = engine()
+    bare, explicit = exp.run(
+        e, ["Harbor", "anime like Harbor"], 2, False, method="hybrid"
+    )
+    assert bare["query"] == "Harbor"
+    assert {**bare, "query": explicit["query"]} == explicit
+    e.aliases["harbor"].add(2)
+    with pytest.raises(ValueError, match="ambiguous"):
+        exp.run(e, ["Harbor"], 2, False, method="hybrid")

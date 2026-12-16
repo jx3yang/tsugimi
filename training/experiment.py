@@ -273,18 +273,19 @@ def benchmark(engine, fresh):
     return result
 
 
+def prepare(engine, query, index):
+    mode = parse(query, engine.aliases).mode
+    if mode in {"discover", "search"}:
+        row = discovery.retrieve(engine, query, -1 - index)
+    else:
+        # In the recommendation interface a bare catalog title is a seed.
+        text = f"anime like {query}" if mode == "lookup" else query
+        row = retrieve(engine, text, search=True)
+    return {**row, "query": query, "qid": str(index)}
+
+
 def run(engine, queries, k, compare, *, method=DEFAULT):
-    rows = [
-        {
-            **(
-                discovery.retrieve(engine, q, -1 - i)
-                if parse(q, engine.aliases).mode in {"discover", "search"}
-                else retrieve(engine, q, search=True)
-            ),
-            "qid": str(i),
-        }
-        for i, q in enumerate(queries)
-    ]
+    rows = [prepare(engine, q, i) for i, q in enumerate(queries)]
     extra = {r["seed"]: r["reference_work"] for r in rows if "reference_work" in r}
     for row in rows:
         extra.update(row.get("reference_works", {}))
@@ -328,13 +329,17 @@ def run(engine, queries, k, compare, *, method=DEFAULT):
             )
         if "discovery" in row:
             entry["discovery"] = row["discovery"]
+        ranked_ids = {}
         if compare or method == "hybrid":
-            entry["hybrid"] = titles(ids)
+            ranked_ids["hybrid"] = ids[:k]
         if rerank:
             logits = predict(engine, batch, plots)
             reduce = max if row.get("aggregation") == "max" else fmean
             values = [reduce(column) for column in zip(*logits, strict=True)]
-            entry[DEFAULT] = titles(rank(ids, values))
+            ranked_ids[DEFAULT] = rank(ids, values)[:k]
+        entry["ranked_ids"] = ranked_ids
+        for name, ordered in ranked_ids.items():
+            entry[name] = titles(ordered)
         results.append(entry)
     return results
 
@@ -364,11 +369,28 @@ def main():
     p.add_argument(
         "--find", help="Suggest references by title spelling and plot similarity"
     )
+    p.add_argument(
+        "--studio",
+        nargs="?",
+        type=int,
+        const=8765,
+        metavar="PORT",
+        help="Start the local research UI on 127.0.0.1 (default port 8765)",
+    )
     p.add_argument("--k", type=int, default=10)
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
     if (
-        sum([bool(args.queries), args.benchmark, args.find is not None]) != 1
+        sum(
+            [
+                bool(args.queries),
+                args.benchmark,
+                args.find is not None,
+                args.studio is not None,
+            ]
+        )
+        != 1
+        or (args.studio is not None and not 1 <= args.studio <= 65535)
         or (
             args.find is not None
             and (args.compare or not 1 <= len(args.find.strip()) <= 500)
@@ -378,7 +400,7 @@ def main():
         or not 1 <= args.k <= 100
     ):
         p.error(
-            "Provide quoted queries, --find TEXT or --benchmark [--fresh]. Use --k from 1 to 100."
+            "Provide quoted queries, --find TEXT --studio [PORT] or --benchmark [--fresh]. Use --k from 1 to 100."
         )
     import torch
 
@@ -393,10 +415,19 @@ def main():
         with (
             torch.inference_mode(),
             closing(
-                sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
+                sqlite3.connect(
+                    db.resolve().as_uri() + "?mode=ro",
+                    uri=True,
+                    check_same_thread=args.studio is None,
+                )
             ) as con,
         ):
             engine = Ranker(con, method="hybrid", channel=channel)
+            if args.studio:
+                from .studio import serve
+
+                serve(engine, args.studio)
+                return
             if args.find:
                 print(
                     json.dumps(
