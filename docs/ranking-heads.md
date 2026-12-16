@@ -212,3 +212,11 @@ py=.cache/student-env/bin/python
 unset PYTHONPATH
 .venv/bin/python -m evals.retrieval.fusion_compare "$d/fusion-v1" "$d/fusion-jina-v1"
 ```
+
+## Reference lookup
+
+M2 · C5, C10–C13 · Research CLI only. Resolve one title once before hybrid retrieval. Keep the original query and parsed exclusions. Ordinary aliases retain the existing parser's behavior. For one unresolved name, try punctuation-normalized aliases, verified reference-only names, then whole-word prefixes of indexed aliases. Single-word prefixes require four characters. Multiple prefix matches must share a family and have a matching first TV entry or exactly one released match. Unrelated matches require clarification.
+
+The pinned recommendation catalog excludes works tagged ecchi. For reference inputs only, allow the 563 extra records where this is the only excluded tag, isAdult is unset or false, source IDs are unique, and MAL supplies a synopsis, passes genre checks and assigns G, PG or PG-13. Strip the excluded tag. Keep the candidate postings, document frequencies and archived vectors fixed. Add the reference vector to a temporary view, recompute family exclusions there, and discard that view after retrieval. No extra works enter other queries. This research exception requires separate review for any serving change.
+
+The local helper uses the pinned MiniLM encoder and 128-token genres plus synopsis recipe. Spelling search uses normalized alias prefixes and character sequence similarity. Semantic search uses cosine against the existing plot index plus extra documents encoded on demand in batches of 16. This adds latency to uncertain lookups. On the dressmaking example in the README, the intended series ranked second behind Monster High. Keep these suggestions separate from automatic resolution. Evaluate future automatic rewrites against a labeled set of typos, translated names, plot clues, ambiguous franchises and unavailable titles using top-1 accuracy, recall@5, incorrect automatic selections and abstentions. The frozen ranking replay measures candidate and prediction stability only.

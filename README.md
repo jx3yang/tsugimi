@@ -29,9 +29,13 @@ On the prepared local research checkout, `scripts/experiment` defaults to hybrid
 
 ```sh
 scripts/experiment "anime like Frieren"
+scripts/experiment --compare "give me animes like takopi" "give me animes like my dress up darling"
+scripts/experiment --find "a student who makes hina dolls sews cosplay costumes for a classmate" --k 5
 scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"
 scripts/experiment --benchmark
 ```
+
+Use `--find` with a title fragment or plot description to get separate spelling and semantic suggestions. Retry with a specific title for ranking. The experimental CLI also checks [reference-only records](docs/ranking-heads.md#reference-lookup) on unresolved names. This fallback and `--find` need the local Manami and MAL snapshots, MiniLM assets and Python 3.14 with `uv sync --locked --extra semantic` in the project environment.
 
 Add `--json` for machine-readable query results. The benchmark replays cached Jina scores. Add `--fresh` to recompute them. Live requests need CUDA, the private research index, pinned model files and the student environment. See [experimental setup, scope and results](docs/ranking-heads.md#experimental-default). The demo, web app, general research-search CLI and serving configuration retain their existing behavior.
 

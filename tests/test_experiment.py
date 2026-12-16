@@ -116,3 +116,120 @@ def test_short_title_preserves_filters_and_uses_same_seed_in_ranker():
     assert plan.exclude == ("horror",)
     assert local.aliases["blue harbor"] == {1}
     assert "blue harbor" not in e.aliases
+
+
+def test_punctuation_alias_with_filter():
+    e = engine()
+    e.aliases["harbor-side"] = {1}
+    _, plan = exp.resolve_reference(e, "anime like harbor side without horror")
+    assert plan.references == (1,)
+    assert plan.exclude == ("horror",)
+    assert "harbor side" not in e.aliases
+
+
+def test_reference_gate(monkeypatch):
+    from training import reference_seed as ref
+
+    def item(i, **kwargs):
+        return {
+            "title": "Blue-Harbor",
+            "synonyms": [],
+            "type": "TV",
+            "animeSeason": {"year": 2020},
+            "tags": ["ecchi", "school"],
+            "sources": [f"https://anilist.co/anime/{i}"],
+        } | kwargs
+
+    def enrich(works, data, path):
+        for w in works:
+            w.update(
+                description="story",
+                mal_rating="PG-13 - Teens" if w["id"] != 4 else "R+ - Excluded",
+            )
+
+    monkeypatch.setattr(ref, "enrich", enrich)
+    rows = [
+        item(1),
+        item(2),
+        item(3, isAdult=True),
+        item(4, tags=["ecchi", "18+"]),
+        item(5),
+        item(5),
+    ]
+    works = ref.references({"data": rows}, None)
+    assert [w["id"] for w in works] == [2]
+    assert works[0]["tags"] == ["school"]
+    assert ref.identify(works, ["blue harbor"]) == works[0]
+
+
+def test_semantic_and_spelling_suggestions_are_separate(monkeypatch):
+    np = pytest.importorskip("numpy")
+    e = engine()
+    e.works[2]["description"] = "other"
+    e.channel = exp.SemanticChannel(np.array([1, 2]), np.eye(2), None, {})
+    result = {"vector": [0, 1], "extra": {}}
+    monkeypatch.setattr(exp.reference_search, "helper", lambda **kwargs: result)
+    assert exp.reference_search.suggest(e, "harbr", 1) == {
+        "spelling": ["Harbor"],
+        "plot": ["Mirror"],
+    }
+    with pytest.raises(ValueError, match="Unknown title.*Harbor.*Mirror"):
+        exp.retrieve(e, "anime like harbr", search=True)
+
+
+def test_external_reference_stays_out_of_candidate_pool(monkeypatch):
+    import json
+    import sqlite3
+    from contextlib import closing
+
+    np = pytest.importorskip("numpy")
+
+    def work(i, title):
+        return {
+            "id": i,
+            "title": title,
+            "aliases": [title.lower()],
+            "tags": ["school"],
+            "kind": "anime",
+            "genres": ["Drama"],
+            "year": 2022,
+            "source": "fixture",
+            "description": "story",
+        }
+
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE works (id, kind, body)")
+        db.execute(
+            "INSERT INTO works VALUES (1, 'anime', ?)",
+            (json.dumps(work(1, "Blue Harbor Movie")),),
+        )
+        db.execute(
+            "INSERT INTO works VALUES (3, 'anime', ?)", (json.dumps(work(3, "Lake")),)
+        )
+        channel = exp.SemanticChannel(np.array([1, 3]), np.eye(2), None, {})
+        e = exp.Ranker(db, method="hybrid", channel=channel)
+        monkeypatch.setattr(
+            exp.reference_search,
+            "helper",
+            lambda **kwargs: {"work": work(2, "Blue-Harbor"), "vector": [1.0, 0.0]},
+        )
+        result = exp.retrieve(e, "anime like blue harbor without horror", search=True)
+        assert result["ids"] == [3]
+        assert result["seed"] == 2
+        assert set(e.works) == set(e.channel.ids) == {1, 3}
+        assert "blue harbor" not in e.aliases
+
+
+def test_one_word_reference_prefers_released_series_over_upcoming_film():
+    e = engine()
+    e.first_tv = {}
+    e.family[3] = 10
+    e.aliases.update({"haruki’s adventures": {1}, "haruki's adventures movie": {3}})
+    query = "give me animes like haruki"
+    local, plan = exp.resolve_reference(e, query)
+    assert plan.references == (1,)
+    assert local.aliases["haruki"] == {1}
+    e.aliases["haruki explores"] = {2}
+    with pytest.raises(ValueError, match="ambiguous"):
+        exp.resolve_reference(e, query)
+    assert exp.resolve_reference(e, "anime like haruk")[1].unresolved

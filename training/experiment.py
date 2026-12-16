@@ -16,10 +16,12 @@ from evals.retrieval.jina_ablation import rank
 from evals.retrieval.jina_snapshot import INPUT, ROOT, SOURCE
 from evals.retrieval.lm_student import lines, read
 from tsugimi.channels import SemanticChannel
+from tsugimi.franchise import _name
 from tsugimi.intent import parse
 from tsugimi.recommend import Ranker
 from tsugimi.vectors import load
 
+from . import reference_search
 from .assets import digest
 from .plot_features import CATALOG
 from .semantic_heads import jina
@@ -28,46 +30,72 @@ DEFAULT = "jina-mlp"
 BUNDLE = ROOT / "fusion-jina-v1"
 
 
-def resolve_reference(engine, query):
-    """Retry a single missing title as a whole-word prefix within one franchise."""
+def resolve_reference(engine, query, *, search=False):
+    """Resolve a single missing title without consuming filters or other titles."""
     plan = parse(query, engine.aliases)
     if plan.mode != "similar" or plan.references or len(plan.unresolved) != 1:
         return engine, plan
     words = plan.unresolved[0].strip('“”"').split()
-    if len(words) < 2:
-        return engine, plan
-    # Only the original parser may consume a suffix as a filter. Never drop text.
-    start = " ".join(words[:2]) + " "
-    keys = [a for a in engine.aliases if a.startswith(start)]
-    for end in range(len(words), 1, -1):
+    prefixes = []
+    for end in range(len(words), 0, -1):
         prefix = " ".join(words[:end])
-        matches = {
-            i for a in keys if a.startswith(prefix + " ") for i in engine.aliases[a]
-        }
-        if not matches or prefix in engine.aliases:
+        if prefix in engine.aliases or not _name(prefix):
             continue
-        local = copy(engine)
-        local.aliases = {**engine.aliases, prefix: matches}
-        retry = parse(query, local.aliases)
-        if retry.unresolved or len(retry.references) != 1:
-            continue
-        if len(matches) == 1:
-            return local, retry
-        families = {engine.family[i] for i in matches}
-        if len(families) == 1:
-            anchor = engine.first_tv.get(next(iter(families)))
-            if anchor in matches:
-                local.aliases[prefix] = {anchor}
-                return local, parse(query, local.aliases)
-        titles = sorted({engine.works[i]["title"] for i in matches})
+        trial = parse(query, {prefix: {-1}})
+        if trial.references == (-1,) and not trial.unresolved:
+            prefixes.append(prefix)
+    keys = [(_name(a), ids) for a, ids in engine.aliases.items()]
+    partial = None
+    for prefix in prefixes:
+        name = _name(prefix)
+        matches = {i for a, ids in keys if a == name for i in ids}
+        if matches:
+            return bind(engine, query, prefix, matches)
+        if partial is None and (" " in name or len(name) >= 4):
+            matches = {i for a, ids in keys if a.startswith(name + " ") for i in ids}
+            if matches:
+                partial = (prefix, matches)
+    if search and prefixes:
+        result = reference_search.helper(
+            text=prefixes[-1], names=list(map(_name, prefixes)), suggest=partial is None
+        )
+        if work := result.get("work"):
+            local = reference_search.extend(engine, work, result["vector"])
+            names = set(map(_name, work["aliases"]))
+            key = next(p for p in prefixes if _name(p) in names)
+            local.aliases = {**engine.aliases, key: {work["id"]}}
+            return local, parse(query, local.aliases)
+    if partial:
+        return bind(engine, query, *partial)
+    if search and prefixes:
+        options = reference_search.suggest(engine, prefixes[-1], 3, result)
         raise ValueError(
-            f"Title {prefix!r} is ambiguous. Try a full title such as {', '.join(titles[:5])}"
+            f"Unknown title {prefixes[-1]!r}. Spelling matches {options['spelling']}. Plot matches {options['plot']}. Retry with a full title."
         )
     return engine, plan
 
 
-def retrieve(engine, query):
-    engine, plan = resolve_reference(engine, query)
+def bind(engine, query, prefix, matches):
+    if len(matches) > 1:
+        groups = {engine.family[i] for i in matches}
+        anchor = engine.first_tv.get(next(iter(groups))) if len(groups) == 1 else None
+        released = matches - engine.upcoming
+        if len(groups) == 1 and len(released) == 1:
+            anchor = next(iter(released))
+        if anchor not in matches:
+            titles = sorted({engine.works[i]["title"] for i in matches})
+            raise ValueError(
+                f"Title {prefix!r} is ambiguous. Try a full title such as {', '.join(titles[:5])}"
+            )
+        matches = {anchor}
+    local = copy(engine)
+    local.aliases = {**engine.aliases, prefix: matches}
+    return local, parse(query, local.aliases)
+
+
+def retrieve(engine, query, *, search=False):
+    original = engine
+    engine, plan = resolve_reference(engine, query, search=search)
     if plan.mode != "similar" or plan.unresolved or len(plan.references) != 1:
         raise ValueError(
             f"Expected one known title in 'anime like TITLE'. Unresolved: {list(plan.unresolved)}"
@@ -79,7 +107,10 @@ def retrieve(engine, query):
     ids = [h["id"] for h in result["hits"]]
     if not ids or len({engine.family[i] for i in [seed, *ids]}) != len(ids) + 1:
         raise ValueError("Empty results or duplicate franchise")
-    return {"seed": seed, "ids": ids, "query": query}
+    row = {"seed": seed, "ids": ids, "query": query}
+    if seed not in original.works:
+        row["reference_work"] = engine.works[seed]
+    return row
 
 
 def predict(engine, rows, plots):
@@ -179,7 +210,14 @@ def benchmark(engine, fresh):
 
 
 def run(engine, queries, k, compare):
-    rows = [{**retrieve(engine, q), "qid": str(i)} for i, q in enumerate(queries)]
+    rows = [
+        {**retrieve(engine, q, search=True), "qid": str(i)}
+        for i, q in enumerate(queries)
+    ]
+    extra = {r["seed"]: r["reference_work"] for r in rows if "reference_work" in r}
+    if extra:
+        engine = copy(engine)
+        engine.works = {**engine.works, **extra}
     plots = live(engine, rows)
     results = []
     for row in rows:
@@ -222,16 +260,23 @@ def main():
     p.add_argument(
         "--fresh", action="store_true", help="Recompute Jina on GPU during benchmark"
     )
+    p.add_argument(
+        "--find", help="Suggest references by title spelling and plot similarity"
+    )
     p.add_argument("--k", type=int, default=10)
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
     if (
-        bool(args.queries) == args.benchmark
+        sum([bool(args.queries), args.benchmark, args.find is not None]) != 1
+        or (
+            args.find is not None
+            and (args.compare or not 1 <= len(args.find.strip()) <= 500)
+        )
         or (args.fresh and not args.benchmark)
         or not 1 <= args.k <= 100
     ):
         p.error(
-            "Provide quoted queries or --benchmark [--fresh]. Use --k from 1 to 100."
+            "Provide quoted queries, --find TEXT or --benchmark [--fresh]. Use --k from 1 to 100."
         )
     import torch
 
@@ -250,6 +295,15 @@ def main():
             ) as con,
         ):
             engine = Ranker(con, method="hybrid", channel=channel)
+            if args.find:
+                print(
+                    json.dumps(
+                        reference_search.suggest(engine, args.find, args.k),
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+                )
+                return
             if args.benchmark:
                 print(json.dumps(benchmark(engine, args.fresh), indent=2))
                 return

@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 experimental default · 2026-12-15
+## Current · M2 experimental reference lookup · 2026-12-15
+
+See [lookup scope and verification](ranking-heads.md#reference-lookup). Live GPU comparisons resolved Takopi, Saiki Kusuo, My Dress-Up Darling and Classroom of the Elite. The 119-list cached replay retained identical retrieval and predictions within tolerance. The [tokenizer audit](ranker-architecture.md) confirmed the release IDs with the Mistral patch disabled. Offline checks passed on 3.14 (486 passed, 3 skipped) and minimal 3.12 (458 passed, 17 skipped), plus all 14 experimental tests in the model environment. Next measure reference selection separately before automatic semantic rewrites. No serving or snapshot change.
+
+## Previous · M2 experimental default · 2026-12-15
 
 Use [the Jina synopsis + metadata MLP](ranking-heads.md#experimental-default) for new single-reference ranking experiments. Run `scripts/experiment --compare "anime like Frieren"` for live results or `scripts/experiment --benchmark` for paired development replay against hybrid. Reproduced 119 original retrieval lists. nDCG@10 rose from .3137 to .4300 and Recall@10 from 24.98% to 32.54%. The experimental resolver also accepts unambiguous multiword title prefixes. Verified “give me animes like saiki kusuo” against the 2016 series on both rankers. Retain learned linear fusion as a challenger. No serving change.
 

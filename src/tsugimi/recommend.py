@@ -84,7 +84,6 @@ class Ranker:
                 first[group] = min(first.get(group, (9999, i)), (w["year"], i))
         self.first_tv = {group: wid for group, (_, wid) in first.items()}
         genres = {}
-        freq: Counter[str] = Counter()
         for wid, w in self.works.items():
             for a in w["aliases"]:
                 self.aliases[a].add(wid)
@@ -96,19 +95,23 @@ class Ranker:
             entry = first.get(self.family[wid])
             later = entry and entry[0] < (w.get("year") or 0)
             self.prior[wid] = _prior(w) - (0.045 if later else 0)
-            freq.update(features)
         self.postings: dict[str, list[tuple[int, float]]] = defaultdict(list)
         self.vectors: dict[int, dict[str, float]] = {}
         for wid, features in self.features.items():
-            vector = {}
-            for t in sorted(features - _SKIP):
-                idf = min(3.5, 1 + math.log((len(works) + 1) / (freq[t] + 1)))
-                vector[t] = idf * (3 if t in genres[wid] else 1)
-            norm = math.sqrt(sum(x * x for x in vector.values())) or 1
+            vector = self.metadata_vector(features, genres[wid])
             for t, value in vector.items():
-                vector[t] = value / norm
-                self.postings[t].append((wid, vector[t]))
+                self.postings[t].append((wid, value))
             self.vectors[wid] = vector
+
+    def metadata_vector(self, features: set[str], genres: set[str]) -> dict[str, float]:
+        """Weight a work against the fixed candidate collection."""
+        vector = {}
+        for t in sorted(features - _SKIP):
+            frequency = len(self.by_feature.get(t, ()))
+            idf = min(3.5, 1 + math.log((len(self.works) + 1) / (frequency + 1)))
+            vector[t] = idf * (3 if t in genres else 1)
+        norm = math.sqrt(sum(x * x for x in vector.values())) or 1
+        return {t: value / norm for t, value in vector.items()}
 
     def _entry(self, i: int) -> int:
         work = self.works[i]
