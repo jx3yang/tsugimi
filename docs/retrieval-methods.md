@@ -65,3 +65,31 @@ Run the [source audit and replay commands](feedback-sources.md#reproduce-or-chec
 - **Complementarity.** Hybrid plus shrunk cosine gained 8.63 points over equal-budget Hybrid (95% interval +6.59 to +10.77). The penalized walk is nearly tied. Keep both for whole-list scoring. Test nDCG@10 and Recall@10 using the same frozen reranker and input checks on each complete 120-item pool. No system default changed.
 
 The supervisor independently regrouped the raw histories and reconstructed all ten new ordered top-100 list hashes with NumPy, then checked the metrics against the raw suggestion file. The graph replay took 38 seconds on this checkout including source loading. Results are exploratory. The 2022 community proxy misses newer titles and shares audience biases with the ratings. No external holdout, temporal split or reader satisfaction claim.
+
+## Next experiments and proposed architecture
+
+2026-12-16 · Saved research direction. The [current default](ranking-heads.md#experimental-default) still reranks Hybrid’s 100. The 81.45% result measures candidate coverage only. The diagram shows the proposed end-to-end comparison. Choose one collaborative retriever per arm. Combining their outputs would require a separate experiment.
+
+```mermaid
+flowchart TD
+    Q[Resolve reference and constraints] --> H[Hybrid metadata and semantic retrieval]
+    Q --> C[Collaborative retrieval]
+    H --> B[Preserve first 100 families]
+    C --> N[Up to 20 eligible new families]
+    B --> U[Deduplicated candidate union]
+    N --> U
+    U --> J[Jina synopsis score]
+    U --> M[Metadata and quality features]
+    U --> A[Proposed audience score and support]
+    J --> F[MLP fusion]
+    M --> F
+    A -. separate feature experiment .-> F
+    F --> T[Top 10]
+```
+
+1. **Test the longer lists with frozen fusion.** Compare Hybrid 120 with Hybrid 100 plus 20 from shrunk cosine or the popularity-penalized walk. Preserve Hybrid 100 as a reference. Match actual candidate budgets on cold starts. Check prompt lengths, marker counts, ordering, missing synopses and native score parity before scaling. Measure paired nDCG@10, Recall@10, diversity, latency and memory. Trace displaced recommendations and score changes among retained titles.
+2. **Compare additional retrieval methods.** Prioritize EASE and further RP³β-style popularity penalties. Then test selective item → user → user → item neighborhoods, implicit alternating least squares, Turbo-CF and LightGCN. Keep GF-CF as a later control. Use the same cleaned graph, eligibility and budget. Report both standalone and incremental coverage. Defer sequential models until event order is trustworthy.
+3. **Isolate the value of collaborative features.** On identical ordered lists compare frozen fusion, a retrained baseline and a retrained MLP with collaborative similarity, shared support and an availability flag. Keep Jina frozen. Fit only on permitted training families, check overlap with evaluation supervision and give any teacher the same evidence. Treat missing support as unknown. The archive cannot supply interaction age.
+4. **Keep personalization separate.** Use [all positive cosine voters](profile-replay.md) as the three-favorite baseline. Vary neighborhood size and tie order, count eligible unseen votes and report underfilled lists. A single anonymous reference supplies much less information.
+
+Require independent reproduction of the decisive cases and metrics. Reserve fresh evaluation groups for confirmation. Historical community suggestions and held-out likes remain distinct proxies. See the [evaluation protocol](golden-dataset.md#operational-evaluation-without-human-labels).
