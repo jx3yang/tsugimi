@@ -25,10 +25,11 @@ See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instruction
 
 ## Experimental anime ranking
 
-On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Pass one or more single-reference requests in quotes. Shortened titles such as “saiki kusuo” work when at least two whole words identify one franchise. If several entries match, the resolver prefers the first TV series when present. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
+On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Quote each single-reference or [free-text discovery](docs/ranking-heads.md#free-text-discovery) request. Shortened titles such as “saiki kusuo” and “takopi” can identify a single franchise. If several entries match, the resolver prefers the first TV series when present. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
 
 ```sh
 scripts/experiment "anime like Frieren"
+scripts/experiment --compare "animes that are chill and comfy"
 scripts/experiment --compare "give me animes like takopi" "give me animes like my dress up darling"
 scripts/experiment --find "a student who makes hina dolls sews cosplay costumes for a classmate" --k 5
 scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"

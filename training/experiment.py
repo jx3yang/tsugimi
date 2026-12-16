@@ -1,4 +1,4 @@
-"""Single-reference anime experiments. The default reranks hybrid's top 100 with Jina and the MLP."""
+"""Title and free-text anime experiments. The default reranks hybrid's top 100 with Jina and the MLP."""
 
 import argparse
 import json
@@ -21,7 +21,7 @@ from tsugimi.intent import parse
 from tsugimi.recommend import Ranker
 from tsugimi.vectors import load
 
-from . import reference_search
+from . import discovery, reference_search
 from .assets import digest
 from .plot_features import CATALOG
 from .semantic_heads import jina
@@ -211,7 +211,14 @@ def benchmark(engine, fresh):
 
 def run(engine, queries, k, compare):
     rows = [
-        {**retrieve(engine, q, search=True), "qid": str(i)}
+        {
+            **(
+                discovery.retrieve(engine, q, -1 - i)
+                if parse(q, engine.aliases).mode in {"discover", "search"}
+                else retrieve(engine, q, search=True)
+            ),
+            "qid": str(i),
+        }
         for i, q in enumerate(queries)
     ]
     extra = {r["seed"]: r["reference_work"] for r in rows if "reference_work" in r}
@@ -238,6 +245,8 @@ def run(engine, queries, k, compare):
             "candidates": len(ids),
             DEFAULT: titles(order),
         }
+        if "discovery" in row:
+            entry["discovery"] = row["discovery"]
         if compare:
             entry["hybrid"] = titles(ids)
         results.append(entry)
@@ -313,7 +322,7 @@ def main():
             return
         for entry in results:
             print(
-                f"\n{entry['query']}  ({entry['reference']}, {entry['candidates']} candidates)"
+                f"\n{entry['query']}  ({entry['reference'] or 'discovery · experimental transfer'}, {entry['candidates']} candidates)"
             )
             for name in ("hybrid", DEFAULT) if args.compare else (DEFAULT,):
                 print(f"\n{name}")

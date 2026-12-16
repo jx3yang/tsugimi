@@ -62,7 +62,11 @@ def identify(works, names):
     return None
 
 
-def lookup(text, names=(), suggest=True):
+def lookup(text, names=(), suggest=True, encode_only=False):
+    if encode_only:
+        model = MiniLM(Path(".cache/minilm"))
+        model.tokenizer.enable_truncation(max_length=128)
+        return {"vector": model.encode_queries([text])[0]}
     works = references(
         read_archive(Path(".cache/manami.json.zst")),
         Path(".cache/anime-dataset-2026.csv"),

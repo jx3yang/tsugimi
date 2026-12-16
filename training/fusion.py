@@ -28,7 +28,13 @@ SEEDS = (17, 29, 43)
 
 def features(engine, row, plots):
     docs = [engine.works[i] for i in [row["seed"], *row["ids"]]]
-    meta = similarities(docs, genre_weight=1)
+    if "discovery" in row:
+        from .discovery import coverage
+
+        requested = row["discovery"]["metadata"]
+        meta = [0.65 * coverage(engine.features[i], requested) for i in row["ids"]]
+    else:
+        meta = similarities(docs, genre_weight=1)
     result = []
     for m, work, cos in zip(meta, docs[1:], plots, strict=True):
         score = (work["metadata"].get("score") or {}).get("arithmeticMean") or 6

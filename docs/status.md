@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 experimental reference lookup · 2026-12-15
+## Current · M2 discovery · 2026-12-15
+
+[Experimental free-text discovery](ranking-heads.md#free-text-discovery) accepts requests without a reference. Verified the chill and comfy query on CUDA and reproduced the 119 cached reference comparisons. Local semantic checks passed (489 passed, 3 skipped), minimal 3.12 checks passed (461 passed, 17 skipped), and all 17 research CLI tests passed. Next collect independent mood judgments before making quality claims.
+
+## Previous · M2 experimental reference lookup · 2026-12-15
 
 See [lookup scope and verification](ranking-heads.md#reference-lookup). Live GPU comparisons resolved Takopi, Saiki Kusuo, My Dress-Up Darling and Classroom of the Elite. The 119-list cached replay retained identical retrieval and predictions within tolerance. The [tokenizer audit](ranker-architecture.md) confirmed the release IDs with the Mistral patch disabled. Offline checks passed on 3.14 (486 passed, 3 skipped) and minimal 3.12 (458 passed, 17 skipped), plus all 14 experimental tests in the model environment. Next measure reference selection separately before automatic semantic rewrites. No serving or snapshot change.
 

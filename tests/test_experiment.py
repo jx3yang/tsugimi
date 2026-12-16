@@ -233,3 +233,72 @@ def test_one_word_reference_prefers_released_series_over_upcoming_film():
     with pytest.raises(ValueError, match="ambiguous"):
         exp.resolve_reference(e, query)
     assert exp.resolve_reference(e, "anime like haruk")[1].unresolved
+
+
+def test_mood_discovery_uses_shared_query_and_keeps_exclusions(monkeypatch):
+    from training import discovery
+
+    e = engine()
+    e.by_feature = {}
+    captured = []
+
+    def extend(engine, work, vector):
+        captured.append(work)
+        return SimpleNamespace(
+            vectors={},
+            _rank=lambda plan, *args: (
+                [{"id": 1}] if plan.exclude == ("horror",) else []
+            ),
+        )
+
+    monkeypatch.setattr(exp.reference_search, "extend", extend)
+    monkeypatch.setattr(
+        exp.reference_search, "helper", lambda **kwargs: {"vector": [1.0]}
+    )
+    query = "animes that are chill and comfy without horror"
+    row = discovery.retrieve(e, query, -1)
+    assert row["ids"] == [1]
+    assert captured[0]["genres"] == ["iyashikei", "slice of life"]
+    assert captured[0]["description"].startswith(query)
+    assert "iyashikei" not in discovery.profile("not cozy")[0]["genres"]
+
+
+def test_discovery_metadata_ignores_irrelevant_detail():
+    from training.discovery import coverage
+
+    requested = ["iyashikei", "slice of life"]
+    assert coverage({"iyashikei", "school", "pets"}, requested) == 0.5
+    assert coverage({"iyashikei"}, requested) == 0.5
+    assert coverage({"iyashikei", "slice of life", "school"}, requested) == 1.0
+    assert coverage({"school"}, []) == 0
+
+
+def test_discovery_batch_uses_independent_prompts(monkeypatch):
+    from training import discovery
+
+    e = engine()
+
+    def retrieve(engine, query, key):
+        return {
+            "seed": key,
+            "query": query,
+            "ids": [2, 3],
+            "reference_work": {"title": None, "description": query},
+            "discovery": {"prompt": query},
+        }
+
+    def score(engine, rows):
+        assert [engine.works[r["seed"]]["description"] for r in rows] == queries
+        return {r["qid"]: [0.1, 0.8] for r in rows}
+
+    monkeypatch.setattr(discovery, "retrieve", retrieve)
+    monkeypatch.setattr(exp, "live", score)
+    monkeypatch.setattr(exp, "predict", lambda e, r, p: [p[r[0]["qid"]]])
+    queries = ["animes that are chill and comfy", "shonen adventure anime"]
+    results = exp.run(e, queries, 1, True)
+    assert [r["reference"] for r in results] == [None, None]
+    assert all(
+        r["hybrid"] == ["Mirror"] and r["jina-mlp"] == ["Lake [upcoming]"]
+        for r in results
+    )
+    assert set(e.works) == {1, 2, 3}

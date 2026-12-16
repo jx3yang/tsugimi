@@ -91,7 +91,9 @@ def extend(engine, work, vector):
         raise ValueError("Reference ID already in catalog")
     local = copy(engine)
     local.works = {**engine.works, i: work}
-    local.family = families(list(local.works.values()))
+    local.family = (
+        {**engine.family, i: i} if i < 0 else families(list(local.works.values()))
+    )
     genres = {canonical(g) for g in work["genres"]}
     features = genres | {canonical(t) for t in work["tags"]}
     local.vectors = {**engine.vectors, i: engine.metadata_vector(features, genres)}
