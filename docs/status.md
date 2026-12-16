@@ -1,4 +1,4 @@
-# Tsugimi handoff · 2026-12-15
+# Tsugimi handoff · 2026-12-16
 
 ## Current implementation
 
@@ -11,6 +11,10 @@ M1 has an offline demo, CI and a shared CLI and browser search service. M2 work 
 
 ## Verification and next work
 
-On the prepared checkout, the default and standalone hybrid paths both returned 100 candidates for Frieren. Cached replay matched the 119 ordered pools and saved predictions within tolerance. The last verification ran 20 experimental CLI tests in the model environment and `scripts/check` on Python 3.14 with semantic extras (492 passed, 3 skipped) and Python 3.12 minimal (464 passed, 17 skipped). The full GPU benchmark was not repeated for documentation cleanup.
+M2 · C5, C9–C13 · Integrated through `7d177b8` plus the [expanded replay](expansion.md). Run `scripts/experiment --studio` on the private checkout. The local browser shares the CLI engine and serialized GPU access. Verified live Hybrid in Chromium at desktop and phone widths, four HTTP/CLI ranking comparisons, rejection of invalid requests and busy recovery. Repeated live Jina-MLP queries returned the same top five for Frieren. No public deployment.
 
-Next collect independent [human judgments](golden-dataset.md) for single-title, multiple-title, mood and constraint requests. Evaluate reference selection separately. Validate order sensitivity, end-to-end latency, deployment rights and rollback before serving. See the [handoff before cleanup](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/status.md) for historical runs.
+- The [intent replay](intent-evaluation.md) passed all 10,000 clean requests. On 2,323 synthetic typos there were 2,121 correct, 194 abstentions and eight wrong. Bare titles require exact aliases. Unknown-title suggestions can be slow and irrelevant.
+- The cached benchmark reproduced the 119 baseline lists. [Audience expansion](expansion.md) improved Recall@100 but did not establish better top-ten results after fresh GPU scoring of all changed lists. Retain Hybrid retrieval and Jina-MLP fusion.
+- `scripts/check` passed with Python 3.14 semantic extras (546 passed, three skipped) and Python 3.12 minimal (517 passed, 18 skipped). The research runtime passed 43 focused tests. The minimal environment skips optional dependency paths.
+
+Next investigate the eight incorrect assignments, build independent multi-title and mood controls under the [evaluation protocol](golden-dataset.md#operational-evaluation-without-human-labels) and measure ranking sensitivity to candidate order. We have no human labelers. Model judge reliability and reader satisfaction remain unverified. Validate latency, deployment rights and rollback before serving.

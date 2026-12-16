@@ -167,13 +167,21 @@ def main():
     ) as db:
         engine = Ranker(db)
 
+        # The optional research runner has a separate CUDA environment.
+        from importlib import import_module
+
+        runner = (
+            import_module("training.experiment")
+            if args.resolver == "experiment"
+            else None
+        )
+
         def resolve(text: str) -> Intent:
-            if args.resolver == "parser":
+            if runner is None:
                 return parse(text, engine.aliases)
-            from training.experiment import resolve_reference
 
             try:
-                return resolve_reference(engine, text, search=False)[1]
+                return runner.resolve_reference(engine, text, search=False)[1]
             except ValueError as error:
                 if "ambiguous" not in str(error).lower():
                     raise

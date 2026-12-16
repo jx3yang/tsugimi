@@ -25,3 +25,9 @@ The generator deliberately favors printable titles with unique aliases. On revis
 `--stress` separately mutates each single-title request by deleting the middle character of the first longest ASCII word of five or more letters in the title. Keep the original reference as the target. Skip titles without an eligible word, collisions with exact normalized aliases and repeated normalized mutations. Punctuation variants and other possible interpretations can still collide. Inspect wrong assignments before concluding a change helps readers.
 
 The baseline parser on the pinned fixture returned 3 correct, 52 wrong, 2,268 abstentions and 177 skips out of 2,500 source cases. The remaining 2,323 cases form the accuracy denominator. These are synthetic development probes. Do not train on their expected IDs, treat an abstention as a correct answer or use these scores as relevance or release evidence.
+
+## Integrated replay · 2026-12-16
+
+On the same 2,323 eligible single-deletion cases, the research resolver returned **2,121 correct (91.30%), 194 abstentions and 8 wrong**. The supervisor reproduced these counts and all 10,000 clean cases. Five incorrect IDs belong to the expected family. The other three still risk recommending against a different reference. Abstaining is preferable when an alias spans unrelated families.
+
+The initial trial exposed an unbounded memory cost from retaining per-query alias maps. The runner now overlays only changed aliases and reuses a bounded index. The supervisor also found title words being consumed as filter clauses. The parser now requires a complete facet expression after ambiguous particles. This stress suite informed the fixes and is development evidence only.

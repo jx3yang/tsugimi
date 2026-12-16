@@ -21,7 +21,7 @@ On **119 single-title development queries**, each method ranked the same 100 can
 | Hybrid | 0.3137 | 14.73% | 24.98% | 36.63% | 69.04% |
 | **Jina-MLP** | **0.4300** | **21.85%** | **32.54%** | **44.89%** | 69.04% |
 
-Jina-MLP improved nDCG@10 on 85 queries, lost on 32 and tied on two. Recall@10 increased by **7.56 percentage points**. Recall@100 stays fixed because reranking only changes the order. Multi-title and mood requests need separate benchmarks. Independent human evaluation remains open.
+Jina-MLP improved nDCG@10 on 85 queries, lost on 32 and tied on two. Recall@10 increased by **7.56 percentage points**. Recall@100 stays fixed because reranking only changes the order. Multi-title and mood requests need separate benchmarks. These [community and synthetic checks](docs/golden-dataset.md) cannot establish reader satisfaction. A [separate retrieval experiment](docs/expansion.md) changes the candidate set and is excluded from this comparison.
 
 Reproduce with `scripts/experiment --benchmark` on a [prepared research checkout](docs/ranking-heads.md#experimental-default). This checks all retrieved IDs and replays cached Jina scores. Add `--fresh` for live CUDA scoring.
 
@@ -47,6 +47,10 @@ Run `scripts/check` for formatting, lint, type checks, tests and installation of
 See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instructions](AGENTS.md).
 
 ## Experimental anime ranking
+
+**Local ranking studio.** On the prepared research checkout run `scripts/experiment --studio` and open [127.0.0.1:8765](http://127.0.0.1:8765). Select Compare to see both lists with expandable synopses. A bare exact catalog title such as “Death Note” requests similar works. Use “anime like” for fragments and alternate spellings to avoid interpreting an unknown title as a description. Ambiguous titles can require clarification.
+
+The studio shares the research CLI's engine and keeps the model in memory until Ctrl+C. It accepts one search at a time. Use `--studio 8776` to choose another port. For local clients, POST JSON such as `{"query":"anime like Frieren","method":"compare","k":5}` to `/v1/recommend`. Methods are `jina-mlp` (default), `hybrid` and `compare`. Request 1–20 results. Keep this private catalog on loopback.
 
 Run these commands from a checkout with the private research assets. Quote each single-title, [multi-title](docs/ranking-heads.md#multiple-references) or [free-text discovery](docs/ranking-heads.md#free-text-discovery) request. Shortened titles such as “saiki kusuo” and “takopi” can identify a single franchise. If several entries match, the resolver prefers the first TV series when present. Use `--method hybrid` to skip Jina and the MLP, or `--compare` to show both rankings. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
 

@@ -31,3 +31,27 @@ Run from the prepared private research checkout with semantic dependencies insta
 All baseline lists matched. Expansion changed 95 of 119 lists, each by 20 slots. Recall@100 improved on 48, declined on 14 and tied on 57. Independent reconstruction from the audience matrix matched the paired pool SHA-256 `463de0394979b6ab0467133a1d50e62e1158a5896482c0d8a3fa0eb3e726b3d9` and the recall difference.
 
 A follow-up coverage check found fewer distinct families across the 119 lists (2,762 to 2,570), fewer upcoming slots (262 to 210) and fewer missing synopses (128 to 97). The coverage tradeoff and losses on individual requests warrant separate investigation before adoption. The default is unchanged.
+
+## Follow-up with frozen Jina-MLP
+
+After seeing the retrieval result, we fixed one exploratory comparison on the same 119 development cases. The primary endpoint is paired nDCG@10, with Recall@10, Recall@100 and distinct top-ten families as diagnostics. Keep the existing checkpoint ensemble, features and supported-family labels. Only the shortlist rule changes. The audience matrix adds evidence at retrieval, so this tests complete systems.
+
+The runner verifies asset digests and the ordered pool hash, matches every original synopsis by content hash, reconstructs the baseline logits and compares one fresh baseline list against the native release model and cached scores. It rescores all documents together on each of the 95 changed lists, recomputes list-dependent features, and checks exact prediction equality for 24 unchanged lists. It writes local predictions before opening the pinned evaluation votes. Use a new private output filename for each replay.
+
+```sh
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages"
+.cache/student-env/bin/python -m training.expanded_replay .tsugimi/expanded-jina-v2.json
+```
+
+| Frozen fusion metric | Standard pool | Expanded pool | Paired change and 95% interval | Wins / losses / ties |
+| --- | ---: | ---: | --- | ---: |
+| nDCG@10 | 0.4300 | 0.4332 | +0.0032 [−0.0091, +0.0155] | 43 / 36 / 40 |
+| Recall@10 | 32.54% | 33.33% | +0.79 percentage points [−0.29, +1.89] | 21 / 12 / 86 |
+| Recall@100 | 69.04% | 74.93% | +5.89 percentage points [+3.56, +8.35] | 48 / 14 / 57 |
+
+The supervisor independently matched the pool hash, all synopsis hashes, the 95 live prompt lengths and the metrics from the raw suggestion archive. Recomputing fusion with NumPy from the weights and features differed by at most 0.000001 in absolute logit value. This check used the saved Jina outputs. It did not repeat all GPU inference.
+
+The extra 1,900 slots contained only 338 distinct titles. Just 67 added slots reached the top ten, 17 with community support at the evaluation threshold. Across lists, distinct top-ten families grew from 543 to 556 even as distinct top-100 families fell. For The Disappearance of Haruhi Suzumiya, Steins;Gate entered at first place with 16 votes. For Wolf’s Rain, Ergo Proxy lost first place and nDCG@10 fell by 0.3616. Even retained items can change scores because the full list provides context.
+
+**Decision.** Keep standard retrieval. Both top-ten intervals span zero. Further work should measure how often added supported families beat displaced supported families and separate direct substitutions from changes to the scores of retained candidates. Freeze a fresh split before making a confirmation claim.

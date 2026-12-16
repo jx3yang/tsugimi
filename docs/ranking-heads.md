@@ -217,7 +217,7 @@ unset PYTHONPATH
 
 ## Reference lookup
 
-M2 · C5, C10–C13 · Research CLI only. Resolve each reference before hybrid retrieval. Keep the original query and parsed exclusions. Ordinary aliases retain the existing parser's behavior. For one unresolved name, try punctuation-normalized aliases, verified reference-only names, then whole-word prefixes of indexed aliases. Single-word prefixes require four characters. Multiple prefix matches must share a family and have a matching first TV entry or exactly one released match. Unrelated matches require clarification.
+M2 · C5, C10–C13 · Research CLI and local studio. Resolve each reference before hybrid retrieval. Bare exact aliases act as seeds in these interfaces. Explicit similarity requests support compact and dotted aliases and conservative single-edit repairs. Reject exact collisions between unrelated families. Inspect [resolver stress results](intent-evaluation.md) before extending automatic correction. An exact title exclusion in “anime like Death Note but not Attack on Titan” removes that family before truncation. Positive genre alternatives can match either tag. Free-form comparative preferences such as “less comedy” have no calibrated strength. For one unresolved name, try punctuation-normalized aliases, verified reference-only names, then whole-word prefixes of indexed aliases. Single-word prefixes require four characters. Multiple prefix matches must share a family and have a matching first TV entry or exactly one released match. Unrelated matches require clarification.
 
 The pinned recommendation catalog excludes works tagged ecchi. For reference inputs only, allow the 563 extra records where this is the only excluded tag, isAdult is unset or false, source IDs are unique, and MAL supplies a synopsis, passes genre checks and assigns G, PG or PG-13. Strip the excluded tag. Keep the candidate postings, document frequencies and archived vectors fixed. Add the reference vector to a temporary view, recompute family exclusions there, and discard that view after retrieval. No extra works enter other queries. This research exception requires separate review for any serving change.
 
@@ -225,7 +225,7 @@ The local helper uses the pinned MiniLM encoder and 128-token genres plus synops
 
 ## Free-text discovery
 
-M2 · C5, C10–C13 · Experimental CLI only. Run `scripts/experiment --compare --json "animes that are chill and comfy"` to inspect the shared prompt, soft metadata and explicit filters. This path needs the local MiniLM environment and CUDA. Unknown references in “anime like X” still require resolution.
+M2 · C5, C10–C13 · Experimental CLI and local studio. Run `scripts/experiment --compare --json "animes that are chill and comfy"` to inspect the shared prompt, soft metadata and explicit filters. This path needs the local MiniLM environment and CUDA. Unknown references in “anime like X” still require resolution.
 
 Discovery uses the user's words as the semantic query for both MiniLM retrieval and Jina scoring. A bounded English rewrite expands calm mood terms with a description of relaxing everyday stories and adds soft Iyashikei and Slice of Life signals. Other free text relies on semantic similarity plus recognized facets. Explicit genre filters and exclusions apply before ranking. Each query has an isolated temporary profile and the same pool of up to 100 candidates for both methods.
 
