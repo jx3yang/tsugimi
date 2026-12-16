@@ -5,6 +5,7 @@ import json
 import sqlite3
 import sys
 from contextlib import closing, redirect_stdout
+from copy import copy
 from pathlib import Path
 from statistics import fmean
 
@@ -27,8 +28,46 @@ DEFAULT = "jina-mlp"
 BUNDLE = ROOT / "fusion-jina-v1"
 
 
-def retrieve(engine, query):
+def resolve_reference(engine, query):
+    """Retry a single missing title as a whole-word prefix within one franchise."""
     plan = parse(query, engine.aliases)
+    if plan.mode != "similar" or plan.references or len(plan.unresolved) != 1:
+        return engine, plan
+    words = plan.unresolved[0].strip('“”"').split()
+    if len(words) < 2:
+        return engine, plan
+    # Only the original parser may consume a suffix as a filter. Never drop text.
+    start = " ".join(words[:2]) + " "
+    keys = [a for a in engine.aliases if a.startswith(start)]
+    for end in range(len(words), 1, -1):
+        prefix = " ".join(words[:end])
+        matches = {
+            i for a in keys if a.startswith(prefix + " ") for i in engine.aliases[a]
+        }
+        if not matches or prefix in engine.aliases:
+            continue
+        local = copy(engine)
+        local.aliases = {**engine.aliases, prefix: matches}
+        retry = parse(query, local.aliases)
+        if retry.unresolved or len(retry.references) != 1:
+            continue
+        if len(matches) == 1:
+            return local, retry
+        families = {engine.family[i] for i in matches}
+        if len(families) == 1:
+            anchor = engine.first_tv.get(next(iter(families)))
+            if anchor in matches:
+                local.aliases[prefix] = {anchor}
+                return local, parse(query, local.aliases)
+        titles = sorted({engine.works[i]["title"] for i in matches})
+        raise ValueError(
+            f"Title {prefix!r} is ambiguous. Try a full title such as {', '.join(titles[:5])}"
+        )
+    return engine, plan
+
+
+def retrieve(engine, query):
+    engine, plan = resolve_reference(engine, query)
     if plan.mode != "similar" or plan.unresolved or len(plan.references) != 1:
         raise ValueError(
             f"Expected one known title in 'anime like TITLE'. Unresolved: {list(plan.unresolved)}"

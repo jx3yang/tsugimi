@@ -81,3 +81,38 @@ def test_prediction_imputes_training_mean_and_averages_logits(monkeypatch, tmp_p
             tmp_path / f"mlp_plot-{seed}.pt",
         )
     assert exp.predict(None, [{"qid": "q"}], {"q": []})[0] == pytest.approx([1.0, 1.4])
+
+
+def shortened_title_engine():
+    e = engine()
+    e.works[0] = {"title": "Blue Harbor (Web)", "description": "short"}
+    e.family[0] = e.family[1]
+    e.first_tv = {10: 1}
+    e.aliases.update({"blue harbor story": {0}, "blue harbor story tv": {1}})
+    return e
+
+
+def test_short_title_resolves_same_seed_for_retrieval_and_reranking():
+    e = shortened_title_engine()
+    text = "give me animes like blue harbor"
+    assert exp.retrieve(e, text)["seed"] == 1
+    assert "blue harbor" not in e.aliases
+    assert exp.retrieve(e, text + " story")["seed"] == 0
+    with pytest.raises(ValueError, match="one known title"):
+        exp.retrieve(e, "anime like blue har")
+
+
+def test_ambiguous_short_title_suggests_specific_titles():
+    e = shortened_title_engine()
+    e.aliases["blue harbor lake"] = {3}
+    with pytest.raises(ValueError, match="ambiguous.*Lake"):
+        exp.retrieve(e, "anime like blue harbor")
+
+
+def test_short_title_preserves_filters_and_uses_same_seed_in_ranker():
+    e = shortened_title_engine()
+    local, plan = exp.resolve_reference(e, "anime like blue harbor without horror")
+    assert plan.references == (1,)
+    assert plan.exclude == ("horror",)
+    assert local.aliases["blue harbor"] == {1}
+    assert "blue harbor" not in e.aliases

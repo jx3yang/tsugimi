@@ -2,7 +2,7 @@
 
 ## Current · M2 experimental default · 2026-12-15
 
-Use [the Jina synopsis + metadata MLP](ranking-heads.md#experimental-default) for new single-reference ranking experiments. Run `scripts/experiment --compare "anime like Frieren"` for live results or `scripts/experiment --benchmark` for paired development replay against hybrid. Reproduced 119 original retrieval lists. nDCG@10 rose from .3137 to .4300 and Recall@10 from 24.98% to 32.54%. Retain learned linear fusion as a challenger. No serving change.
+Use [the Jina synopsis + metadata MLP](ranking-heads.md#experimental-default) for new single-reference ranking experiments. Run `scripts/experiment --compare "anime like Frieren"` for live results or `scripts/experiment --benchmark` for paired development replay against hybrid. Reproduced 119 original retrieval lists. nDCG@10 rose from .3137 to .4300 and Recall@10 from 24.98% to 32.54%. The experimental resolver also accepts unambiguous multiword title prefixes. Verified “give me animes like saiki kusuo” against the 2016 series on both rankers. Retain learned linear fusion as a challenger. No serving change.
 
 ## Previous · M2 independent heads and fusion · 2026-12-15
 

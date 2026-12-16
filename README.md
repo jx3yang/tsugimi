@@ -25,7 +25,7 @@ See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instruction
 
 ## Experimental anime ranking
 
-On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Pass one or more single-reference requests in quotes. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
+On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Pass one or more single-reference requests in quotes. Shortened titles such as “saiki kusuo” work when at least two whole words identify one franchise. If several entries match, the resolver prefers the first TV series when present. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
 
 ```sh
 scripts/experiment "anime like Frieren"
