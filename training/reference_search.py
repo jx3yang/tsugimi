@@ -5,13 +5,15 @@ import os
 import subprocess
 from collections import defaultdict
 from copy import copy
+from dataclasses import replace
 from difflib import get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
 from tsugimi.channels import SemanticChannel
 from tsugimi.franchise import _name, families
-from tsugimi.intent import canonical
+from tsugimi.ingest import normalize
+from tsugimi.intent import _LIKE, _SEPARATOR, _TOKEN, canonical, facet_groups
 
 
 def helper(**request):
@@ -113,14 +115,16 @@ class TitleIndex:
         self.names = defaultdict(set)
         self.compact = defaultdict(set)
         self.initial = defaultdict(list)
-        self.length = defaultdict(list)
+        self.edges = defaultdict(list)
         for raw, ids in aliases.items():
             if name := _name(raw):
                 self.names[name].update(ids)
         for name, ids in self.names.items():
             self.compact[name.replace(" ", "")].update(ids)
             self.initial[name.split()[0]].append(name)
-            self.length[len(name)].append(name)
+            # One typo cannot disturb both ends of a seven-letter title.
+            for edge in {name[:2], name[-2:]}:
+                self.edges[len(name), edge].append(name)
 
     def exact(self, name):
         if name in self.names:
@@ -146,7 +150,8 @@ class TitleIndex:
         return {
             i
             for size in range(len(name) - 1, len(name) + 2)
-            for a in self.length.get(size, ())
+            for edge in {name[:2], name[-2:]}
+            for a in self.edges.get((size, edge), ())
             if one_typo(name, a)
             for i in self.names[a]
         }
@@ -173,3 +178,70 @@ def one_typo(a, b):
 @lru_cache(maxsize=1)
 def title_index(engine):
     return TitleIndex(engine.aliases)
+
+
+def exclusions(engine, query, plan):
+    """Resolve negative title names in the suffix without treating their words as facets."""
+    text = plan.suffix
+    excluded = []
+    retained = []
+    negative = False
+    while text:
+        token = _TOKEN.match(text)
+        if negative:
+            if sep := _SEPARATOR.match(text):
+                text = text[sep.end() :].strip()
+                continue
+            # Prefer the longest whole title, even if it contains conjunctions
+            # or facet terms. Bare unquoted facets keep their usual meaning.
+            boundaries = [m.start() for m in _SEPARATOR.finditer(text)]
+            boundaries.extend(
+                m.start()
+                for m in _TOKEN.finditer(text)
+                if m.lastgroup != "facet" and m.start()
+            )
+            ends = sorted({*boundaries, len(text)}, reverse=True)
+            matched = False
+            for end in ends:
+                term = text[:end].strip(" .,!?")
+                if not term or _TOKEN.fullmatch(term):
+                    continue
+                ids = engine.aliases.get(term.strip('"“”'))
+                if ids:
+                    if len({engine.family[i] for i in ids}) != 1:
+                        raise ValueError(
+                            f"Ambiguous title exclusion {term!r}. Try a full title."
+                        )
+                    excluded.append(min(ids))
+                    text = text[end:].strip()
+                    matched = True
+                    break
+            if matched:
+                continue
+            if not token:
+                name = text[: ends[-1]].strip(" .,!?")
+                if name and name != "please":
+                    raise ValueError(
+                        f"Unknown exclusion {name!r}. Try a full catalog title or supported genre."
+                    )
+                text = text[ends[-1] :].strip()
+                continue
+        if token:
+            if token.lastgroup != "facet":
+                negative = token.lastgroup == "negative"
+            retained.append(token.group())
+            text = text[token.end() :].strip()
+        else:
+            part, _, text = text.partition(" ")
+            retained.append(part)
+    if not excluded:
+        return plan
+    prefix = _LIKE.split(normalize(query), maxsplit=1)[0]
+    include, exclude, groups = facet_groups(prefix + " but " + " ".join(retained))
+    return replace(
+        plan,
+        excluded_references=tuple(dict.fromkeys(excluded)),
+        include=include,
+        exclude=exclude,
+        any_of=groups,
+    )

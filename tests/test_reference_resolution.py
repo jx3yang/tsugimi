@@ -67,3 +67,48 @@ def test_repair_refuses_near_neighbors_across_series():
     e.aliases["north scar"] = {3}
     with pytest.raises(ValueError, match="ambiguous"):
         resolve_reference(e, "anime like north spar")
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "but not west side",
+        "without west side",
+        "excluding west side",
+        "except west side",
+    ],
+)
+def test_negative_title_excluded_before_truncation(suffix):
+    e = catalog()
+    e.works[1]["description"] = "story"
+    e.family[4] = 4
+
+    def rank(plan, kind, k, query):
+        assert plan.excluded_references == (3,)
+        assert plan.references == (1,) and plan.exclude == ()
+        assert k == 100
+        return [{"id": 4}]
+
+    e._rank = rank
+    assert retrieve(e, "anime like north star " + suffix)["ids"] == [4]
+
+
+def test_mix_titles_and_negated_facets():
+    e = catalog()
+    e.aliases["school and magic"] = {3}
+    e.works[1]["description"] = "story"
+    e.family[4] = 4
+
+    def rank(plan, kind, k, query):
+        assert plan.excluded_references == (3,)
+        assert plan.exclude == ("horror", "gore")
+        assert plan.include == ("comedy",)
+        return [{"id": 4}]
+
+    e._rank = rank
+    retrieve(e, "comedy anime like north star without school and magic, horror or gore")
+
+
+def test_unresolved_negative_title_should_fail_closed():
+    with pytest.raises(ValueError, match="exclusion.*unknown example"):
+        retrieve(catalog(), "anime like north star but not unknown example")

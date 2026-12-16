@@ -142,6 +142,7 @@ def retrieve(engine, query, *, search=False):
         raise ValueError(
             f"Expected at least one known title after 'like'. Unresolved: {list(plan.unresolved)}"
         )
+    plan = reference_search.exclusions(engine, query, plan)
     seeds = plan.references
     seed = seeds[0]
     for i in seeds:
@@ -152,10 +153,12 @@ def retrieve(engine, query, *, search=False):
     if len(seeds) > 1:
         best = plan.alternatives
         hits = engine._rank(plan, "anime", 100, query, best_match=best)
+    elif plan.excluded_references:
+        hits = engine._rank(plan, "anime", 100, query)
     else:
         hits = engine.query(query, "anime", 100)["hits"]
     ids = [h["id"] for h in hits]
-    banned = {engine.family[i] for i in seeds}
+    banned = {engine.family[i] for i in (*seeds, *plan.excluded_references)}
     groups = {engine.family[i] for i in ids}
     if not ids or len(groups) != len(ids) or groups & banned:
         raise ValueError("Empty results or duplicate franchise")
