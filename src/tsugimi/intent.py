@@ -139,13 +139,28 @@ def _adjacent(text: str, aliases: dict[str, set[int]]) -> tuple[int, ...]:
     return endings.get(0, ())
 
 
+def _filter_boundary(text: str) -> bool:
+    """Bare particles and comparatives can also occur within a title."""
+    cue = _FILTER.match(text)
+    if not cue:
+        return False
+    if cue.group() not in {"no", "more", "less", "fewer"}:
+        return True
+    # A facet word followed by unparsed title text is weak evidence for
+    # ending a reference. Preserve the whole span for spelling recovery.
+    facet = _TOKEN.match(text, cue.end() + 1)
+    if not facet or facet.lastgroup != "facet":
+        return False
+    tail = text[facet.end() :].strip().rstrip("!?.")
+    return not tail or bool(_SEPARATOR.match(tail) or _FILTER.match(tail))
+
+
 def _references(
     text: str, aliases: dict[str, set[int]]
 ) -> tuple[tuple[int, ...], tuple[str, ...], str, bool]:
     references: list[int] = []
     alternatives = False
     missing: list[str] = []
-    after_separator = False
     text = re.sub(r"[, ]+please[.!?]*$", "", text)
     while text:
         # Test longest prefixes by hash lookup, independent of catalog size.
@@ -153,29 +168,15 @@ def _references(
         endpoints = [m.start() for m in re.finditer(r"[\s,;&/]+", text)]
         for end in [len(text), *reversed(endpoints)]:
             suffix = text[end:].strip()
-            if suffix and not (_SEPARATOR.match(suffix) or _FILTER.match(suffix)):
+            if suffix and not (_SEPARATOR.match(suffix) or _filter_boundary(suffix)):
                 continue
-            # Bare "no" can be a Japanese particle inside an unresolved title.
-            # Only interpret it as a filter when followed by a recognized facet.
-            if suffix.startswith("no "):
-                following = _TOKEN.match(suffix[3:])
-                if not following or following.lastgroup != "facet":
-                    continue
             wid = _resolve(text[:end], aliases)
             if wid is not None:
                 references.append(wid)
                 text = text[end:].strip()
                 break
         else:
-            if (
-                (references or missing)
-                and _FILTER.match(text)
-                and (
-                    not after_separator
-                    or not text.startswith("no ")
-                    or _TOKEN.match(text[3:])
-                )
-            ):
+            if (references or missing) and _filter_boundary(text):
                 break
             if ids := _adjacent(text, aliases):
                 references.extend(ids)
@@ -185,9 +186,16 @@ def _references(
             end = boundary.start() if boundary else len(text)
             # Keep preferences after an unknown or shortened alias out of
             # title segmentation. A later retry must still parse the full query.
-            qualifier = re.search(
-                r"\s+(?:but|without|excluding|exclude|avoid|except|less|fewer)\b",
-                text[:end],
+            qualifier = next(
+                (
+                    m
+                    for m in re.finditer(
+                        r"\s+(?:but|without|excluding|exclude|avoid|except|less|fewer|more|no)\b",
+                        text[:end],
+                    )
+                    if _filter_boundary(text[m.start() :].lstrip())
+                ),
+                None,
             )
             if qualifier:
                 end = qualifier.start()
@@ -199,9 +207,7 @@ def _references(
             text = text[end:].strip()
             if qualifier:
                 break
-        after_separator = False
         if separator := _SEPARATOR.match(text):
-            after_separator = True
             alternatives |= separator.group().strip() == "or"
             text = text[separator.end() :]
             if (
