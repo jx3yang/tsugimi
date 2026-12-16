@@ -1,7 +1,7 @@
 """Deterministic English query baseline. Keep title text out of facet matching."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .ingest import normalize
 
@@ -14,6 +14,9 @@ class Intent:
     exclude: tuple[str, ...] = ()
     unresolved: tuple[str, ...] = ()
     alternatives: bool = False
+    any_of: tuple[tuple[str, ...], ...] = ()
+    excluded_references: tuple[int, ...] = ()
+    suffix: str = field(default="", compare=False)
 
 
 # Bounded vocabulary avoids interpreting every incidental metadata tag as a
@@ -57,13 +60,13 @@ _FACETS = "|".join(
 )
 _TOKEN = re.compile(
     rf"\b(?:(?P<negative>no|not|without|avoid|excluding|exclude|skip|except|don't want|do not want)"
-    rf"|(?P<positive>but|with|including|include|instead)|(?P<soft>less|fewer)|(?P<facet>{_FACETS}))\b"
+    rf"|(?P<positive>but|with|including|include|instead)|(?P<soft>less|fewer|more)|(?P<facet>{_FACETS}))\b"
 )
 _LIKE = re.compile(
     r"\b(?:(?<!would )(?<!'d )like|similar to|resembling|along the lines of|in the vein of|comparable to)\s+"
 )
 _FILTER = re.compile(
-    r"(?:but|with|without|that|except|excluding|exclude|avoid|skip|not|no|less)\b"
+    r"(?:but|with|without|that|except|excluding|exclude|avoid|skip|not|no|less|more|fewer)\b"
 )
 _SEPARATOR = re.compile(r"\s*(?:[,;&/]|\b(?:and|or)\b)\s*")
 _QUOTES = "\"'“”‘’"
@@ -75,21 +78,37 @@ def canonical(tag: str) -> str:
     return _CANONICAL.get(value, value)
 
 
-def _facets(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    positive: list[str] = []
+def facet_groups(
+    text: str,
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[tuple[str, ...], ...]]:
+    """Adjacent positive alternatives form one group. Negatives always exclude."""
+    groups: list[list[str]] = []
     negative: list[str] = []
-    destination: list[str] | None = positive
+    mode = "positive"
+    last = 0
     for token in _TOKEN.finditer(text):
-        if token.lastgroup == "negative":
-            destination = negative
-        elif token.lastgroup == "positive":
-            destination = positive
-        elif token.lastgroup == "soft":
-            # "Less" is a preference, never a categorical exclusion.
-            destination = None
-        elif destination is not None:
-            destination.append(canonical(token.group()))
-    return tuple(dict.fromkeys(positive)), tuple(dict.fromkeys(negative))
+        if token.lastgroup != "facet":
+            if token[0] == "more" and token.start() == 0:
+                continue
+            mode = token.lastgroup or "positive"
+            continue
+        term = canonical(token.group())
+        if mode == "negative":
+            negative.append(term)
+        elif mode == "positive":
+            if groups and text[last : token.start()].strip() == "or":
+                groups[-1].append(term)
+            else:
+                groups.append([term])
+        last = token.end()
+    required = tuple(dict.fromkeys(g[0] for g in groups if len(g) == 1))
+    alternatives = tuple(tuple(dict.fromkeys(g)) for g in groups if len(g) > 1)
+    return required, tuple(dict.fromkeys(negative)), alternatives
+
+
+def _facets(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    required, excluded, groups = facet_groups(text)
+    return (*required, *(term for g in groups for term in g)), excluded
 
 
 def _resolve(text: str, aliases: dict[str, set[int]]) -> int | None:
@@ -110,6 +129,10 @@ def _adjacent(text: str, aliases: dict[str, set[int]]) -> tuple[int, ...]:
     endings: dict[int, tuple[int, ...]] = {len(text) + 1: ()}
     for start in reversed([0, *(m.end() for m in re.finditer(" ", text))]):
         for boundary in tuple(endings):
+            # A one-letter component is too weak to infer an implicit list.
+            # Exact aliases and explicitly separated titles are handled earlier.
+            if boundary - 1 - start <= 1:
+                continue
             if (wid := _resolve(text[start : boundary - 1], aliases)) is not None:
                 endings[start] = (wid, *endings[boundary])
                 break
@@ -122,6 +145,7 @@ def _references(
     references: list[int] = []
     alternatives = False
     missing: list[str] = []
+    after_separator = False
     text = re.sub(r"[, ]+please[.!?]*$", "", text)
     while text:
         # Test longest prefixes by hash lookup, independent of catalog size.
@@ -131,13 +155,27 @@ def _references(
             suffix = text[end:].strip()
             if suffix and not (_SEPARATOR.match(suffix) or _FILTER.match(suffix)):
                 continue
+            # Bare "no" can be a Japanese particle inside an unresolved title.
+            # Only interpret it as a filter when followed by a recognized facet.
+            if suffix.startswith("no "):
+                following = _TOKEN.match(suffix[3:])
+                if not following or following.lastgroup != "facet":
+                    continue
             wid = _resolve(text[:end], aliases)
             if wid is not None:
                 references.append(wid)
                 text = text[end:].strip()
                 break
         else:
-            if (references or missing) and (_FILTER.match(text) or _TOKEN.match(text)):
+            if (
+                (references or missing)
+                and _FILTER.match(text)
+                and (
+                    not after_separator
+                    or not text.startswith("no ")
+                    or _TOKEN.match(text[3:])
+                )
+            ):
                 break
             if ids := _adjacent(text, aliases):
                 references.extend(ids)
@@ -145,13 +183,25 @@ def _references(
                 break
             boundary = _SEPARATOR.search(text)
             end = boundary.start() if boundary else len(text)
+            # Keep preferences after an unknown or shortened alias out of
+            # title segmentation. A later retry must still parse the full query.
+            qualifier = re.search(
+                r"\s+(?:but|without|excluding|exclude|avoid|except|less|fewer)\b",
+                text[:end],
+            )
+            if qualifier:
+                end = qualifier.start()
             name = text[:end].strip(" ?!." + _QUOTES)
             if ids := _adjacent(name, aliases):
                 references.extend(ids)
             elif name:
                 missing.append(name)
-            text = text[end:]
+            text = text[end:].strip()
+            if qualifier:
+                break
+        after_separator = False
         if separator := _SEPARATOR.match(text):
+            after_separator = True
             alternatives |= separator.group().strip() == "or"
             text = text[separator.end() :]
             if (
@@ -180,10 +230,19 @@ def parse(query: str, aliases: dict[str, set[int]]) -> Intent:
         references, missing, suffix, alternatives = _references(
             text[cue.end() :], aliases
         )
-        include, exclude = _facets(text[: cue.start()] + " but " + suffix)
-        return Intent("similar", references, include, exclude, missing, alternatives)
-    include, exclude = _facets(text)
-    if not include and not exclude:
+        include, exclude, groups = facet_groups(text[: cue.start()] + " but " + suffix)
+        return Intent(
+            "similar",
+            references,
+            include,
+            exclude,
+            missing,
+            alternatives,
+            groups,
+            suffix=suffix,
+        )
+    include, exclude, groups = facet_groups(text)
+    if not include and not exclude and not groups:
         return Intent("search")
     # A single incidental tag in a plot description is not a hard preference.
     remainder = _TOKEN.sub(" ", text)
@@ -193,4 +252,4 @@ def parse(query: str, aliases: dict[str, set[int]]) -> Intent:
         text,
     ):
         return Intent("search")
-    return Intent("discover", (), include, exclude)
+    return Intent("discover", (), include, exclude, any_of=groups)

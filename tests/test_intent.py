@@ -118,3 +118,45 @@ def test_or_inside_titles_and_filters_is_not_a_reference_separator():
 
     plan = parse("anime like AoT, Clear Sky, or Sun and Moon", aliases)
     assert plan.alternatives and plan.references == (4, 6, 8)
+
+
+def test_missing_reference_cannot_silently_turn_into_a_facet():
+    for text in ("no game no life", "horror mansion gzx"):
+        request = parse(f"anime like AoT or {text}", {"aot": {4}, "no": {22}})
+        assert request.references == (4,)
+        assert request.unresolved == (text,)
+        assert not request.exclude and not request.include
+
+
+def test_missing_prefix_keeps_soft_clause_out_of_references():
+    request = parse(
+        "something chill like blue harbor but less comedy and more romance",
+        {"more": {1}, "romance": {2}},
+    )
+    assert request.unresolved == ("blue harbor",)
+    assert request.references == ()
+    assert not request.include and not request.exclude
+
+
+def test_or_constraints_are_independent_of_reference_alternatives():
+    request = parse(
+        "anime like AoT with action and fantasy or comedy without horror", ALIASES
+    )
+    assert request.include == ("action",)
+    assert request.any_of == (("fantasy", "comedy"),)
+    assert request.exclude == ("horror",)
+    assert not request.alternatives
+
+
+def test_incomplete_title_cannot_be_split_into_single_letter_alias():
+    assert parse("anime like saiki k", {"saiki": {42}, "k": {1}}).unresolved == (
+        "saiki k",
+    )
+    assert parse("anime like K", {"k": {1}}).references == (1,)
+    assert parse("more comedy anime", {}).include == ("comedy",)
+
+
+def test_japanese_particle_is_not_a_negative_genre():
+    a = {"panda": {1}, "no": {2}}
+    assert parse("anime like panda no daibuken", a).unresolved == ("panda no daibuken",)
+    assert parse("anime like panda no horror", a).exclude == ("horror",)

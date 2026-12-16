@@ -125,3 +125,12 @@ def test_upcoming_is_capped_labeled_and_never_forced(tmp_path):
     assert not engine.upcoming.intersection(
         engine.retrieve("adventure anime", "anime", 10)
     )
+
+
+def test_accept_either_genre_without_relaxing_other_constraints(tmp_path):
+    engine = catalog(tmp_path)
+    assert set(engine.retrieve("romance or mystery anime", "anime", 10)) == {8, 10}
+    assert set(
+        engine.retrieve("romance or mystery anime without adventure", "anime", 10)
+    ) == {10}
+    assert set(engine.retrieve("romance and mystery anime", "anime", 10)) == set()

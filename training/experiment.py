@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import sys
+from collections import ChainMap
 from contextlib import closing, redirect_stdout
 from copy import copy
 from pathlib import Path
@@ -30,23 +31,29 @@ DEFAULT = "jina-mlp"
 BUNDLE = ROOT / "fusion-jina-v1"
 
 
+class CheckedAliases:
+    """Keep a per-parse mapping from consumed ambiguous aliases to sentinel IDs."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        self.collisions = {}
+
+    def get(self, alias):
+        ids = self.engine.aliases.get(alias)
+        if ids and len(ids) > 1 and len({self.engine.family[i] for i in ids}) > 1:
+            key = -1 - len(self.collisions)
+            self.collisions[key] = alias, ids
+            return {key}
+        return ids
+
+
 def checked_parse(engine, query):
     """Only reject collisions actually consumed by the longest-match parser."""
-    collisions = {}
-
-    class Aliases:
-        def get(self, alias):
-            ids = engine.aliases.get(alias)
-            if ids and len(ids) > 1 and len({engine.family[i] for i in ids}) > 1:
-                key = -1 - len(collisions)
-                collisions[key] = alias, ids
-                return {key}
-            return ids
-
-    plan = parse(query, Aliases())
+    aliases = CheckedAliases(engine)
+    plan = parse(query, aliases)
     for wid in plan.references:
-        if wid in collisions:
-            ambiguity(engine, *collisions[wid])
+        if wid in aliases.collisions:
+            ambiguity(engine, *aliases.collisions[wid])
     return plan
 
 
@@ -104,7 +111,7 @@ def resolve_reference(engine, query, *, search=False):
             )
             names = set(map(_name, work["aliases"]))
             key = next(p for p in prefixes if _name(p) in names)
-            local.aliases = {**engine.aliases, key: {work["id"]}}
+            local.aliases = ChainMap({key: {work["id"]}}, engine.aliases)
             return local, checked_parse(local, query)
     if partial:
         return bind(engine, query, *partial)
@@ -127,7 +134,7 @@ def bind(engine, query, prefix, matches):
             ambiguity(engine, prefix, matches)
         matches = {anchor}
     local = copy(engine)
-    local.aliases = {**engine.aliases, prefix: matches}
+    local.aliases = ChainMap({prefix: matches}, engine.aliases)
     return local, checked_parse(local, query)
 
 

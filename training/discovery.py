@@ -3,7 +3,7 @@
 import re
 
 from tsugimi.ingest import normalize
-from tsugimi.intent import Intent, _facets
+from tsugimi.intent import Intent, _facets, parse
 
 from . import reference_search
 
@@ -14,9 +14,11 @@ _CALM = re.compile(
 
 def profile(query):
     text = normalize(query)
-    include, exclude = _facets(text)
+    parsed = parse(query, {})
+    include = parsed.include
+    raw_terms, exclude = _facets(text)
     expanded, negatives = _facets(_CALM.sub("iyashikei", text))
-    genres = list(include)
+    genres = list(dict.fromkeys(raw_terms))
     prompt = query.strip()
     if "iyashikei" in expanded and "iyashikei" not in negatives:
         genres = list(dict.fromkeys([*genres, "iyashikei", "slice of life"]))
@@ -48,7 +50,7 @@ def retrieve(engine, query, key):
     local.postings = {
         t: [(i, 1.0) for i in engine.by_feature.get(t, ())] for t in requested
     }
-    plan = Intent("similar", (key,), include, exclude)
+    plan = Intent("similar", (key,), include, exclude, any_of=parse(query, {}).any_of)
     hits = local._rank(plan, "anime", 100, query)
     ids = [h["id"] for h in hits]
     if not ids:
@@ -65,5 +67,6 @@ def retrieve(engine, query, key):
             "metadata": work["genres"],
             "include": include,
             "exclude": exclude,
+            "any_of": plan.any_of,
         },
     }

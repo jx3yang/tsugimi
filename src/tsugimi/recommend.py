@@ -149,11 +149,14 @@ class Ranker:
     ) -> list[dict]:
         if plan.unresolved or (plan.mode == "similar" and not plan.references):
             return []
-        banned = {self.family[i] for i in plan.references}
+        banned = {self.family[i] for i in (*plan.references, *plan.excluded_references)}
         eligible = None
         for t in plan.include:
             ids = self.by_feature.get(canonical(t), set())
             eligible = ids if eligible is None else eligible & ids
+        for group in plan.any_of:
+            union = {i for t in group for i in self.by_feature.get(canonical(t), ())}
+            eligible = union if eligible is None else eligible & union
         blocked: set[int] = set()
         for t in plan.exclude:
             blocked.update(self.by_feature.get(canonical(t), ()))
@@ -233,6 +236,9 @@ class Ranker:
                 i = self._entry(i)
             w = self.works[i]
             why = list(plan.include)
+            why.extend(
+                t for group in plan.any_of for t in group if t in self.features[i]
+            )
             if plan.references:
                 overlap = self.vectors[i].keys() & seed.keys()
                 why.extend(
@@ -275,6 +281,7 @@ class Ranker:
                 "unresolved": list(plan.unresolved),
                 "include": list(plan.include),
                 "exclude": list(plan.exclude),
+                **({"any_of": [list(g) for g in plan.any_of]} if plan.any_of else {}),
                 "hits": self._rank(plan, kind, max(k, 30) if self.scorer else k, query),
             }
             if self.scorer:

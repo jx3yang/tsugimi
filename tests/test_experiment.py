@@ -346,3 +346,12 @@ def test_hybrid_only_skips_jina_and_fusion(monkeypatch):
     (row,) = exp.run(engine(), ["anime like Harbor"], 1, False, method="hybrid")
     assert row["hybrid"] == ["Mirror"]
     assert exp.DEFAULT == "jina-mlp" and exp.DEFAULT not in row
+
+
+def test_plot_search_does_not_force_incidental_genre():
+    from training.discovery import profile
+
+    assert profile("a detective who solves mysterious murders")[1] == ()
+    assert profile("a detective who solves mysterious murders without gore")[2] == (
+        "gore",
+    )
