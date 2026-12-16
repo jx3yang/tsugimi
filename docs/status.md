@@ -6,7 +6,7 @@ Read the [supervised experiment record](matched-pilot.md) and [fitting plan](mat
 
 The GPU diagnostics use the first three of 119 historical lists. The independently reviewed Qwen comparison shows strong slot preference. See [results and rotation checks](matched-pilot.md#paired-qwen-results-on-the-first-three-diagnostic-requests). LightOn prediction and automatic review were in progress at this checkpoint. Only released and adapted predictions on the same cases are comparable. The mixed-intent shard passed independent review with 20 agreed quartets. Before larger training, address all-tied groups, secure independent validation grades and check longer inputs on the 8 GB device. Keep the full experiment separate from the four-query verification pilot.
 
-Local checks passed for both Python versions, including wheel install and smoke checks. Python 3.14 with semantic extras passed 463 tests with one optional module skipped. Python 3.12 minimal passed 437 tests with 13 skips. The separate student environment passed all eight optional CPU model contract tests. Use `scripts/matched-diagnostics` to resume scoring if interrupted. Read .tsugimi/review-{q,l}.json before trusting the corresponding scores.
+Local checks passed for both Python versions, including wheel install and smoke checks. Python 3.14 with semantic extras passed 463 tests with one optional module skipped. Python 3.12 minimal passed 437 tests with 13 skips. The separate student environment passed all nine optional CPU model contract tests. Use `scripts/matched-diagnostics` to resume scoring if interrupted. Read .tsugimi/review-{q,l}.json before trusting the corresponding scores.
 
 ## Previous · M2 matched ranking · 2026-12-15
 

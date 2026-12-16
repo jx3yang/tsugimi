@@ -224,3 +224,19 @@ def test_reject_stale_fit_before_loading_weights(tmp_path, monkeypatch):
         with pytest.raises(ValueError, match="one-step"):
             runner.run("q35", tmp_path / "data", tmp_path, out)
         assert not out.exists()
+
+
+def test_rotation_choice_identity_and_ties():
+    from training.matched_rotation import measure, variants
+
+    cards = [card({"title": letter}) for letter in "ABCD"]
+    packet = render("Another anime", [], cards)
+    for shift, text in enumerate(variants(packet)):
+        choices = json.loads(text)["candidates"]
+        z = torch.tensor([2.0 if c["title"] == "B" else 0.0 for c in choices])
+        result = measure(z, shift)
+        assert result["original"] == 1
+        assert result["ties"] == 2
+        assert z[result["winner"]] == 2
+    with pytest.raises(ValueError):
+        measure(torch.tensor([1, 2, 3, float("nan")]), 0)
