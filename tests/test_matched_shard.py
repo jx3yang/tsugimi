@@ -129,3 +129,16 @@ def test_invalid_release_never_publishes_partial_views(tmp_path, release, bad):
     with pytest.raises(ValueError):
         shard.build(root, root, root, root / "out", 0, 3 if bad == "range" else 1)
     assert not (root / "out").exists()
+
+
+def test_unanswerable_queries_never_enter_ranking_supervision():
+    engine = SimpleNamespace(
+        features={0: {"comedy"}, 1: {"adventure"}, 2: {"comedy", "adventure", "drama"}}
+    )
+    row = {"references": [], "include": ["Comedy", "Adventure"], "exclude": ["Drama"]}
+    assert shard.eligibility(engine, row, [0, 1]) == "no_catalog_match"
+    with pytest.raises(ValueError):
+        shard.eligibility(engine, row, [0, 1, 2])
+    engine.features[3] = {"adventure", "comedy"}
+    assert shard.eligibility(engine, row, [0, 1]) == "retrieval_miss"
+    assert shard.eligibility(engine, row, [0, 1, 3]) == "rank"

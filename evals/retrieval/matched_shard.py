@@ -14,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tsugimi.ingest import normalize
+from tsugimi.intent import canonical as term
 from tsugimi.minilm import REVISION
 from tsugimi.recommend import Ranker
 
@@ -75,6 +76,23 @@ def _aligned(engine, cases, train, pools):
         yield row, ids
 
 
+def eligibility(engine, row, ids):
+    if row["references"]:
+        return "rank"
+    included = set(map(term, row["include"]))
+    excluded = set(map(term, row["exclude"]))
+    if not included or any(excluded & engine.features[i] for i in ids):
+        raise ValueError("Missing criteria or excluded term in candidate pool")
+    if any(included <= engine.features[i] for i in ids):
+        return "rank"
+    if any(
+        included <= features and not excluded & features
+        for features in engine.features.values()
+    ):
+        return "retrieval_miss"
+    return "no_catalog_match"
+
+
 def build(root, data, pools, out, offset, count):
     if type(offset) is not int or type(count) is not int or offset < 0 or count < 1:
         raise ValueError("Invalid query slice")
@@ -123,6 +141,11 @@ def build(root, data, pools, out, offset, count):
                 categories[row["category"]] += 1
                 if not offset <= n < offset + count:
                     continue
+                status = eligibility(engine, row, ids)
+                if status != "rank":
+                    raise ValueError(
+                        f"Offset {n} is ineligible for ranking supervision ({status})"
+                    )
                 qid = row["qid"]
                 selected[qid] = ids
                 refs = [lookup(i) for i in row["references"]]

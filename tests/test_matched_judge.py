@@ -7,7 +7,6 @@ import pytest
 
 def test_generated_families_and_intents():
     from evals.retrieval.matched_generate import generate
-
     from tsugimi.franchise import families
     from tsugimi.ingest import normalize
 
@@ -55,9 +54,8 @@ def payload():
 
 
 def test_teacher_input_leaks():
-    from training.matched_inputs import teacher
-
     from evals.retrieval.matched import canonical
+    from training.matched_inputs import teacher
 
     text = payload()
     assert teacher(text) == text
@@ -115,10 +113,9 @@ def test_pilot_bands():
 
 
 def test_pilot_receipt_binding(tmp_path):
-    from evals.retrieval.matched_pilot import MODEL, PROTOCOL, collect, quartets
-
     from evals.retrieval.matched import TIER, fingerprint, render
     from evals.retrieval.matched_cards import card
+    from evals.retrieval.matched_pilot import MODEL, PROTOCOL, collect, quartets
 
     def write(name, data):
         text = data if isinstance(data, str) else json.dumps(data)
