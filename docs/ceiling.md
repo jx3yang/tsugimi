@@ -1,5 +1,7 @@
 # Frozen candidate recall and oracle ranking
 
+This earlier retrieval diagnostic explains why [Jina-MLP](ranking-heads.md#experimental-default) can change Recall@10 while preserving Recall@100 on frozen pools.
+
 C5 · Recompute the observed vote metrics without fitting, retrieving or modifying candidate lists. This [diagnostic](../evals/retrieval/ceiling.py) uses the frozen rankings and model manifest, [community suggestions](feedback-sources.md) and [local audience support](colikes.md).
 
 ```sh

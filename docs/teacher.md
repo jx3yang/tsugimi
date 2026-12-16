@@ -1,5 +1,7 @@
 # Offline pointwise teacher pilot
 
+These CPU teacher pilots are diagnostics. Neither supplies training targets for the current fusion model. See [current ranking design](ranking-heads.md#experimental-default).
+
 C5 and C11 · Run this experiment separately from [human judgments](golden-dataset.md). Use synthetic requests and a private research catalog with the [pinned CPU model](enrich.md). Each input JSONL line has exactly four fields. Use internal catalog IDs. The following example is fictional.
 
 ```json

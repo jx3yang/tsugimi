@@ -36,13 +36,13 @@ The owner prioritized data acquisition before further downstream tuning. Give an
 
 The owner asked the lead to start ready tasks without waiting for individual prompts. Assign disjoint worktrees and a single integration owner. While contributors verify their changes, the lead can resolve publication and shared checks within the agreed scope. Merge completed branches, run a combined acceptance case and check hosted results at the published revision. Continue to surface decisions that require new authority.
 
-A warm local cache hid a missing installation step on both hosted interpreters. Make dependency preparation explicit and verify the installed artifact in isolation. Preserve the [failed run diagnosis and outcome](../../docs/status.md#public-code-and-local-research--2026-12-14) for the next release.
+A warm local cache hid a missing installation step on both hosted interpreters. Make dependency preparation explicit and verify the installed artifact in isolation. Preserve the [failed run diagnosis and outcome](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/status.md#public-code-and-local-research--2026-12-14) for the next release.
 
 ## W025 · Give scale-up an owner and a measurable stopping point
 
 2026-12-14 · Owner direction and observed practice
 
-The owner challenged the pause after a small pilot and requested parallel acquisition with pacing. Once the pilot works, keep a named contributor on the upstream dependency. Assign independent sources and shared automation to separate worktrees. Have the integrator reconcile overlaps, measure usable coverage after validation and report the remaining gap. Prefer a verified bulk artifact when available. For permitted incremental access, exercise throttling, interrupted writes and a second run that skips completed work. Separate request pacing from permission to perform an operation. See the [integrated results](../../docs/status.md#bulk-metadata--2026-12-14).
+The owner challenged the pause after a small pilot and requested parallel acquisition with pacing. Once the pilot works, keep a named contributor on the upstream dependency. Assign independent sources and shared automation to separate worktrees. Have the integrator reconcile overlaps, measure usable coverage after validation and report the remaining gap. Prefer a verified bulk artifact when available. For permitted incremental access, exercise throttling, interrupted writes and a second run that skips completed work. Separate request pacing from permission to perform an operation. See the [integrated results](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/status.md#bulk-metadata--2026-12-14).
 
 ## W026 · Keep the input fixed when acceptance criteria change
 
@@ -90,7 +90,7 @@ The owner requires training pipelines and their documentation in source control.
 
 2026-12-14 · Observed practice
 
-When a learned system performs unexpectedly, preserve the labeled relationships and change one incidental property of the training examples. Retrain with the same settings and check whether behavior follows that property on unchanged evaluation inputs. Record both the original outcome and the counterfactual before proposing a fix. See the [position diagnostic](../../docs/teacher-audit.md#position-diagnostic).
+When a learned system performs unexpectedly, preserve the labeled relationships and change one incidental property of the training examples. Retrain with the same settings and check whether behavior follows that property on unchanged evaluation inputs. Record both the original outcome and the counterfactual before proposing a fix. See the [position diagnostic](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/teacher-audit.md#position-diagnostic).
 
 ## W034 · Count distinct inputs before expanding examples
 
@@ -102,7 +102,7 @@ Define the unit of coverage before scaling a dataset. Count distinct user intent
 
 2026-12-14 · Observed practice
 
-Matching sample counts alone can leave several variables changing together. Preserve a broad comparison of realistic workflows, then build a second comparison that holds the inputs, presentation and budget fixed. Record which examples were eligible for both treatments and which were lost. Test that the intended variable is the only one that changes. See the [student experiments](../../docs/student-experiments.md).
+Matching sample counts alone can leave several variables changing together. Preserve a broad comparison of realistic workflows, then build a second comparison that holds the inputs, presentation and budget fixed. Record which examples were eligible for both treatments and which were lost. Test that the intended variable is the only one that changes. See the [student experiments](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/student-experiments.md).
 
 ## W036 · Pair an explicit check with a realistic task
 
@@ -183,3 +183,27 @@ An owner may select a research default before release criteria are met. Give tha
 **Reusable procedure.** Inspect the installed detection logic, reproduce the warning, compare default and explicit alternatives on frozen real inputs, then scope the verified setting to the affected component. Keep a repeatable check for upgrades.
 
 **Evidence and outcome.** The [tokenizer replay](../../docs/ranker-architecture.md) found 21 differences with the suggested setting and zero with the explicit release-compatible setting.
+
+## W047 · Retire misleading results without losing reproducibility
+
+2026-12-15 · Integration · Owner direction and observed practice
+
+**Trigger.** The owner asked to remove invalid experiment results and make the current design and measurements visible at the repository entry point.
+
+**Decision and tradeoff.** Keep the current command, scope, baseline and evidence together. Replace obsolete reports with a short explanation and revision-specific links. Preserve reusable pipelines, counterexamples and training contracts. Historical reproduction may require checking out that revision.
+
+**Reusable procedure.** Inventory tracked documents and outputs, trace imports and command references, and divide the review by path. Remove isolated probes only after checking dependencies. Replay the current baseline and verify links, anchors and examples before publishing.
+
+**Evidence and outcome.** The [retirement index](../../docs/retired-experiments.md) documents exclusions. The [README](../../README.md#benchmark) records the current comparison and its limits.
+
+## W048 · Verify commit attribution before publishing
+
+2026-12-15 · Integration · Owner direction
+
+**Trigger.** Commits used a tool identity instead of the owner's requested GitHub identity.
+
+**Decision and tradeoff.** Use the requested account and its verified GitHub noreply address in local repository configuration. Leave previously published history intact.
+
+**Reusable procedure.** Check existing settings first. Verify the author and committer separately before committing, inspect the resulting commit and confirm remote attribution. Avoid command-level overrides that bypass the chosen configuration.
+
+**Evidence and outcome.** [Agent instructions](../../AGENTS.md#resume-and-scope) now include the identity check.

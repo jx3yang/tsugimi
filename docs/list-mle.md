@@ -1,5 +1,7 @@
 # Listwise distillation with Qwen3.5
 
+Historical training recipe. The constrained readout failed behavioral checks. Do not start a fresh fit from this recipe. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5 and C10–C13 · 2026-12-15. Measure whether training on complete rankings and comparing titles jointly improves the [full-pool pointwise experiment](focus.md#full-pool-results--2026-12-15). The offline comparison keeps the title and genre evidence, frozen retrieval, 119 development queries, training identities, base model and adapter architecture. Serving stays unchanged. Synopsis experiments remain paused.
 
 ## What the student learns
@@ -62,40 +64,6 @@ scripts/light-rank .tsugimi/light-v1 .tsugimi/list-mle-v1
 
 The final command independently replays the saved window orders against the vote snapshot. Use a fresh output directory for a new experiment. The runner skips completed stages and training starts over if interrupted before recipe creation. Inspect base.json, recipe.json, tuned.json and report.json locally. Store no data or adapters in Git.
 
-## Measured results · 2026-12-15
+## Outcome
 
-All runs used the same 119 development queries and original hybrid top 100. Each column averages queries equally. Replacements count titles entering the top ten from ranks 11–100.
-
-| Method | nDCG@10 | Recall@10 | Mean replacements |
-|---|---:|---:|---:|
-| Hybrid | .3137 | 24.98% | 0 |
-| Qwen3.5 pointwise | .1522 | 13.01% | 8.72 |
-| Qwen3.5 ListMLE | .1527 | 13.32% | 8.28 |
-| Hybrid and ListMLE rank blend | .2869 | 22.08% | 3.72 |
-| LightOn LW released | .2866 | 25.07% | 1.21 |
-| LightOn LW tuned | .2694 | 24.94% | 1.80 |
-
-The ListMLE change versus pointwise was +.0006 nDCG (paired 95% interval −.0327 to +.0354) and +.31 recall percentage points (−2.58 to +3.26). Both comparisons are inconclusive. The ListMLE pass lost 222 supported top-ten entries and added 95 relative to hybrid.
-
-LightOn tuning changed nDCG by −.0172 (−.0359 to +.0019) and recall by −.13 percentage points (−1.28 to +1.02) versus released weights. The intervals include zero. Both LightOn checkpoints ranked below hybrid on nDCG with paired intervals excluding zero. Released LightOn lost 23 supported entries and added 23. Tuned LightOn lost 39 and added 33. The top-ten membership constraint limits recall changes.
-
-On the RTX 5060 Laptop, ListMLE training took 1,486 seconds and prediction took 491 seconds. Mean permutation loss fell from 10.207 to 10.082. LightOn training took 1,751 seconds and its mean loss per choice fell from .9522 to .9064. Released and tuned inference took 569 and 585 seconds respectively. These times cover whole batched runs and exclude checkpoint loading for inference. Both reports replayed byte for byte.
-
-### Order sensitivity
-
-In the original sliding windows, the released model picked slot three first 4,471 times out of 5,831. Earlier winners carry into later windows, so that count confounds position with candidate selection. As an exploratory control, rotate each query's original hybrid top four through all four positions without carrying winners forward. Each title appears once in each slot.
-
-| Checkpoint | First choice counts by slot 1 / 2 / 3 / 4 | Same title won all four rotations |
-|---|---|---:|
-| Released | 106 / 164 / 97 / 109 | 47 of 119 |
-| Tuned | 264 / 67 / 47 / 98 | 30 of 119 |
-
-The apparent third-slot preference did not persist. The tuned model picked slot one in 55.5% of presentations and changed its winner on 89 of 119 queries. This measures order sensitivity on four-title lists. It cannot explain the entire nDCG gap. Keep hybrid in serving. Before further tuning, test balanced rotations on deeper single-reference teacher lists and reserve fresh evaluation queries.
-
-Run once after the LightOn comparison. The diagnostic writes rotations.json exclusively.
-
-```sh
-HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-  PYTHONPATH="$PWD/.cache/q35-env/lib/python3.12/site-packages" \
-  .cache/student-env/bin/python -m training.light_rotation .tsugimi/light-v1 .tsugimi/deep-scale-v1/inputs.jsonl
-```
+The restricted Qwen readout and LightOn window experiments did not establish reliable full-list ranking. Check the [architecture review](ranker-architecture.md) before adapting this code. The [original report](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/list-mle.md) retains rotation results and run times.

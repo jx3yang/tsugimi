@@ -1,10 +1,12 @@
 # Proposed release and recovery runbook
 
+The [research default](ranking-heads.md) runs via `scripts/experiment`. Its hybrid candidate pool, Jina model, trained MLP and private catalog are outside the packaged serving release. The following production procedures are targets. For current local behavior, see [catalog refresh](catalog.md) and [search](../src/tsugimi/search.py).
+
 ## Environments and configuration
 
 The manifest declares required assets. Model cache, encoder initialization, weight checks and model rollback below apply only to releases that use them. Lexical deployments require the SQLite search artifact and FTS5 support. Verify a known alias, plot term and filtered miss before readiness. If withdrawn data remains accessible, disable affected releases immediately, including detail routes and rollback targets. Rebuild before restoring service.
 
-- Development uses a locked Python environment, temporary data root, fixture HTTP and fake encoder. After approval document exact bootstrap and check commands in AGENTS.md. Keep real model tests in a separate cached profile. No GPU or credentials for routine work.
+- Development uses a locked Python environment, temporary data root, fixture HTTP and fake encoder. Use the [bootstrap and check commands](../AGENTS.md#local-checks). Keep real model tests in a separate cached profile. No GPU or credentials for routine work.
 - Pilot and production use a single Linux host, unprivileged batch account, local disk, one writer lock, read-only search access to releases and model cache. Only the web tier accepts traffic. Start with manual invocation. Once refresh cadence is agreed, schedule the same commands with a systemd timer, prevent overlap and notify an assigned operator on failure.
 - Resolve defaults then TOML then environment then CLI. Validate absolute data root, year range, policy, model revision, device, batch size, timeout, pacing, budgets and retention. Record sanitized effective config digest per run. Keep staging and releases on one filesystem. Reserve space for staging, current, previous and backup before refresh.
 - Inject the selected LLM provider credential only into approved enrichment jobs via host secret store. Never include secrets in arguments, manifests, CI artifacts or logs. Rotate on exposure and revoke old values. Exclude databases, caches, local config and outputs from source control. Confirm current source access, storage, redistribution, model licensing and provider data handling before live use. Distribution defaults to software only.

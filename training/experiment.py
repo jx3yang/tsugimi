@@ -225,7 +225,7 @@ def benchmark(engine, fresh):
     return result
 
 
-def run(engine, queries, k, compare):
+def run(engine, queries, k, compare, *, method=DEFAULT):
     rows = [
         {
             **(
@@ -252,14 +252,12 @@ def run(engine, queries, k, compare):
         else [row]
         for row in rows
     ]
-    plots = live(engine, [item for batch in batches for item in batch])
+    rerank = compare or method == DEFAULT
+    if rerank:
+        plots = live(engine, [item for batch in batches for item in batch])
     results = []
     for row, batch in zip(rows, batches, strict=True):
-        logits = predict(engine, batch, plots)
-        reduce = max if row.get("aggregation") == "max" else fmean
-        values = [reduce(column) for column in zip(*logits, strict=True)]
         ids = row["ids"]
-        order = rank(ids, values)
 
         def titles(items):
             return [
@@ -272,7 +270,6 @@ def run(engine, queries, k, compare):
             "query": row["query"],
             "reference": engine.works[row["seed"]]["title"],
             "candidates": len(ids),
-            DEFAULT: titles(order),
         }
         if "seeds" in row:
             names = [engine.works[i]["title"] for i in row["seeds"]]
@@ -283,8 +280,13 @@ def run(engine, queries, k, compare):
             )
         if "discovery" in row:
             entry["discovery"] = row["discovery"]
-        if compare:
+        if compare or method == "hybrid":
             entry["hybrid"] = titles(ids)
+        if rerank:
+            logits = predict(engine, batch, plots)
+            reduce = max if row.get("aggregation") == "max" else fmean
+            values = [reduce(column) for column in zip(*logits, strict=True)]
+            entry[DEFAULT] = titles(rank(ids, values))
         results.append(entry)
     return results
 
@@ -292,7 +294,13 @@ def run(engine, queries, k, compare):
 def main():
     p = argparse.ArgumentParser(prog="scripts/experiment", description=__doc__)
     p.add_argument("queries", nargs="*")
-    p.add_argument(
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--method",
+        choices=(DEFAULT, "hybrid"),
+        help=f"Rank queries with one method (default {DEFAULT})",
+    )
+    mode.add_argument(
         "--compare",
         action="store_true",
         help="Print original hybrid alongside the experimental default",
@@ -317,6 +325,7 @@ def main():
             args.find is not None
             and (args.compare or not 1 <= len(args.find.strip()) <= 500)
         )
+        or (not args.queries and (args.method or args.compare))
         or (args.fresh and not args.benchmark)
         or not 1 <= args.k <= 100
     ):
@@ -352,7 +361,13 @@ def main():
             if args.benchmark:
                 print(json.dumps(benchmark(engine, args.fresh), indent=2))
                 return
-            results = run(engine, args.queries, args.k, args.compare)
+            results = run(
+                engine,
+                args.queries,
+                args.k,
+                args.compare,
+                method=args.method or DEFAULT,
+            )
         if args.json:
             print(json.dumps(results, ensure_ascii=False, indent=2))
             return
@@ -360,7 +375,9 @@ def main():
             print(
                 f"\n{entry['query']}  ({entry['reference'] or 'discovery · experimental transfer'}, {entry['candidates']} candidates)"
             )
-            for name in ("hybrid", DEFAULT) if args.compare else (DEFAULT,):
+            for name in (
+                ("hybrid", DEFAULT) if args.compare else (args.method or DEFAULT,)
+            ):
                 print(f"\n{name}")
                 for j, title in enumerate(entry[name], 1):
                     print(f"{j:>3}. {title}")

@@ -1,5 +1,7 @@
 # Local synthetic recommendation benchmark
 
+This checks the retrieval engine. The [119-list replay](ranking-heads.md#experimental-default) verifies the Jina-MLP ranking path separately.
+
 M2 · C5 and C9–C13 · Generate 10,000 distinct requests from the [enriched research index](mal-bulk.md#build-the-local-research-index). This smoke suite measures routing, constraints, leakage and runtime. Human relevance judgments remain a separate [golden dataset](golden-dataset.md).
 
 ```sh

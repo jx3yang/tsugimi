@@ -1,6 +1,6 @@
 # Proposed component contracts
 
-Draft work packages linked to [B1–B8](../baseline.md). Names describe future interfaces. Each package owns its tests. Changes to shared shapes require a reviewed example and compatibility decision first.
+Target work packages linked to [B1–B8](../baseline.md). Use the [fixture refresh](../catalog.md), [lookup adapter](../anilist.md) and [research index](../mal-bulk.md) guides for implemented interfaces. Each package owns its tests. Changes to shared shapes require a reviewed example and compatibility decision first.
 
 ## C1 · Catalog and policy | B3–B5, B7
 
@@ -33,24 +33,24 @@ Example English blank and romaji Kaze uses Kaze. A valid result writes once. A m
 ## C4 · Release builder | optional dense comparison with B8
 
 1. Read a consistent completed catalog revision. Create search.sqlite with permitted display fields, source links, normalized aliases, medium and stable IDs. Include a title lookup index and, for lexical or hybrid profiles, an FTS5 index over permitted titles, aliases, genres and cleaned descriptions. Test FTS5 availability on target builds. Verify consistency and close the standalone file without pending journal state.
-2. Dense and hybrid experiments add ids.npy and vectors.npy over the permitted plot subset in ascending ID order. Implement encode_documents and encode_queries returning finite float32 matrices. Test a fake first. Pin input recipes, tokenizer, truncation, pooling and query settings. Batch to bounded memory, reject zero vectors and normalize for cosine. Compare source text first. Generated text is a separate recipe with explicit coverage.
+2. The private [research vector cache](../vectors.md) stores IDs and normalized vectors together in vectors.npz in ascending ID order, including tag or title fallbacks. For a future plot-only release, restrict rows to the permitted plot subset. Implement encode_documents and encode_queries returning finite float32 matrices. Test a fake first. Pin input recipes, tokenizer, truncation, pooling and query settings. Batch to bounded memory, reject zero vectors and normalize for cosine. Compare source text first. Generated text is a separate recipe with explicit coverage.
 3. Record release ID, scope, policy, schema, tokenizer, ranker, build revision, counts and file hashes in the manifest. Include encoder identity, dimension, ordered input digest and weight hashes only where applicable. Require nonempty display data, unique IDs, complete alias mapping and exact equality between expected dense IDs and matrix row labels. Never load pickled arrays. Follow [publication procedure](../operations.md).
 
 Example IDs 42 and 57 share a title. Only 57 has a usable plot. Both have title entries and only 57 has a vector. A failed build leaves current unchanged.
 
 ## C5 · Retrieval and ranking
 
-This is the control strategy. [C9–C13](../recsys.md) extend it for discovery. Exact title precedence and nonempty query requirements below apply to text lookup. Similar mode can use a verified seed alone.
+This section describes the lexical and dense lookup controls. In the separate [experimental ranking path](../ranking-heads.md), hybrid combines metadata and MiniLM similarity with quality adjustments. Jina-MLP reranks that pool by default. [C9–C13](../recsys.md) extend it for discovery. Exact title precedence and nonempty query requirements below apply to text lookup. Similar mode can use a verified seed alone.
 
 1. Pin a verified release. Validate trimmed query length 1–500, medium and integer k in 1–100. Resolve exact normalized aliases first. Restrict all paths to the requested medium and allowed IDs before limiting candidates. Never forward raw user syntax into FTS MATCH. Tokenize and quote literal terms with a bounded term count. Handle no tokens without a syntax error.
-2. For lexical retrieval use BM25 with lower raw values first. For dense retrieval use the paired query encoder, reject incompatible recipes, score normalized vectors by descending dot product in blocks. Tie-break each list by ascending ID. Start with 100 candidates per path. For hybrid use reciprocal rank fusion, summing 1/(60 + one-based rank) over lists containing the ID. Tune only on development queries. Rank exact matches first, then remaining candidates by fused score or single-list order, deduplicate, tie-break by ID and take k.
+2. For lexical retrieval use BM25 with lower raw values first. For dense retrieval use the paired query encoder, reject incompatible recipes, score normalized vectors by descending dot product in blocks. Tie-break each list by ascending ID. Start with 100 candidates per path. For the lookup hybrid use reciprocal rank fusion, summing 1/(60 + one-based rank) over lists containing the ID. Tune only on development queries. Rank exact matches first, then remaining candidates by fused score or single-list order, deduplicate, tie-break by ID and take k.
 3. Return release ID, strategy and hits with ID, title, medium, nullable year, source credit, rank and match type. Keep raw scores in evaluation diagnostics. Scores across strategies are incomparable. Never silently switch a damaged hybrid release to lexical.
 
 Example An exact alias outranks a plot-only hit. In hybrid a record ranked second on both lists scores 2/62 and beats a non-exact record ranked first on just one list at 1/61. Empty filtered scope yields no hits.
 
 ## C6 · CLI and runs | all workflows
 
-1. Parse explicit data root and validated configuration. Wire clients lazily. Proposed commands are tsugimi sync --source NAME --kind all, tsugimi inspect --id 42, optional tsugimi summarize --run ID, tsugimi build --run ID --strategy lexical|dense|hybrid, tsugimi verify --release ID, tsugimi promote --release ID and tsugimi search QUERY --kind all --k 10. Sync accepts --resume ID. Summarize and build use completed catalog runs. Restrict derived builds to the current frozen catalog revision. Invalidate old run eligibility after further writes to media.
+1. Parse explicit data root and validated configuration. Wire clients lazily. See the [installed CLI](../../src/tsugimi/cli.py) for active subcommands. Proposed release management commands are tsugimi sync --source NAME --kind all, tsugimi inspect --id 42, optional tsugimi summarize --run ID, tsugimi build --run ID --strategy lexical|dense|hybrid, tsugimi verify --release ID, tsugimi promote --release ID and tsugimi search QUERY --kind all --k 10. Sync accepts --resume ID. Summarize and build use completed catalog runs. Restrict derived builds to the current frozen catalog revision. Invalidate old run eligibility after further writes to media.
 2. Send versioned JSON results to stdout and sanitized events to stderr. Exit 0 success, 2 invalid input/config, 3 incomplete dependency or budget, 4 integrity/storage failure. Propagate nested failures. On interrupt stop intake, finish or roll back the current transaction and mark interrupted for resume.
 3. Test fresh initialization and refresh per [operations](../operations.md). Test in isolated directories.
 

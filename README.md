@@ -1,6 +1,29 @@
 # Tsugimi
 
-**Find your next story.** Tsugimi is a local anime and manga search prototype. Five fictional titles are searchable offline. No API keys or model files are needed.
+Tsugimi is an anime and manga search prototype. The offline demo includes five fictional works and needs no credentials or model files. The [anime recommendation experiments](#experimental-anime-ranking) run on a separate, private catalog.
+
+## How recommendations work
+
+**Jina-MLP is the default in `scripts/experiment`.** Hybrid retrieves the candidates and remains available as a standalone baseline. The [demo and web app](#run) use the lightweight search service.
+
+1. Resolve reference titles or interpret a discovery request. Apply supported filters and exclude the reference franchises.
+2. Hybrid retrieves up to 100 distinct families using metadata overlap and MiniLM similarity. For title queries, these signals have weights of 65% and 35% before quality and entry adjustments.
+3. Frozen Jina Reranker v3.5 scores the candidate synopses together. Three small neural networks combine those scores with metadata similarity, a rating bonus, an entry penalty and a missing-synopsis flag. Their mean score determines the final order.
+
+For multiple titles, “or” takes the strongest match and “and” averages scores. Free-text requests use the query as semantic input. See [ranking design and training](docs/ranking-heads.md) for the exact rules.
+
+## Benchmark
+
+On **119 single-title development queries**, each method ranked the same 100 candidates per query. The [evaluation](docs/feedback-sources.md) counts a family as relevant when a linked title received at least three community recommendations. The [fusion models](docs/ranking-heads.md#fit-contract) trained on 695 separate reference families.
+
+| Ranker | nDCG@10 | Recall@5 | Recall@10 | Recall@20 | Recall@100 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hybrid | 0.3137 | 14.73% | 24.98% | 36.63% | 69.04% |
+| **Jina-MLP** | **0.4300** | **21.85%** | **32.54%** | **44.89%** | 69.04% |
+
+Jina-MLP improved nDCG@10 on 85 queries, lost on 32 and tied on two. Recall@10 increased by **7.56 percentage points**. Recall@100 stays fixed because reranking only changes the order. Multi-title and mood requests need separate benchmarks. Independent human evaluation remains open.
+
+Reproduce with `scripts/experiment --benchmark` on a [prepared research checkout](docs/ranking-heads.md#experimental-default). This checks all retrieved IDs and replays cached Jina scores. Add `--fresh` for live CUDA scoring.
 
 ## Run
 
@@ -25,10 +48,11 @@ See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instruction
 
 ## Experimental anime ranking
 
-On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Quote each single-title, [multi-title](docs/ranking-heads.md#multiple-references) or [free-text discovery](docs/ranking-heads.md#free-text-discovery) request. Shortened titles such as “saiki kusuo” and “takopi” can identify a single franchise. If several entries match, the resolver prefers the first TV series when present. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
+Run these commands from a checkout with the private research assets. Quote each single-title, [multi-title](docs/ranking-heads.md#multiple-references) or [free-text discovery](docs/ranking-heads.md#free-text-discovery) request. Shortened titles such as “saiki kusuo” and “takopi” can identify a single franchise. If several entries match, the resolver prefers the first TV series when present. Use `--method hybrid` to skip Jina and the MLP, or `--compare` to show both rankings. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
 
 ```sh
 scripts/experiment "anime like Frieren"
+scripts/experiment --method hybrid "anime like Frieren"
 scripts/experiment --compare "give me animes like attack on titan or death note"
 scripts/experiment --compare "animes that are chill and comfy"
 scripts/experiment --compare "give me animes like takopi" "give me animes like my dress up darling"
@@ -39,7 +63,7 @@ scripts/experiment --benchmark
 
 Use `--find` with a title fragment or plot description to get separate spelling and semantic suggestions. Retry with a specific title for ranking. The experimental CLI also checks [reference-only records](docs/ranking-heads.md#reference-lookup) on unresolved names. This fallback and `--find` need the local Manami and MAL snapshots, MiniLM assets and Python 3.14 with `uv sync --locked --extra semantic` in the project environment.
 
-Add `--json` for machine-readable query results. The benchmark replays cached Jina scores. Add `--fresh` to recompute them. Live requests need CUDA, the private research index, pinned model files and the student environment. See [experimental setup, scope and results](docs/ranking-heads.md#experimental-default). The demo, web app, general research-search CLI and serving configuration retain their existing behavior.
+Add `--json` for machine-readable query results. The benchmark replays cached Jina scores. Add `--fresh` to recompute them. Live Jina requests need CUDA, the private research index, pinned model files and the student environment. See [experimental setup, scope and results](docs/ranking-heads.md#experimental-default). The demo, web app, general research-search CLI and serving configuration retain their existing behavior.
 
 ## Compare retrieval methods
 
@@ -134,7 +158,7 @@ After [building the research database](docs/mal-bulk.md#build-the-local-research
 .venv/bin/tsugimi research-search 'a crew of bounty hunters chases criminals across the solar system' --method dense
 ```
 
-The default stays metadata-based until we have human relevance evidence. Optional [Qwen theme selection](docs/enrich.md) and [cross-encoder ranking](docs/cross.md) run locally. See [comparison commands and results](docs/semantic-evaluation.md) to reproduce the tests and prepare a blind review.
+The separate `tsugimi research-search` command defaults to metadata for local catalog inspection. Optional [Qwen theme selection](docs/enrich.md) and [cross-encoder ranking](docs/cross.md) run locally. See [comparison commands and results](docs/semantic-evaluation.md) to reproduce the tests and prepare a blind review.
 
 ### Community feedback
 
@@ -142,10 +166,4 @@ The [source audit and reproducible experiment](docs/feedback-sources.md) compare
 
 The [learned reranker experiment](docs/learned-ranking.md) compares content, audience overlap and hybrid retrieval on separate sets of 119 and 441 reference franchises. It includes [candidate recall](docs/ceiling.md), [additional suggestion data](docs/suggestions.md) and [blind adjudication](docs/adjudication.md). The public serving path uses none of the fitted weights or private feedback archives.
 
-Run [Qwen3 8B listwise ranking](docs/listwise.md) locally to reorder a hybrid shortlist and inspect sensitivity to candidate order.
-
-[Codex teacher distillation](docs/distillation.md) turns mirrored GPT-6.3 Astra rankings into local preference models and tests them against historical community recommendations.
-
-[Fine-tune the Qwen3 language-model student](docs/llm-student.md) with LoRA from GPT-6.3 Codex preferences. The isolated pipeline includes model provisioning, data preparation, training, adapter reload, evaluation and query replay.
-
-[Build and audit 10,000+ training queries](docs/training-pool.md) using aggregate audience preferences, explicit catalog constraints and separately labeled GPT-6.3 comparisons.
+The [training pool](docs/training-pool.md) includes synthetic and weakly supervised requests. The [retired experiment index](docs/retired-experiments.md) explains why earlier model comparisons and teacher labels are excluded from the current benchmark.

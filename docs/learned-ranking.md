@@ -1,5 +1,7 @@
 # Learning from community suggestions
 
+Historical baselines. The hybrid lists support subsequent studies. The earlier learned rankers are separate from the current MLP. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5, C9–C13 · 2026-12-14. The experiment tests whether historical suggestions improve the ordering of single-reference anime requests. The serving path remains unchanged. Keep the models, rankings and evidence private. These archives lack the human judgments needed to approve a default.
 
 ## Freeze before fitting

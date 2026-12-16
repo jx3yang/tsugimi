@@ -2,7 +2,7 @@
 
 M2 · C4–C5 and C9–C12 · 2026-12-14
 
-Use the [research database](mal-bulk.md#build-the-local-research-index), [MiniLM index](vectors.md), [local Qwen signals](enrich.md) and [cross-encoder](cross.md). The last two are optional. Training and deployment decisions await independent judgments. Keep weights, snapshots, prompts containing source text, ranking captures and reviewer files local. Use a stable database and a fresh destination for each capture.
+Use the [research database](mal-bulk.md#build-the-local-research-index), [MiniLM index](vectors.md), [local Qwen signals](enrich.md) and [cross-encoder](cross.md). The last two are optional. These are earlier retrieval controls. The [current research comparison](ranking-heads.md#experimental-default) uses hybrid candidates with a learned Jina-MLP reranker. Deployment awaits independent judgments. Keep weights, snapshots, prompts containing source text, ranking captures and reviewer files local. Use a stable database and a fresh destination for each capture.
 
 ## How ranking works
 

@@ -1,6 +1,6 @@
 # Expanded anime training pool
 
-M2 · C5 and C9–C13. The target is at least 10,000 distinct training intents. This pool is separate from the [10,000 synthetic benchmark requests](benchmark-generation.md). Every request has eight candidate titles and explicit preferences for the [Qwen3 LoRA trainer](llm-student.md). Data and model artifacts remain in private local storage.
+M2 · C5 and C9–C13. This historical Qwen study targeted at least 10,000 distinct training intents. The [current Jina-MLP fit](ranking-heads.md#fit-contract) uses a separate dataset. This pool is separate from the [10,000 synthetic benchmark requests](benchmark-generation.md). Every request has eight candidate titles and explicit preferences for the [Qwen3 LoRA trainer](llm-student.md). Data and model artifacts remain in private local storage.
 
 ## Label sources
 
@@ -10,7 +10,7 @@ M2 · C5 and C9–C13. The target is at least 10,000 distinct training intents. 
 
 Query identity combines an unordered set of reference families with normalized required and excluded genres. Reject duplicate identities and duplicate normalized texts within the pool and against the benchmark. Exclude all 1,997 single-reference similarity benchmark families from both ends of training. The multi-title split excludes exact benchmark combinations. Individual components of other multi-title requests can overlap. A franchise is assigned by the current catalog heuristic.
 
-Each request receives eight cyclic rotations of a seeded shuffle. This gives each title one appearance per slot and each slot identical counts of winning and losing comparisons. The rotations are correlated and count as one request. This addresses the [slot shortcut](teacher-audit.md#position-diagnostic) at the data level. Measure position sensitivity after training to see whether the model still exploits order.
+Each request receives eight cyclic rotations of a seeded shuffle. This gives each title one appearance per slot and each slot identical counts of winning and losing comparisons. The rotations are correlated and count as one request. This addresses the risk of learning preferences from slot positions at the data level. Measure position sensitivity after training to see whether the model still exploits order.
 
 ## Reproduction
 
@@ -55,5 +55,3 @@ The audit found 4,614 distinct candidate IDs, with at most 496 appearances per I
 The supervision mix favors constraints and audience overlap. Compare the mixed student with a teacher-only baseline on identical held-out inputs and report results by intent. The aggregate pool does not measure human relevance.
 
 Both Qwen3 tokenizer checks passed all 87,184 rows against the 1,024-token limit. Letter scoring peaked at 392 tokens with 23,966,922 tokens per epoch. Relevance scoring peaked at 594 with 31,668,530 tokens per epoch. Counts exclude padding.
-
-For mirrored regrading, shared candidate pairs, expanded evaluation coverage and resumable GPU comparisons, use the [student experiments](student-experiments.md).

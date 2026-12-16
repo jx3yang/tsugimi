@@ -1,6 +1,6 @@
 # Verification and evaluation plan
 
-All gates are proposed. See [status](status.md) for executed checks and outstanding gates. Create a case ledger in tests/regression with ID, source revision, fixture digest, original result, candidate result, permitted delta, decision and test path. Distinguish observed, source-derived and new expectations.
+Routine CI runs [scripts/check](../scripts/check). Production promotion gates remain proposed. See [status](status.md) for executed checks and outstanding gates. Create a case ledger in tests/regression with ID, source revision, fixture digest, original result, candidate result, permitted delta, decision and test path. Distinguish observed, source-derived and new expectations.
 
 ## Reference comparison
 
@@ -16,11 +16,11 @@ Only capture relevant historical cases. Record retired paths with a rationale. N
 
 Normalize only volatile timestamps, temporary paths and run IDs. Preserve multiplicity, error class, nulls and ordering where contractual. Repeat captures twice. Unexplained differences in retained contracts block release. Keep synthetic expected results in version control so routine CI needs no sibling checkout.
 
-## Automated gates after approval
+## Automated gates
 
 - Unit tests cover mapping, policy, hashing, retries with fake time, cache invalidation, normalization and ranking. Generate edge cases for pagination and row/vector permutations.
 - Integration tests use temporary on-disk SQLite, migrations, local HTTP doubles, actual array serialization, concurrent reader during promotion, interrupted writes and read-only permissions. Deny outbound traffic in offline jobs.
-- Pull requests run locked install, Ruff format/lint, mypy, pytest offline suites, migration and spec checks, wheel build and clean-install CLI smoke via one future scripts/check entry point. Exercise sync → inspect → build → verify → promote → search and optional stub summary branch. Require zero failed required checks and no unexpected skips. Seed a lost-page mutation to validate CI at M1.
+- Pull requests run locked install, Ruff format and lint, mypy, offline pytest, wheel build and clean-install CLI smoke on Python 3.12 and 3.14. Add migration and spec checks as the release pipeline lands. Exercise sync → inspect → build → verify → promote → search and the optional stub summary branch when implemented. Require zero failed required checks and no unexpected skips. Seed a lost-page mutation to validate CI at M1.
 - Protected candidate jobs verify cached real CPU weights for dense profiles, run the full ledger, dependency audit, performance, recovery and quality gates. Live canaries require approved quota and data use. Never expose secrets to fork jobs. Report skipped live checks explicitly. Add one failing fixture per confirmed defect before fixing.
 
 ## Retrieval comparison
@@ -39,7 +39,7 @@ Only for demonstrated gaps, hold the selected retrieval configuration fixed and 
 
 The [golden dataset protocol](golden-dataset.md) defines collection, scoring, controlled comparisons and holdout access. Synthetic data covers smoke tests and training. Tune on human development judgments. Pool and blindly judge new top results before comparing runs.
 
-Report nDCG@10, known-title hit@5, per-category misses, coverage, cold/warm p50 and p95, peak memory, build time, provider tokens and cost per 1,000. Run repeated timed queries on the agreed host with corpus and model hashes. Proposed enrichment threshold is ≥0.03 absolute nDCG gain, no known-title hit-rate loss, full coverage and approved cost. Review paired query deltas and bootstrap uncertainty. Keep source text if inconclusive. Agree minimum useful absolute quality and resource limits before pilot.
+Report nDCG@10, Recall@10, Recall@100, known-title Hit@1 and MRR@10, per-category misses, coverage, cold/warm p50 and p95, peak memory, build time, provider tokens and cost per 1,000. Run repeated timed queries on the agreed host with corpus and model hashes. Proposed enrichment threshold is ≥0.03 absolute nDCG gain, no known-title hit-rate loss, full coverage and approved cost. Review paired query deltas and bootstrap uncertainty. Keep source text if inconclusive. Agree minimum useful absolute quality and resource limits before pilot.
 
 For each prompt/model change, blind-review at least 20 paired summaries for unsupported facts, omitted clues, two-sentence instruction and relevant tags. Include adversarial descriptions. Require no critical fabricated plot points, no invalid persisted outputs and report all rejected attempts. Use model suggestions for hard negatives and failure clustering. Humans own relevance labels and approval. No live generation as a deterministic test oracle.
 
@@ -55,6 +55,8 @@ Replay agent procedures in clean worktrees on a seeded cursor bug, stale cache b
 - Smoke-test offline installation with preloaded assets, private Compose startup and public proxy in staging. Validate TLS configuration, readiness, resource limits and rollback under concurrent searches. Block release on removed data reappearing, cross-medium leaks or a failed deployment profile.
 
 ## Recommendation gates
+
+In the prepared local research checkout, run `scripts/experiment --benchmark` to replay the [Jina-MLP default](ranking-heads.md) and original hybrid on 119 single-reference development queries. Require identical ordered pools of 100 and prediction parity within the replay tolerance. Use `--fresh` for live CUDA scoring. This regression check uses community signals. Collect independent judgments for multi-title and free-text discovery. Check every reference franchise is excluded, reversing alternatives preserves results and explicit constraints survive query expansion.
 
 Use the [C9–C13 fixture](recsys.md) plus independently judged multi-answer tasks. Stratify by lookup, vague plot, similarity, negative preferences, follow-up, new work and niche titles. Compare original-only, rewrite-only and combined requests, then vary item features, ranker and diversification independently. Freeze total candidates and measure per-stage latency and cost.
 

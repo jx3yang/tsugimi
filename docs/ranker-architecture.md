@@ -41,7 +41,7 @@ In the pinned implementation, document marker 151670 and query marker 151671 ide
 
 **Input limits.** [training/jina_lengths.py](../training/jina_lengths.py) measures a proposed packing of the no-synopsis cards with the request and references serialized together as query, one JSON card per passage, no grading rubric or custom instruction. This is a length probe only. On 119 diagnostic pools, passage lengths were 87–2,793 tokens and formatted contexts 37,802–69,549. The queries spanned 329–2,057 tokens. Although all contexts fit 131,072 positions, **8 queries would be truncated** by the public 1,024-token query cap. The passage cap is 8,192. These measurements do not imply that long contexts fit GPU memory. **Tokenizer replay.** Transformers 5.5.4 checks local models for a Mistral regex issue. The version branches skip non-Mistral models through 4.57.2 and configs newer than 4.57.3. The pinned Qwen3 config records exactly 4.57.3. Run `python -m training.jina_tokenizer_audit` in the research environment used by scripts/experiment. The default loader intentionally reproduces the warning in this audit. On 119 formatted synopsis lists spanning 2,365,632 release tokens, default and explicit `fix_mistral_regex=False` each matched the raw tokenizer.json on every list. True changed 21 lists. Keep false for this release. Live inference still checks every prompt against the raw tokenizer and checks native score parity on the first request. Reaudit after any dependency or checkpoint change.
 
-Next validate an explicit single-block path that preserves complete queries, with identical scores to the public wrapper on short examples. Reject silently dropped fields, unintended extra blocks or out-of-memory inputs. If the hardware cannot fit 100 cards, use a common smaller comparison and report it separately. Do not reuse the previous baseline as a matched F4 result.
+The [full-context replay](ranking-heads.md#full-context-input-repair) subsequently verified the single-block path. The default now scores synopses and checks the first live list against the native wrapper. Reject silently dropped fields, unintended extra blocks or out-of-memory inputs. If the hardware cannot fit 100 cards, use a common smaller comparison and report it separately. Do not reuse the previous baseline as a matched F4 result.
 
 ## Other models and experiment decisions
 
@@ -60,7 +60,7 @@ The historical metadata scorer, lexical retrieval and retrieval fusion are deter
 
 ## Reproduction
 
-Use the private assets from [pretrained experiments](pretrained.md) with the [student environment](matched-pilot.md#replay-with-private-inputs). Run the commands with the linked environment's PYTHONPATH still set. The two diagnostics intentionally exit nonzero on the current failed controls. Do not suppress those failures in a training job.
+Use the private assets from [pretrained experiments](pretrained.md) with the [student environment](matched-pilot.md#replay-with-private-inputs). Run the commands with the linked environment's PYTHONPATH still set. The two historical diagnostics below intentionally exit nonzero on failed controls. Use `"$py" -m training.jina_tokenizer_audit` for the current release token check. Do not suppress those failures in a training job.
 
 ```sh
 "$py" -m training.jina_contract

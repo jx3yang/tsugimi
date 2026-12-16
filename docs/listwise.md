@@ -1,5 +1,7 @@
 # Listwise anime ranking
 
+This eight-billion-parameter Qwen procedure is an order-sensitivity control. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5, C10–C12. Run [the local experiment](../evals/retrieval/listwise.py) with [Qwen3 8B Q4_K_M](https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974) and [llama.cpp b13269](https://github.com/ggml-org/llama.cpp/releases/tag/b13269). This is an offline reranker. It returns relative preferences within a fixed list. It cannot find missing candidates or establish absolute relevance when every candidate is weak.
 
 ## Reproduction
@@ -29,10 +31,4 @@ Use fresh output paths. Omit --graph to skip the [archived vote diagnostic](feed
 
 The report contains local titles, fingerprints, ballot timings, the candidate order, both rankings and final placement. Keep it in ignored storage. For a larger comparison freeze a separate set of requests, use the same candidates across methods, collect independent judgments and measure paired nDCG@10 alongside order sensitivity and latency.
 
-## Local diagnostics on 2026-12-14
-
-On the RTX 5060 Laptop GPU, llama.cpp reported all 37 layers offloaded in both control passes. Each pass starts a new process and loads the model. The measured 33.72 and 50.70 seconds include launch, loading and decoding. These timings do not predict warm server latency.
-
-On the seven fixed candidates, K-On! moved from second to sixth when the order flipped. Nichijou moved from seventh to fifth. The two top threes had no overlap and Kendall's tau was −0.333. The diagnostic failed. Combining both rankings left K-On! above The Promised Neverland. Exclude these results from training labels and human judgments.
-
-On the live hybrid ten, the same GPU offloaded 37/37 layers in each pass (20.18 and 8.66 seconds). The ballots were exact reversals with Kendall's tau −1 and no top-three overlap. Every rank sum tied, preserving hybrid nDCG@10 of 0.8226 by construction. Reject this teacher for distillation. A single query offers no evidence for generalizing this score.
+See the [original report](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/listwise.md) for the historical order-sensitivity experiment. Use the [current comparison](ranking-heads.md) for ranking decisions.

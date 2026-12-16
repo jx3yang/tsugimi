@@ -4,7 +4,7 @@
 
 **Implementation started · 2026-12-14 · [M1 and M2 status](docs/status.md).** Start with the [end-to-end design review](docs/architecture.md). The [original pipeline](docs/baseline.md) provides comparison cases. Its implementation and stage order impose no compatibility requirements. Owner direction is a complete anime and manga search product, reusable Python components, local use, self-hosting and a public website. Start from an empty catalog. No legacy import or export compatibility work is planned.
 
-A reader should be able to describe a story or enter a title, narrow results by medium, open a work and follow its source. The installed CLI works offline after setup. A single web application serves local browsers, private installations and the public deployment. All clients use the same ranking engine and versioned catalog. See [source and product contracts](docs/product.md).
+A reader should be able to describe a story or enter a title, narrow results by medium, open a work and follow its source. The installed CLI works offline after setup. A single web application serves local browsers, private installations and the public deployment. The target is one versioned catalog and ranking engine across clients. Today the private research runner and public demo are separate. See [source and product contracts](docs/product.md).
 
 **Source strategy** — Reuse AniList GraphQL as the anime and manga metadata baseline. The LLM API and embedding model are open decisions. Groq and MPNet are historical references only. Add complementary sources where they improve coverage. Check allowed operations per provider during integration. AniList bulk collection requires separate authorization. A permitted supplemental feed can seed the offline index independently.
 
@@ -12,17 +12,17 @@ See the [AI development workflow history](workflow/README.md) for reusable proce
 
 ## Search and recommendations
 
-Treat discovery and conversational refinement as first-class outcomes. The [recommendation design](docs/recsys.md) adds C9–C13 covering query rewriting, LLM item and ranking signals, candidate generation, targeted fine-tuning and optional personalization. Evaluate modern techniques from M2 onward. Keep the lexical path as a control. No model, vendor or training method is preselected.
+Treat discovery and conversational refinement as first-class outcomes. The [recommendation design](docs/recsys.md) adds C9–C13 covering query rewriting, LLM item and ranking signals, candidate generation, targeted fine-tuning and optional personalization. Evaluate modern techniques from M2 onward. Keep the lexical path as a control. The [current research default](docs/ranking-heads.md#experimental-default) is hybrid retrieval followed by Jina v3.5 synopsis scores and trained MLP fusion. Keep hybrid as a standalone control. The [latest development replay](README.md#benchmark) covers single titles. Evaluate multiple references and free text independently before any serving decision.
 
 ## Golden dataset
 
-Review the [matched ranking and fine-tuning proposal](docs/matched-ranking-plan.md) before new teacher labeling or model runs.
+Before new teacher labeling or model runs, check the [native model audit](docs/ranker-architecture.md) and [matched evidence protocol](docs/matched-ranking-plan.md).
 
 Follow the [collection and experiment protocol](docs/golden-dataset.md). M1 starts with ten calibration requests and a 40-request human pilot. M2 targets 120 development requests and 120 independent sealed requests covering both media. Use pooled Recall@100 for retrieval, graded nDCG@10 for discovery ranking and Hit@1 for known titles. Compare each stage independently and end to end. Size the final study from observed uncertainty. Reserve the sealed comparison for a locked release candidate.
 
-## Recommended first slice
+## First slice implemented on synthetic data
 
-Take a synthetic anime and manga sharing a title through ingest, catalog resolution, release, filtered search and browser detail view. Include a missing synopsis and a failed refresh. This tests identity, availability and reader experience before choosing an encoder. Then compare lexical, dense and hybrid retrieval on plot queries. Compare rewritten queries, seed recommendations and enriched item features against those controls.
+The offline demo covers ingestion, catalog resolution, release, search and browser details. Continue testing missing descriptions, conflicting identifiers, failed refreshes and medium filters. See the [current handoff](docs/status.md) for remaining M2 work.
 
 ## Proposed decisions
 
@@ -36,25 +36,21 @@ Take a synthetic anime and manga sharing a title through ingest, catalog resolut
 
 All choices are proposals. On approval record date, rationale and superseding decision IDs in docs/decisions/. Keep this table as the index.
 
-## Planned repository and ownership
+## Repository and ownership
 
 | Path | Responsibility |
 |---|---|
-| src/tsugimi/cli.py, config.py | Parse commands, validate settings, wire dependencies and map errors |
-| src/tsugimi/contracts.py, policy.py | Pure records, fingerprints and eligibility rules |
-| src/tsugimi/catalog/, migrations/ | SQLite transactions, progress, source identity and numbered schema changes |
-| src/tsugimi/ingest/, enrich/ | Source adapters and summary operations, provider clients and versioned prompts |
-| src/tsugimi/retrieval/ | Lexical index, optional dense index, snapshot writer and ranking |
-| src/tsugimi/search/ | Reader-facing use cases, title rules, filters, fusion and detail lookup |
-| src/tsugimi/recommend/ | Intent, candidate orchestration, ranking, diversity and session preferences |
-| training/ | Offline dataset preparation, hard negatives, tuning and model manifests. No production dependency on training code. |
-| src/tsugimi/web/ | FastAPI routes, server-rendered templates and static assets |
-| tests/{fixtures,unit,contract,integration,e2e,regression}/ | Sanitized inputs, offline tests and legacy comparisons |
-| evals/{retrieval,summary,agents}/ | Judgments, versioned tasks and score reports |
-| scripts/, deploy/, .github/workflows/ | Shared check commands, packaging, host runbook and CI |
-| AGENTS.md, .agents/skills/, docs/ | Session entry, reusable procedures, evidence, specs and decisions |
+| `src/tsugimi/cli.py`, `web.py`, `templates/` | Installed entry points and display |
+| `src/tsugimi/contracts.py`, `catalog.py`, `ingest.py` | Identity, records, snapshots and ingestion |
+| `src/tsugimi/anilist.py`, `manami.py`, `coverage.py`, `enrichment.py` | Source-specific adapters and research projection |
+| `src/tsugimi/search.py`, `lexical.py`, `channels.py`, `vectors.py` | Lexical and dense retrieval |
+| `src/tsugimi/intent.py`, `franchise.py`, `recommend.py` | Intent, exclusions and hybrid candidates |
+| `training/`, `scripts/experiment` | Research CLI, evidence preparation, model adapters, fitting and replay |
+| `evals/retrieval/`, `tests/` | Offline comparisons, fixtures and checks |
+| `scripts/`, `.github/workflows/` | Bootstrap, acquisition, verification and CI |
+| `AGENTS.md`, `docs/`, `workflow/` | Session entry, contracts, evidence and reusable process decisions |
 
-CLI and web compose operations. Operations depend on pure contracts and narrow store/provider interfaces. Adapters implement those interfaces. Keep SQL within the owning catalog or retrieval adapter and remote payloads inside provider clients. Search reads only a published snapshot. No import-time I/O. Create paths as needed after approval.
+CLI and web compose operations. Operations depend on pure contracts and narrow store/provider interfaces. Adapters implement those interfaces. Keep SQL within the owning catalog or retrieval adapter and remote payloads inside provider clients. Search reads only a published snapshot. No import-time I/O. Add packages only when concrete boundaries require them.
 
 ## Delivery sequence
 
@@ -71,4 +67,4 @@ See [component contracts](docs/components/design.md) and [agent procedures](AGEN
 
 ## Remaining decisions
 
-Confirm provider budget, minimum plot coverage per medium, content policy, initial languages, host capacity and refresh interval. Proposed pilot uses English, CPU, manual refresh and no paid calls. No application code or live data collection during planning.
+Confirm provider budget, minimum plot coverage per medium, content policy, initial languages, host capacity and refresh interval. The pilot uses English, manual refreshes and local data. The separate Jina research runner needs CUDA for live scoring. Confirm deployment rights and hardware before serving it.

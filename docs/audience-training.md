@@ -1,5 +1,7 @@
 # Synthetic audience preference requests
 
+This historical co-like generator is separate from the 695 community-supported lists used to train fusion. See [current ranking design](ranking-heads.md#experimental-default).
+
 C10–C13 · The [generator](../evals/retrieval/audience_training.py) consumes the [historical co-like cache](colikes.md) and a local research ranker. It only reads existing data. Keep the emitted requests and pairs in a private training directory.
 
 ```python

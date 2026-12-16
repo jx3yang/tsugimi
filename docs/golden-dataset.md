@@ -1,6 +1,6 @@
 # Tsugimi golden dataset and experiment protocol
 
-**Planning draft.** No human queries have been collected or judged. Only fictional smoke cases have been scored. Sizes, effort and gates are proposed. This is the evaluation contract for [C5](components/design.md) and [C9–C13](recsys.md). The evaluation owner maintains an independent benchmark. Method owners receive development cases and aggregate final results.
+**Human benchmark proposal.** The [10,000 synthetic requests](benchmark-generation.md) check routing and constraints. The [119 development lists](ranking-heads.md#experimental-default) measure recovery of community recommendations. Neither supplies independent reader judgments for release. Sizes, effort and gates are proposed. This is the evaluation contract for [C5](components/design.md) and [C9–C13](recsys.md). The evaluation owner maintains an independent benchmark. Method owners receive development cases and aggregate final results.
 
 ## 1. What counts as gold
 
@@ -63,7 +63,7 @@ Proposed files under evals/retrieval/ after approval:
 
 **Known intent.** Verify the supplied answer independently. Resolve remakes, alternate titles and medium before scoring. If several answers are accepted, store all IDs. Do not allow a rewrite or generated alias to see the hidden answer. A plot-identification task and a request for similar stories have different rubrics.
 
-**Discovery.** Start with reader nominations plus the union of the top 10 from BM25, dense and hybrid methods. Add diverse candidate sources as they become available. Include hard near misses and a seeded random sample of five deeper candidates per request from ranks 11–100 across methods. Deduplicate by work ID. Hide the contributing system, position and popularity. Randomize presentation independently for each judge. Show the request and permitted source evidence, with optional extra verification for plot details.
+**Discovery.** Start with reader nominations plus the union of the top 10 from BM25, dense, hybrid and Jina-MLP where supported. Add diverse candidate sources as they become available. Include hard near misses and a seeded random sample of five deeper candidates per request from ranks 11–100 across methods. Deduplicate by work ID. Hide the contributing system, position and popularity. Randomize presentation independently for each judge. Show the request and permitted source evidence, with optional extra verification for plot details.
 
 | Grade | Meaning |
 |---|---|
@@ -93,12 +93,12 @@ Run the same query IDs, catalog and policy, with stable tie breaks and no duplic
 | Item enrichment | Raw text vs facets, summaries or hypothetical queries, one addition at a time | Recall gain, nDCG@10, unsupported features, indexing cost |
 | Seed and graph | Content neighbors vs verified relation traversal vs both | Similarity-task nDCG@10, recall, franchise concentration |
 | Fusion | Strongest single channel vs reciprocal rank fusion, calibrated weighting, learned fusion and adaptive routing | nDCG@10, per-query win/tie/loss, worst cohort and p95 |
-| Reranking | Frozen candidate IDs and features. Compare fused order, late interaction, cross-encoder, LambdaMART, pointwise and pairwise LLM scoring | Conditional nDCG@10, end-to-end nDCG@10, cost, order sensitivity |
+| Reranking | Frozen candidate IDs and features. Compare hybrid, Jina-MLP, late interaction, cross-encoder, LambdaMART and listwise LLM scoring | Conditional nDCG@10, end-to-end nDCG@10, cost, order sensitivity |
 | Fine-tuning | Frozen vs tuned retriever, ranker or rewriter. Compare human labels with and without audited teacher signals | Paired improvement on unseen groups, drift and compute |
 | Diversity and session | Base vs diversity penalty, franchise caps, likes and dislikes | Relevance, distinct franchises@10, exclusion violations, requester preference |
 | Future behavioral models | Popularity and item co-occurrence vs factorization, sequential and generative retrieval on chronological, consented histories | Next-item Hit@10, nDCG@10, cold-item recall and catalog coverage. Defer until histories exist. |
 
-For rerankers, freeze a common ordered shortlist of 20 from the development-selected retriever per query. Give every reranker identical evidence and no gold labels. Score once relative to the best ordering inside the shortlist and once relative to all judged positives. Count missing positives separately. Keep each selected system's own end-to-end run as a third comparison. Repeat stochastic runs at least three times with logged settings and report variation. Test LLM pair swaps and shuffled candidate order.
+For rerankers, freeze the same ordered top 100 from hybrid, or all eligible candidates for smaller pools. Give every reranker and teacher identical permitted evidence and no gold labels. Record ablations separately. Report single-title, multi-title and free-text requests separately. Include “A or B” and “A and B”, reversed references, ambiguous abbreviations, mood clues and exclusions. Measure reference accuracy separately from ranking. Score once relative to the best ordering inside the shortlist and once relative to all judged positives. Count missing positives separately. Keep each selected system's own end-to-end run as a third comparison. Repeat stochastic runs at least three times with logged settings and report variation. Test LLM pair swaps and shuffled candidate order.
 
 ## 6. Scoring and release rules
 

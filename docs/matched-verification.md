@@ -1,5 +1,7 @@
 # Matched evidence verification · 2026-12-15
 
+This audit describes the initial frozen inventory. Later [pilot labels and controls](matched-pilot.md) are separate from the fusion data. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5 and C10–C13 · [Design and training recipes](matched-ranking-plan.md)
 
 ## Reproduce the offline checks
@@ -49,7 +51,7 @@ This dry run uses only request text, reference families and inclusion or exclusi
 
 Of 8,162 unassigned queries, 6,196 form one connected component through shared franchises. It contains 243 single-reference and 5,953 multiple-reference requests. Even the largest split allows only 3,200 multiple-reference requests. The other 1,966 omissions exceed constraint quotas. The allocator breaks equal relative capacity ties in favor of train, which also concentrates the small remaining supply of reference intents there.
 
-No split is sealed. There are zero new matched labels. Partition reference families before generating new combinations within each partition. Add single-reference, genre and thematic requests. Check actual intent diversity, semantic duplicates and attainable quotas before grading. Do not fill the gap with paraphrases or leak families across partitions.
+No split was sealed and no new matched labels existed at this audit stage. Partition reference families before generating new combinations within each partition. Add single-reference, genre and thematic requests. Check actual intent diversity, semantic duplicates and attainable quotas before grading. Do not fill the gap with paraphrases or leak families across partitions.
 
 ## Independent review
 

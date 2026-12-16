@@ -50,7 +50,7 @@ For Attack on Titan, 2,377 neighbors passed the support cutoff. Kabaneri has 101
 
 ## Observed-vote evaluation
 
-Use only single-reference cases. Require three recommendations per edge and at least five distinct other families per seed. The run produced 1,418 weak observations across 119 of 2,500 eligible queries (4.76%). For each family take its highest log2(1 + votes) gain and count it once. Truncate at ten, discount by log2(rank + 1), and normalize against the ideal observed ordering. Unknown pairs have no observed gain. Never export them as explicit dislikes. The rankers cannot read the evaluation graph. BM25 is the unfiltered diagnostic.
+Use only single-reference cases. Require three recommendations per edge and at least five distinct other families per seed. The run produced 1,418 weak observations across 119 of 2,500 eligible queries (4.76%). For each family take its highest log2(1 + votes) gain and count it once. Truncate at ten, discount by log2(rank + 1), and normalize against the ideal observed ordering. Unknown pairs have no observed gain. Never export them as explicit dislikes. The controls below do not use the evaluation graph at inference. See the [Jina-MLP comparison](ranking-heads.md#experimental-default) for learned fusion fitted on separate references. BM25 is the unfiltered diagnostic.
 
 | Method | Observed-vote nDCG@10 |
 |---|---:|

@@ -1,5 +1,7 @@
 # Local optional pair reranker
 
+Optional control for the research-search CLI. The current synopsis scorer uses the released Jina model. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5 and C11. This English MS MARCO passage model is an experimental signal for ordering a short candidate list. It supplies one logit for each query and document pair. It has no catalog access, candidate generation, lookup logic or content policy. Preserve eligibility filters and diversity constraints when consuming scores. Compare relevance on judged requests before enabling it by default.
 
 With the semantic extra installed, run the explicit download once from the project root.

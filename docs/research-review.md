@@ -1,5 +1,7 @@
 # Blind relevance review of saved anime rankings
 
+When comparing Jina-MLP and hybrid, freeze ordered work IDs for both methods. The experiment CLI displays titles, so its JSON alone cannot populate this ID-based review. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5, C9–C13. Compare captured rankings of the same local anime catalog without rerunning a model during judging. This workflow consumes existing method outputs and requires explicit grades. It does not collect consent or establish publication rights. Keep the research index, outputs, review evidence and judgments on a trusted local machine. Use only material permitted for the intended reviewers. The source metadata can include spoilers, mature material and incomplete classifications.
 
 ## Capture the inputs

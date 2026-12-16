@@ -335,3 +335,14 @@ def test_multi_reference_same_pool_and_reduction(monkeypatch, join, expected):
     assert result["references"] == ["Harbor", "Mirror"]
     assert result["hybrid"] == ["Hill", "Lake [upcoming]"]
     assert result["jina-mlp"] == expected
+
+
+def test_hybrid_only_skips_jina_and_fusion(monkeypatch):
+    def unexpected(*args):
+        pytest.fail("hybrid must not load Jina or fusion checkpoints")
+
+    monkeypatch.setattr(exp, "live", unexpected)
+    monkeypatch.setattr(exp, "predict", unexpected)
+    (row,) = exp.run(engine(), ["anime like Harbor"], 1, False, method="hybrid")
+    assert row["hybrid"] == ["Mirror"]
+    assert exp.DEFAULT == "jina-mlp" and exp.DEFAULT not in row

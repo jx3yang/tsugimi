@@ -1,5 +1,7 @@
 # Fine-tune a language model for anime ranking
 
+Historical LoRA pipeline. The current MLP trains separately on listwise community gains and leaves Jina frozen. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5, C10–C13. The student is [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca). GPT-6.3 Astra supplies preferences through independent Codex agents. This pipeline trains attention adapters directly inside the language model. The earlier [linear rankers](distillation.md) remain experiment baselines. Production serving is unchanged.
 
 ## Environment
@@ -71,24 +73,6 @@ The checkpoint consists of adapter.safetensors and run.json with hashes, model r
 
 Compare hybrid, untouched Qwen and LoRA on identical candidate lists. Present the first eight results twice in opposite orders, combine by rank sum with original order breaking ties, restore preview slots, and retain positions nine and ten for observed-vote nDCG@10. Report mean between-order Kendall tau and paired 95% bootstrap intervals over requests. Estimate teacher pair accuracy as a macro average over stable evaluation requests. Always report coverage. Keep the teacher metric separate from historical votes and human judgments. Reject promotion on training loss alone. Inspect regressions and require independent human evaluation before a serving change.
 
-## Local pilot · 2026-12-14
+## Outcome
 
-Each adapter trained 491,520 parameters on the RTX 5060 Laptop GPU with PyTorch 2.10.0+cu130 and Transformers 4.57.6. The 24 training requests supplied 624 distinct agreed comparisons and 96 shuffled examples. The evaluation contained 119 different seed families. Two fresh Astra agents ranked a fixed 24-request subset. Of those, 23 requests with 594 agreed pairs passed the stability rule. Their scores are model agreement, not human labels.
-
-| Model | Observed-vote nDCG@10 | Teacher pair accuracy | Order tau |
-|---|---:|---:|---:|
-| Hybrid | 0.3137 | 59.35% | n/a |
-| Base, letter | 0.2989 | 49.94% | 0.658 |
-| LoRA, letter | 0.2912 | 54.25% | −0.444 |
-| Base, relevance | 0.3000 | 52.04% | 0.332 |
-| LoRA, relevance | 0.2962 | 51.91% | −0.004 |
-
-The final letter training process took 18.1 seconds and peaked at 2.06 GiB allocated. Relevance took 23.9 seconds and peaked at 2.42 GiB. These numbers exclude setup and evaluation. An earlier letter run at 1714d1c scored 0.2860. Exact ranks vary across GPU runs. The second variant was tried after inspecting the first results, so these are development measurements.
-
-Both checkpoint reloads succeeded. Neither adaptation improved measured vote recovery over its own base. The paired 95% intervals for the change from the respective untuned models were [−0.0326, +0.0177] and [−0.0226, +0.0154]. Order sensitivity increased after tuning. Keep both experimental. Before a larger run, expand the number of distinct training requests, test order-consistency training and use a new independent evaluation set.
-
-The subsequent [teacher and community audit](teacher-audit.md) measures GPT‑6.3 on the same 119 requests and tests for learned position bias by rotating the training slots.
-
-For the larger training set, use the [expanded pool procedure](training-pool.md) after preparing the frozen evaluation inputs. It adds independent training requests, preserves label provenance and balances every candidate position.
-
-See the [small Qwen comparison](focus.md) for Qwen3.5, synopsis inputs, opposing requests, top-weighted training, order consistency and independent candidate scoring.
+The eight-candidate pilot did not establish an improvement. See the [retirement record](retired-experiments.md), [expanded pool](training-pool.md) and [later diagnostics](focus.md). Preserve the adapter tooling for historical replay only.

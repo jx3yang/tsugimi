@@ -2,11 +2,11 @@
 
 Use the [independent metadata and semantic head protocol](ranking-heads.md) for all new comparisons. The [architecture audit](ranker-architecture.md) takes precedence over the recipes below. Treat each as a hypothesis pending native output verification, matched evidence checks and behavioral controls. The letter-based pilots failed these gates.
 
-Approved implementation plan. M2, C5 and C10–C13. Begin with the verification gates below. Scope covers offline data contracts, training, evaluation and documentation. No serving changes. The outcome is a reproducible comparison of models receiving the same evidence, plus a paired estimate of what fine-tuning changes for each model.
+Historical implementation proposal. M2, C5 and C10–C13. Begin with the verification gates below. Scope covers offline data contracts, training, evaluation and documentation. No serving changes. The outcome is a reproducible comparison of models receiving the same evidence, plus a paired estimate of what fine-tuning changes for each model.
 
 ## 1. Freeze the comparison before collecting labels
 
-The [old comparison](pretrained.md) measured entire pipelines. The historical hybrid had catalog and rating information missing from the [teacher](student-experiments.md) and students. Keep their scores and 10,819 teacher queries for diagnosis. Reuse eligible query text after deduplication and split checks. Discard the old judgments from matched training, including for warm starts.
+The [old comparison](pretrained.md) measured entire pipelines. The historical hybrid had catalog and rating information missing from the [teacher](retired-experiments.md) and students. Keep their scores and 10,819 teacher queries for diagnosis. Reuse eligible query text after deduplication and split checks. Discard the old judgments from matched training, including for warm starts.
 
 Build one immutable example per query with original text, ordered resolved reference cards, candidate cards and opaque IDs. Reference and candidate cards share one schema. The teacher, every student and every baseline must read the same materialized version. The decision rubric is shared. Teacher-only output fields are labels. Never expose grades, votes, explanations, original retrieval positions or other labels as features.
 
@@ -71,11 +71,4 @@ Architecture references include the local pinned [Qwen and LightOn recipes](list
 
 ## 6. First parallel implementation and review
 
-Start from this document in a fresh session. The old mismatched Qwen 4B run was stopped and must not be resumed. Use only the frozen retrieval IDs and query identities for the initial offline verification. No old ballots, fitted student weights, raw descriptions or derived description signals enter the comparison. The initial tier is F4 without synopsis. No new training until the input and label checks pass.
-
-- Catalog worker owns evals/retrieval/matched_cards.py and tests/test_matched_cards.py. Export card(work) and validate_card(value). Both use canonical JSON dictionaries. The exact fields are title, english_title, aliases, genres, themes, tags, year, format, episodes, status, studios, franchise, rating and popularity. Keep unknown fields explicit as null or empty arrays. Use only public catalog metadata, no identifiers, labels or score proxies for missing fields.
-- Evaluation worker owns evals/retrieval/matched_groups.py and tests/test_matched_groups.py. Export groups(qid, schedule=0) returning 100 ordered four-tuples of zero-based positions in the frozen 100. Export aggregate(qid, orders, schedule=0) returning a list of 100 zero-based positions. Each order contains the four original positions best first. Validate membership, multiplicity and slot coverage. Keep the graph connected. Tie breaks must not encode retrieval order.
-- Integrator owns the matched example builder, presentation and digest checks, baseline and teacher boundary, integration tests, evaluation commands and project status. A presentation has query, references (array of cards), candidates (array of four cards), and shared rubric. Use local slot letters A–D. Keep all IDs, order mappings, splits and hashes outside model-visible content. Verify a second build byte for byte on all 119 diagnostic lists.
-- Independent supervisor reviews both workers and integrator, runs adversarial tests and reports a verdict for each. Verify missing fields, divergent presentations, stale artifacts, grade leaks, swapped slots, incomplete lists and accidental tie preference. Record failures and fixes before accepting the slice. Do not count a self-report or a passing smoke check as independent review.
-
-After the verification slice, proceed through split construction, teacher regrading, baselines and matched fitting in section 5. The 20,000-intent target is a target until measured. Keep the 119 diagnostic requests outside sealed evaluation.
+The first parallel work produced the [input inventory and independent checks](matched-verification.md) and [matched pilot](matched-pilot.md). The original role assignments and work queues are in the [original report](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/matched-ranking-plan.md). Keep the failed letter readout retired. Use the [current fit contract](ranking-heads.md#fit-contract) and [evaluation protocol](golden-dataset.md) for new work.

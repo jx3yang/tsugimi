@@ -1,5 +1,7 @@
 # Supervised ranking pilot · 2026-12-15
 
+This pilot is historical. Review the [decoder failure](#decoder-acceptance) before considering new runs. See [current ranking design](ranking-heads.md#experimental-default).
+
 M2 · C5, C10–C13 · [Design](matched-ranking-plan.md) · [Original inventory and input audit](matched-verification.md)
 
 ## What the runs can establish
@@ -18,14 +20,7 @@ The split generator partitions families before creating pairs and keeps associat
 
 ## GPU measurements
 
-The judge independently checked all 48 pilot presentations against SQL, the ballot hashes against the three agent reports, the weights against both preflights and the factor names, counts and bytes. Local receipts record the actual session paths and model selection. They are operator records without a provider signature. Card contents and teacher answers stay private. Separate English titles, popularity and theme fields remain unavailable. Thematic prompts use tags.
-
-| Model | Objective | LR | Prompt tokens | Train loss before → after | Fit seconds |
-|---|---|---:|---:|---:|---:|
-| Qwen3.5-0.8B | A–D ListMLE | 0.0001 | 46,912 | 2.199208 → 2.148827 | 165.2 |
-| LightOn LW 0.8B | Constrained permutation likelihood | 0.00005 | 46,784 | 1.674182 → 1.670577 | 168.0 |
-
-Each model received one AdamW step on the GPU. Both ran BF16 weights and 159,744 trainable FP32 parameters across 12 LoRA tensors in Q/V projections of blocks 15, 19, 23. Rank 8, alpha 16, dropout .05, weight decay .01, clipping 1 and seed 42. The single-step pilot uses a constant learning rate. Peak allocated memory was 5,899,519,488 bytes per fit. The longest pilot prompts were 2,055 and 2,051 tokens respectively. Longer training shards still need a capacity check. Each preflight uses a synthetic order and discards its adapter. Real fits check the frozen hash, finite gradients, actual changes and loss replay after reloading. The GPU runner also checks uniform loss, permutation invariance and consumed-slot masking. LightOn uses the separator ` >` because the cached tokenizer would merge the first bracket with the label A.
+The [original pilot](https://github.com/jx3yang/tsugimi/blob/e129eca4565ec5893db091459f9b30d0817d6023/docs/matched-pilot.md) records infrastructure measurements. The readout failed the [decoder checks](#decoder-acceptance). Retain the commands below for historical verification only.
 
 ## Two separate candidate selectors
 
@@ -78,19 +73,6 @@ Five requests have no exact catalog match. The query generator counts genres. Re
 
 For a mixed-intent integration check, use the first contiguous five queries with one example of each type, offset 57 and count 5. These come from a separate release from the verification pilot. Do not merge their judgments into the metadata-only pilot.
 
-## Community diagnostics
-
-The metric uses the pinned svanoo-v2 community suggestion graph. Relevant families have at least three recommenders. nDCG@10 uses the largest log₂(1+votes) within each family, and Recall@10 uses all supported families in the graph. Missing suggestions contribute zero observed gain. These weak labels are incomplete. The 119 queries have been repeatedly inspected. None is part of the sealed-test target.
-
-| Scope | Method | nDCG@10 | Recall@10 |
-|---|---|---:|---:|
-| All 119 | Matched overlap | .266797 | .229142 |
-| All 119 | Original retrieval order, richer historical evidence | .313740 | .249835 |
-| First three | Matched overlap | .376074 | .157080 |
-| First three | Original retrieval order, richer historical evidence | .485249 | .264380 |
-
-The richer order is shown solely to describe the starting pool. Use within-model released versus adapted comparisons on identical rows. The diagnostic retains old retrieval IDs and excludes plot signals from model-visible input. A matched hybrid scoring implementation and independent human judgments remain open.
-
 ## Mixed-intent supervision and review
 
 Two fresh isolated GPT-6.3 Astra agents graded 20 quartets in the mixed slice (40 ballots). All 20 agreed on the winner and met the grade-gap rule. Eighteen agreed on the entire permutation. The reviewer compared both receipts, replayed each presentation and independently aligned the ballots. The 20 groups are labeled, separate from the 16 groups used for the pilot fit.
@@ -101,28 +83,9 @@ After the two fits, `scripts/matched-diagnostics` runs or resumes both predictio
 
 The scaled release has 15,995 potentially usable intents before judgment quality, context and abstention checks. At four groups and two ballots per query, collecting all labels would take 127,960 initial judgments before adjudication. A four-query step does not measure the time or quality of a full training run. Validate high-length cases, inspect evidence and agreement by intent, exclude unresolved and uninformative groups, and implement checkpointed multi-step fitting with validation before scaling. The current runner deliberately executes a single step.
 
-## Paired Qwen results on the first three diagnostic requests
-
-| Arm | nDCG@10 | Recall@10 | Slot A first | Slot C last |
-|---|---:|---:|---:|---:|
-| Qwen3.5 released | .038715 | .018018 | 283/300 | 300/300 |
-| Qwen3.5 one step | .037101 | .018018 | 279/300 | 300/300 |
-
-The reviewer independently reconstructed the Borda rankings from private mappings and recomputed every metric within 1e-12. The fit changed only 12 of 300 orders. The three requests covered Attack on Titan (four changes), Guilty Crown (five) and the level-max request (three). Only Attack on Titan recovered any supported family in the top ten. Ragna Crimson entered at rank five and NieR:Automata Ver1.1a left the top ten. nDCG for that query fell from .11614 to .11130 with unchanged recall.
-
-This is strong evidence of position dependence on this sample. The four available positions have balanced exposure. A fixed slot order would give every candidate the same total points, leaving the hash tie breaker to determine the entire ranking. No remapping or sorting error surfaced in independent review. The saved orders lack raw logits, so the contributions of numerical ties and model preference remain unmeasured. Before scaling, capture choice logits on identical quartets under all rotations, measure exact ties and winner consistency by title, and compare a fixed response prefix against the existing decoder while preserving the shared evidence. Do not draw a general fine-tuning conclusion from three cases and one update.
-
-Verified prediction digest `6b1949ad6809615b54e9fbf353627c160731171f9466716b70f7a47f9303ae41`. Score digest `20cfe37a0767486249d07cd821d4ceebad803753999ac34986483e3bc82256ec`. Review reports now also contain per-slot rank counts and changed group counts by query.
-
-## Rotation probe
-
-The first quartet of each diagnostic request was rotated four ways under the released Qwen model. Only the slot order changed. A separate condition appended `Best match:` and a newline to the assistant prefix. A colon directly adjacent to the letter merged tokens, so that variant was rejected before scoring. The probe retains raw A–D logits. Both conditions use the same evidence and the same label tokens. Run `"$py" -m training.matched_rotation .tsugimi/matched-rotation-q.json` with the GPU environment above and a fresh destination.
-
-A won 11/12 original and 12/12 prefixed presentations. There was one lower-rank tie and zero top ties. No quartet preserved its winning title through every rotation. The reviewer checked all 12 payloads and 48 label continuations and reproduced every unrotated original order from the recorded logits. This rules out a tie-breaking explanation for these particular wins. The extra prefix alone did not help. A useful next controlled experiment is to average logits per title across balanced rotations and compare with a prior estimated from content-free inputs, with selection confined to validation data. Keep additional inference cost visible.
-
 ## Decoder acceptance
 
-M2 C10–C13. Treat the previous Qwen A–D results as measurements of a specific failed readout. Do not use them to infer the quality of the underlying model or justify a larger fit. The underlying catalog, query splits, candidate pools and validated ballots retain their original provenance. An incomplete answer that ranks the seed and drops a candidate is invalid. Appending the missing candidate creates an imputed score, which must never be reported as measured quality.
+M2 C10–C13. Treat the archived Qwen A–D results as measurements of a specific failed readout. Do not use them to infer the quality of the underlying model or justify a larger fit. The underlying catalog, query splits, candidate pools and validated ballots retain their original provenance. An incomplete answer that ranks the seed and drops a candidate is invalid. Appending the missing candidate creates an imputed score, which must never be reported as measured quality.
 
 On the first Attack on Titan group the full LM head assigned 0.128% combined probability to the four label tokens and preferred “Based”. The restricted head reproduced the four logits exactly. The natural response included the reference and omitted A. Both the label readout and free generation thus require separate checks. The LightOn autoregressive decoder has its own output contract and needs the same semantic tests before a quality claim.
 

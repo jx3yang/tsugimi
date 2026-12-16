@@ -1,5 +1,7 @@
 # Local Wikipedia plot pilot
 
+This source pilot is separate from the [research catalog](mal-bulk.md#build-the-local-research-index) used for Jina-MLP.
+
 Run `.venv/bin/python scripts/fetch_plots.py` from the repository root. This explicitly requests up to 16 approved English Wikipedia articles, one at a time, with an identifying user agent and a one-second pause. It never calls AniList. The script saves only extracted text and provenance under ignored `.cache/plots.json`. It atomically checkpoints each successful article, skips already validated entries and returns nonzero if coverage is incomplete. Respect rate limits before resuming. No network call is needed during search.
 
 The [crosswalk](../src/tsugimi/plots.py) maps exact AniList IDs to manually chosen article names. Only the first two paragraphs under recognized story headings are considered. Extracts drop markup, references and tables, normalize whitespace and cap text at 1,600 characters. Review for spoilers. The pilot yielded 16 of 16 on 2026-12-14. Five cover individual adaptations and eleven describe a franchise, so plot details may differ between versions. Do not assume these are spoiler-free, season-specific synopses.

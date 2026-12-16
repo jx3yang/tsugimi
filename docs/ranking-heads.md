@@ -4,17 +4,18 @@ M2 · C5, C10–C13 · 2026-12-15. Offline development diagnostics only. Preserv
 
 ## Experimental default
 
-Use [scripts/experiment](../scripts/experiment) for single-reference anime ranking. Owner decision on 2026-12-15. The new default is `jina-mlp`. Keep original hybrid as the paired baseline for future comparisons. The default uses the mean of three learned logits, with seeds 17, 29 and 43. It takes the original hybrid's top 100 after reference-franchise exclusion and supported filters, then reorders them by the five-feature MLP using the released Jina synopsis scorer. Use equal weights for unique genre and tag terms, the same local IDF, rating and entry features as training, and checkpoint-specific scaling and missing-value handling. Candidate descriptions can be missing. The input must resolve to one reference with a description. Unsupported requests fail explicitly. Upcoming titles are marked and included. This diagnostic order does not reapply the serving placement cap.
+Use [scripts/experiment](../scripts/experiment) for anime ranking with one title, [multiple titles](#multiple-references) or [free text](#free-text-discovery). Owner decision on 2026-12-15. The new default is `jina-mlp`. Keep original hybrid as the paired baseline for future comparisons. The default uses the mean of three learned logits, with seeds 17, 29 and 43. It takes the original hybrid's top 100 after reference-franchise exclusion and supported filters, then reorders them by the five-feature MLP using the released Jina synopsis scorer. Use equal weights for unique genre and tag terms, the same local IDF, rating and entry features as training, and checkpoint-specific scaling and missing-value handling. Candidate descriptions can be missing. Each named reference needs a description. Discovery uses the request itself. Unsupported requests fail explicitly. Upcoming titles are marked and included. This diagnostic order does not reapply the serving placement cap.
 
 ```sh
 scripts/experiment "anime like Frieren"
+scripts/experiment --method hybrid "anime like Frieren"
 scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"
 scripts/experiment --compare --json "anime similar to Black Bullet"
 scripts/experiment --benchmark
 scripts/experiment --benchmark --fresh
 ```
 
-Run from a provisioned checkout. The launcher selects the offline student runtime documented below. Live inference needs CUDA, the verified Jina model, .tsugimi/research.sqlite, vectors.npz and fusion-jina-v1 with the mlp_plot checkpoints and report. See [vector setup](vectors.md) and the Jina synopsis swap commands below. The benchmark also requires the development fixture, saved fusion scores and community snapshot. The fast version verifies cached synopsis scores by digest. The fresh version reruns Jina. Both regenerate hybrid retrieval, require all seed and candidate IDs in order, reload the MLP weights, check logits against the training export and compute paired metrics. The pinned tokenizer can warn about its regex. Every live input must match the pinned tokenizer JSON and decode losslessly. Private artifacts remain outside Git.
+Run from a provisioned checkout. The launcher selects the offline student runtime documented below. Use `--method hybrid` to skip both Jina and learned fusion. Live Jina inference needs CUDA, the verified Jina model, .tsugimi/research.sqlite, vectors.npz and fusion-jina-v1 with the mlp_plot checkpoints and report. See [vector setup](vectors.md) and the Jina synopsis swap commands below. The benchmark also requires the development fixture, saved fusion scores and community snapshot. The fast version verifies cached synopsis scores by digest. The fresh version reruns Jina. Both regenerate hybrid retrieval, require all seed and candidate IDs in order, reload the MLP weights, check logits against the training export and compute paired metrics. The [tokenizer audit](ranker-architecture.md) verifies the explicit release-compatible regex setting. Every live input must match the pinned tokenizer JSON and decode losslessly. Private artifacts remain outside Git.
 
 | Development metric | Original hybrid | Experimental Jina MLP |
 |---|---:|---:|
@@ -28,14 +29,15 @@ Across 119 queries, nDCG@10 improved on 85, declined on 32 and tied on two. The 
 
 ## Contract
 
-1. Freeze retrieval separately. Supply one request, a resolved reference card and 100 distinct eligible candidate families in a fixed order. Keep the candidate IDs in the evaluator. Never use votes or the other head's output to produce a score.
-2. The metadata path produces one similarity per candidate. The current baseline uses normalized IDF-weighted genre and tag overlap from [Ranker](../src/tsugimi/recommend.py). Compute IDF on the 101 supplied cards. Genres receive triple weight. Generic features are skipped. Keep rating and entry adjustments separate.
-3. The semantic path produces one score per candidate for the same input positions. The [semantic runner](../training/semantic_heads.py) implements two interchangeable evidence choices. With genres, use comma-separated genres with title fallback on both sides. With cards, use canonical request and reference JSON plus each complete F4-no-synopsis-v1 candidate JSON. Fields such as tags and ratings are visible to both full-card scorers. The computation paths are independent but their evidence overlaps. Neither arm measures understanding of a plot.
-4. Log model revision, input digest, implementation digest and per-query scores before evaluation. Retain raw floating-point values. The first [card hybrid](../training/jina_hybrid.py) stores metadata and genre MiniLM contributions already weighted by 0.65 and 0.35. The [comparison](../evals/retrieval/heads.py) undoes the semantic factor for the swap. Each comparison uses the same query IDs, positions, weights, evidence tier and labels. Verify missing or nonfinite outputs before aggregation.
-5. Combine heads in a separate step. Primary fusion uses 65% metadata rank and 35% semantic rank, averaging ranks within ties. This preserves order under strictly increasing score transforms. It discards confidence gaps. A secondary check uses 0.65 times metadata cosine plus 0.35 times semantic cosine. Different score distributions can change effective weights. An adjusted run adds the same rating bonus and format or entry penalties to each raw blend. Break final ties by ascending snapshot ID. The historical pipeline's upcoming placement rule is outside these raw comparisons.
-6. For future experiments lock the other head, fusion, policy and candidate list while changing a single component. Require standalone and incremental metrics, latency, slice and input-order checks before promotion. Tune weights and any learned fusion on training and validation only. Re-evaluate on independent queries with blind labels. The current pools retain the original hybrid order, which is an implicit cue for joint models. Future confirmation requires independent shuffles and first-stage retrieval evaluation.
+Hybrid retrieves candidates with catalog-wide IDF, triple genre weights and cached MiniLM vectors. For single references the reranker recomputes IDF within the 101 supplied cards and gives genres and tags equal weight. Jina receives only the reference and candidate synopses. The [fit contract](#fit-contract) specifies the five inputs and normalization. Keep source IDs, feedback, teacher grades and retrieval ranks out of the MLP input.
 
-## Measurement
+When changing one head, freeze the other head, the candidate IDs and order, eligibility and fusion. Log checkpoint revision, evidence and code hashes, raw scores, missing values and latency. Require correct order and input controls before fitting. Evaluate on independent judgments before serving.
+
+## Earlier controls
+
+The following comparisons isolate changes to representation and order. They include genre-only, restricted-card and fixed-weight controls. The [Jina synopsis comparison](#jina-synopsis-swap-and-decision) determines the current default.
+
+### Measurement
 
 This rerun uses the 119 single-reference development queries in the [historical study](pretrained.md). The original hybrid chose the 100 candidates using catalog-wide features and description vectors. The shared-card control uses the same resolved references as Jina, restricts IDF to the supplied list and builds new MiniLM vectors without descriptions. No reference franchise is eligible. All methods inherit 69.04% Recall@100. This measures reranking conditional on retrieval.
 
@@ -215,7 +217,7 @@ unset PYTHONPATH
 
 ## Reference lookup
 
-M2 · C5, C10–C13 · Research CLI only. Resolve one title once before hybrid retrieval. Keep the original query and parsed exclusions. Ordinary aliases retain the existing parser's behavior. For one unresolved name, try punctuation-normalized aliases, verified reference-only names, then whole-word prefixes of indexed aliases. Single-word prefixes require four characters. Multiple prefix matches must share a family and have a matching first TV entry or exactly one released match. Unrelated matches require clarification.
+M2 · C5, C10–C13 · Research CLI only. Resolve each reference before hybrid retrieval. Keep the original query and parsed exclusions. Ordinary aliases retain the existing parser's behavior. For one unresolved name, try punctuation-normalized aliases, verified reference-only names, then whole-word prefixes of indexed aliases. Single-word prefixes require four characters. Multiple prefix matches must share a family and have a matching first TV entry or exactly one released match. Unrelated matches require clarification.
 
 The pinned recommendation catalog excludes works tagged ecchi. For reference inputs only, allow the 563 extra records where this is the only excluded tag, isAdult is unset or false, source IDs are unique, and MAL supplies a synopsis, passes genre checks and assigns G, PG or PG-13. Strip the excluded tag. Keep the candidate postings, document frequencies and archived vectors fixed. Add the reference vector to a temporary view, recompute family exclusions there, and discard that view after retrieval. No extra works enter other queries. This research exception requires separate review for any serving change.
 

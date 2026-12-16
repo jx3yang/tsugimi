@@ -1,6 +1,6 @@
 # Catalog refresh and lookup
 
-The current ingestion path uses synthetic, full catalog snapshots. It does not fetch a live catalog. Each run owns a staging database under `root/runs/<run_id>/stage.db`. Use an ASCII identifier of 1–64 letters, digits, hyphens or underscores. Use a fresh identifier for changed input.
+The fixture refresh path uses synthetic, full catalog snapshots. Single-work [AniList lookup](anilist.md) and the [offline research index](mal-bulk.md) use separate paths. It does not fetch a live catalog. Each run owns a staging database under `root/runs/<run_id>/stage.db`. Use an ASCII identifier of 1–64 letters, digits, hyphens or underscores. Use a fresh identifier for changed input.
 
 ## Replay and update
 

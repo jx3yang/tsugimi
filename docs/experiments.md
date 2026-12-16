@@ -1,5 +1,7 @@
 # Offline retrieval experiments
 
+Use `scripts/experiment --benchmark` for the [Jina-MLP versus hybrid replay](ranking-heads.md#experimental-default) on historical community data. The human review runner below requires independent judgments.
+
 The [runner](../evals/retrieval/experiment.py) covers mechanical smoke checks and human development judgments for the [golden dataset protocol](golden-dataset.md). It implements C5 candidate and ranked-list comparisons using the shared [Retriever contract](../src/tsugimi/contracts.py). Keep private data outside the checkout. The owner of the benchmark should retain sealed requests separately. The runner rejects any split except smoke or development, and refuses mixed splits.
 
 ## From requests to a report

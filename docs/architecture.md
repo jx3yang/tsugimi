@@ -2,11 +2,13 @@
 
 [![Tsugimi catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
 
-**Proposed for discussion.** Preserve the product goals and use AniList as the metadata baseline. Treat every other legacy choice as evidence. No performance or relevance measurements exist yet.
+**Current scope.** The CLI and web app share a local SQLite search service. AniList supports single-work lookups. The private anime research index joins [Manami and MAL snapshots](mal-bulk.md). Production publication and evaluation on sealed human judgments remain open.
+
+**Experimental ranking.** [Jina-MLP](ranking-heads.md) is the default for `scripts/experiment`. Hybrid retrieves up to 100 candidates using metadata and MiniLM. A learned MLP combines Jina synopsis similarity with metadata and quality signals. Use `--compare` to see the original hybrid order on the same candidates. The [serving path](../src/tsugimi/search.py) remains independent of research data, GPU models and checkpoints.
 
 ## Recommendation extension
 
-The flow below defines the control system. [C9–C13](recsys.md) extend it with conversational discovery, optional learned ranking and training. Benchmark those paths during M2. Exact alias precedence applies to lookup. Similarity requests use the named work as a seed and normally exclude it from results.
+The flow below defines the control system. [C9–C13](recsys.md) extend it with conversational discovery, optional learned ranking and training. Benchmark those paths during M2. Exact alias precedence applies to lookup. Similarity requests exclude all resolved reference families. The experimental CLI supports multiple references and free-text discovery. Only single-reference anime queries have a frozen ranking replay.
 
 ## Start with reader outcomes
 
@@ -52,7 +54,7 @@ Offline discovery depends on a sufficiently rich permitted corpus. If only looku
 
 ## Experiments and decision order
 
-1. Freeze examples, a small judged development corpus and a separate holdout before tuning. Build a thin path through both media, from synthetic source page to browser result, before adding ML dependencies.
+1. Freeze examples, a small judged development corpus and a separate holdout before tuning. Keep the existing synthetic source-to-browser path through both media runnable without ML dependencies.
 2. Measure exact-title plus lexical, exact-title plus dense, and exact-title plus both. Keep filters, release membership and display rules identical. Report title-only records separately. Inspect failures by language, alias, plot and rare term.
 3. If plot recall is weak, compare document construction, encoder choice and fusion one variable at a time. Test LLM rewriting, facet extraction and ranking independently. Reserve summary generation for missed clues that plausibly benefit from it. A lexical prototype alone does not establish readiness for natural-language discovery.
 4. Record a decision for each added stage with quality delta, latency, memory, build cost, licensing and rollback procedure. If no candidate meets the agreed floor, keep the prototype in evaluation. Do not ship the least bad candidate automatically.
