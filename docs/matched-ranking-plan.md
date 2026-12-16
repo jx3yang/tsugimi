@@ -1,6 +1,6 @@
 # Matched ranking and fine-tuning plan
 
-The [architecture audit](ranker-architecture.md) takes precedence over the recipes below. Treat each as a hypothesis pending native output verification, matched evidence checks and behavioral controls. The letter-based pilots failed these gates.
+Use the [independent metadata and semantic head protocol](ranking-heads.md) for all new comparisons. The [architecture audit](ranker-architecture.md) takes precedence over the recipes below. Treat each as a hypothesis pending native output verification, matched evidence checks and behavioral controls. The letter-based pilots failed these gates.
 
 Approved implementation plan. M2, C5 and C10–C13. Begin with the verification gates below. Scope covers offline data contracts, training, evaluation and documentation. No serving changes. The outcome is a reproducible comparison of models receiving the same evidence, plus a paired estimate of what fine-tuning changes for each model.
 
@@ -19,7 +19,7 @@ Build one immutable example per query with original text, ordered resolved refer
 | F4 | Rating and popularity, with provenance and observation date |
 | F5 | Shared per-reference similarities, rating bonus and entry penalties computed from the same F4 data |
 
-F4 is the proposed primary tier. Synopsis work remains paused. Until it resumes, use an explicitly named no-synopsis variant of F4, including F0, F1, F3 and F4 fields. Suppress description embeddings there as well. Never compare scores across tiers as if they were matched. Regrade for each supervised tier. F5 is a separate incremental-value test. If the hybrid score itself is included, show it to every entrant including the teacher and call that a separate condition.
+F4 is the proposed primary tier. Keep the separate synopsis-only head study outside this frozen tier. Use an explicitly named no-synopsis variant of F4, including F0, F1, F3 and F4 fields. Suppress description embeddings there as well. Never compare scores across tiers as if they were matched. Regrade for each supervised tier. F5 is a separate incremental-value test. If the hybrid score itself is included, show it to every entrant including the teacher and call that a separate condition.
 
 Serialize once with stable ordering, units, explicit missing values and one common truncation policy frozen before labels. Hash every query, card, presentation and tier. The runner supplies rendered examples with no catalog lookup or external tools. Verify parsed fields after each model's formatting and tokenization. Reject a run if any reference, candidate or required value disappears. Resolve length failures by rebuilding the common tier and labels or mark that method ineligible. Expose only the declared corpus statistics, computed on the frozen snapshot. Record each method's actual field use. BM25 can tokenize a rating without learning its numeric interpretation. Equal input availability does not imply equal use.
 

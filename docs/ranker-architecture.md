@@ -2,6 +2,8 @@
 
 M2 · C5, C10–C13 · 2026-12-15. This review supersedes any inference that [the fitting recipes](matched-ranking-plan.md) are approved baselines merely because the code executes. No serving change. Historical runs remain diagnostics.
 
+The [released Jina rerun, independent semantic head and fusion model](ranking-heads.md) record the subsequent native parity checks, scoring protocol and measured limitations. New experiments should retain independent head outputs.
+
 ## Decision before the next experiment
 
 Preserve the same query, references, candidate fields, missing values and permitted evidence for every competitor and teacher. Encode those facts through each checkpoint's published interface. Keep identical-prompt ablations separate from native-interface comparisons. A model that consumes one query-document pair cannot make the same cross-document interactions as a joint list model. Record the exact bytes, tokens, truncation, number of forward passes and aggregation in both cases. A listwise training objective alone says nothing about which candidates interact at inference.

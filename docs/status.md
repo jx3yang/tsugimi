@@ -1,6 +1,12 @@
 # M1 and M2 · Integration status
 
-## Current · M2 architecture audit · 2026-12-15
+## Current · M2 independent heads and fusion · 2026-12-15
+
+Read [the study and replay commands](ranking-heads.md). Use separate metadata similarity, semantic similarity, adjustments and learned fusion for new experiments. F4 remains frozen without synopses. The owner subsequently requested a distinct description-only semantic path. The full F4 released Jina rerun improved original-order nDCG from .1027 to .1724 but retained only 28/119 winners under reversal. The metadata baseline improved by removing the genre boost. On 119 development requests the small MLP with Jina synopsis similarity reached .4300 nDCG@10 and 32.54% recall, compared with .4071 and 30.31% without plots. Jina linear fusion reached .4251 and 32.85%. The choice between learned linear and MLP fusion remains open. Only the fusion models were fitted. Serving and sealed tests are unchanged.
+
+Next validate the chosen metadata weights and fusion on independent families with stronger blind judgments. Test description models on matched theme and tone differences among close metadata neighbors, including hard negatives. Keep disagreements and missing description flags. Preserve the native LightOn audit task.
+
+## Previous · M2 architecture audit · 2026-12-15
 
 Read the [model audit and diagnostic commands](ranker-architecture.md) before resuming. Jina cosine replay matched both archived variants on one pool. Exclusion failed 6/16 controls and the proposed richer encoding exceeds the public query cap in 8/119 pools. The LightOn pilot has finished. Both versions chose A in 273/300 quartets, with zero changed winners. No new training. Next verify native bracketed numeric LightOn generation and lossless Jina input handling. Keep the holdout closed.
 

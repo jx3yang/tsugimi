@@ -153,3 +153,15 @@ Before a costly comparison, inspect the unrestricted response and verify the exa
 2026-12-15 · Owner direction
 
 Before comparing or adapting a component, read its primary design references and implementation. Record what the authors describe, what the pinned version contains and what a concrete execution shows. Preserve discrepancies. Reproduce the native interface before changing the adapter. Have a reviewer independently trace one example from input through the raw result to the decision. Report which conclusions cover only our adapter. The [architecture audit](../../docs/ranker-architecture.md) applies this rule after a custom interpretation went untested.
+
+## W044 · Isolate a change before attributing a gain
+
+2026-12-15 · Implementation · Owner direction
+
+**Trigger.** A combined result could hide the contribution of each subsystem. An implementation change also introduced a numerical difference.
+
+**Decision and tradeoff.** Separate components behind stable input and output contracts. Save each component's output and the combination rule. Rerunning the earlier baseline on the new backend costs additional computation and gives a cleaner estimate of the input change.
+
+**Reusable procedure.** Freeze examples, define a primary comparison, change one component, then replay each component alone and in combination. Isolate defaults and tie handling that could quietly reuse a removed signal. Preserve paired differences, check concrete examples, and separate illustrative judgments from acceptance evidence.
+
+**Evidence and outcome.** The [independent comparison](../../docs/ranking-heads.md) records a shared backend replay and a tie sensitivity check.

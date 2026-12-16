@@ -1,8 +1,10 @@
 # Recommendation and retrieval design
 
+**2026-12-15 decision.** Keep the metadata and semantic paths independently replaceable. Evaluate one change at a time on frozen evidence. Report standalone, fused and policy-adjusted results separately. Use the [head contracts](ranking-heads.md) for new ranking studies.
+
 [![Tsugimi catalog, live recommendations and offline learning](recommendations.png)](recommendations.svg)
 
-Draft research and implementation plan, reviewed 2026-12-14. Tsugimi should support finding a known work, discovering related works and refining a recommendation in conversation. Personalized histories are an optional later feature. These experiments are planned, with no measured Tsugimi results or selected vendors.
+Draft research and implementation plan, reviewed 2026-12-14. Tsugimi should support finding a known work, discovering related works and refining a recommendation in conversation. Personalized histories are an optional later feature. See the [frozen head comparison](ranking-heads.md) for the current experiments.
 
 ## Measurement
 
