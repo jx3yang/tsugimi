@@ -1,0 +1,9 @@
+# Frozen reranking on 120 candidates
+
+M2 · C5, C10–C13 · Development protocol recorded before scoring on 2026-12-16
+
+Hypothesis: adding 20 unique shrunk-cosine families to Hybrid's 100 improves mean family nDCG@10 over adding Hybrid's own next 20 after frozen Jina-MLP reranking. The second comparison uses a popularity-penalized walk. The original 100-candidate Jina-MLP is the incumbent. Measure Recall@10, total pool recall, rank changes, diversity and inference cost separately. Report 10,000 paired request bootstrap resamples (seed 42), 95% percentile intervals and wins, losses and ties. Require a positive lower bound on the primary comparison and check Recall@10 and regressions against the incumbent before considering follow-up. Secondary intervals are exploratory. No automatic promotion.
+
+Freeze [the same 119 development queries](retrieval-methods.md#development-results), the catalog, graph replay, 100-item baseline predictions, tokenizer, Jina release, fusion checkpoints and feature recipe. This is a comparison of retrieval systems feeding the same ranker. Every list preserves the first 100 in order. Audience additions require released or ongoing titles, while Hybrid may include upcoming works. Community suggestions are a historical proxy. This cohort was used to identify promising retrievers. It is unsuitable for confirmation or claims of reader satisfaction.
+
+Before scaling, check all ordered pools, evidence alignment, no truncation, single-block capacity, marker counts, raw tokenizer round-trip, baseline logits and native parity on full-length inputs. Score each complete list once after checks. Recompute metadata IDF per list. Use the original per-checkpoint mean and missing indicator for empty synopses. No collaborative scores enter the MLP. Preserve predictions privately before opening votes. One local GPU, no fitting, no external inference.
