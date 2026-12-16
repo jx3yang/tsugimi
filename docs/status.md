@@ -11,6 +11,8 @@ M1 has an offline demo, CI and a shared CLI and browser search service. M2 work 
 
 ## Verification and next work
 
+The [semantic fine-tuning plan](semantic-tuning.md) is ready for review. Start with supervision overlap and marker-state parity. No semantic training has started. Keep collaborative feature changes separate.
+
 M2 · C5, C9–C13 · Integrated through `7d177b8` plus the [expanded replay](expansion.md). Run `scripts/experiment --studio` on the private checkout. The local browser shares the CLI engine and serialized GPU access. Verified live Hybrid in Chromium at desktop and phone widths, four HTTP/CLI ranking comparisons, rejection of invalid requests and busy recovery. Repeated live Jina-MLP queries returned the same top five for Frieren. No public deployment.
 
 - The [intent replay](intent-evaluation.md) passed all 10,000 clean requests. On 2,323 synthetic typos there were 2,121 correct, 194 abstentions and eight wrong. Bare titles require exact aliases. Unknown-title suggestions can be slow and irrelevant.

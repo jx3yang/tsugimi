@@ -16,6 +16,8 @@ Three checks answer different questions.
 
 ## Jina reranker v3.5
 
+See the [proposed semantic fine-tuning experiment](semantic-tuning.md) for the projector-only objective and verification gates.
+
 Sources are the [model page](https://jina.ai/models/jina-reranker-v3.5/), [v3.5 paper, especially §§3.1–3.3](https://arxiv.org/pdf/2607.18152), [original v3 paper](https://arxiv.org/abs/2509.25085), [pinned implementation](https://huggingface.co/jinaai/jina-reranker-v3.5/blob/e8a93f33f0b22108f8c2364f8484ce3422552fbc/modeling.py) and [checkpoint configuration](https://huggingface.co/jinaai/jina-reranker-v3.5/blob/e8a93f33f0b22108f8c2364f8484ce3422552fbc/config.json). Check licensing before deployment. The published checkpoint is CC BY-NC 4.0.
 
 ```text
