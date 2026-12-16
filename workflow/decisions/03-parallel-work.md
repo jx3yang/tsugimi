@@ -171,3 +171,15 @@ Before comparing or adapting a component, read its primary design references and
 2026-12-15 · Implementation · Owner direction
 
 An owner may select a research default before release criteria are met. Give that default a runnable entry point, keep its predecessor available on the same inputs and provide a one-command comparison for users. Verify both cached replay and fresh execution when practical. Record the scope in the handoff so future sessions compare against the selected default while leaving deployment decisions separate. See the [experimental default](../../docs/ranking-heads.md#experimental-default).
+
+## W046 · Reproduce a dependency warning against the reference artifact
+
+2026-12-15 · Verification · Observed practice
+
+**Trigger.** A library recommended changing a setting during a working experiment.
+
+**Decision and tradeoff.** Check the suggested setting against the pinned artifact before adopting it. This adds a replay but protects existing comparisons from an unnoticed change.
+
+**Reusable procedure.** Inspect the installed detection logic, reproduce the warning, compare default and explicit alternatives on frozen real inputs, then scope the verified setting to the affected component. Keep a repeatable check for upgrades.
+
+**Evidence and outcome.** The [tokenizer replay](../../docs/ranker-architecture.md) found 21 differences with the suggested setting and zero with the explicit release-compatible setting.

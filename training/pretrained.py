@@ -160,7 +160,10 @@ def run(name, inputs, out, batch, instruct):
         raise ValueError("Invalid frozen input")
     folder = verify(name)
     tok = AutoTokenizer.from_pretrained(
-        folder, local_files_only=True, trust_remote_code=False
+        folder,
+        local_files_only=True,
+        trust_remote_code=False,
+        **({"fix_mistral_regex": False} if name == "jina35" else {}),
     )
     out.mkdir(mode=0o700, exist_ok=True)
     methods = (

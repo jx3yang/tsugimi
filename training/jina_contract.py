@@ -21,7 +21,12 @@ def vendor():
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     tok = AutoTokenizer.from_pretrained(
-        path, local_files_only=True, trust_remote_code=False
+        # Qwen3 release config 4.57.3 triggers the local Mistral heuristic.
+        # Preserve the pinned tokenizer.json regex (training.jina_tokenizer_audit).
+        path,
+        local_files_only=True,
+        trust_remote_code=False,
+        fix_mistral_regex=False,
     )
     return path, tok, module
 
