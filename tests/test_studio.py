@@ -13,7 +13,12 @@ def test_studio_contract_and_errors():
         return {"query": body.query, "results": {}}
 
     with TestClient(create_app(recommend), base_url="http://localhost") as client:
-        assert client.get("/").status_code == 200
+        home = client.get("/")
+        assert home.status_code == 200 and "/twilight.webp" in home.text
+        assert "img-src 'self'" in home.headers["Content-Security-Policy"]
+        artwork = client.get("/twilight.webp")
+        assert artwork.headers["content-type"] == "image/webp"
+        assert artwork.content[8:12] == b"WEBP"
         assert (
             client.post("/v1/recommend", json={"query": "  hello  "}).json()["query"]
             == "hello"

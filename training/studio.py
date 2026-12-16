@@ -6,7 +6,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -63,7 +63,7 @@ def create_app(predict):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-            "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            "img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         )
         return response
 
@@ -79,6 +79,12 @@ def create_app(predict):
     @app.get("/", response_class=HTMLResponse)
     def home():
         return html
+
+    @app.get("/twilight.webp")
+    def artwork():
+        return FileResponse(
+            Path(__file__).with_name("twilight.webp"), media_type="image/webp"
+        )
 
     @app.post("/v1/recommend")
     def query(body: Recommendation):
