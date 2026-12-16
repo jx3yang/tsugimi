@@ -45,3 +45,37 @@ export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PW
 ```
 
 The runner rotates the order of the three methods across queries. Within each prompt the original order is fixed. It compares the native release scores with the low-memory scoring path on the longest prompt of each method. Per-list timing covers Jina scoring including the device-to-host copy, excluding model loading, tokenization, parity checks, retrieval and fusion. The incumbent uses cached logits checked against a fresh fusion pass and a live semantic probe. No timing comparison with the incumbent is implied.
+
+## Results
+
+2026-12-16 · Protocol commit `9f9fd33`, runner `14797cf`. **Keep the original 100 as the default.** The primary nDCG interval crosses zero. The recall gains warrant testing audience evidence in fusion. All metrics below use the frozen Jina-MLP and the same 119 single-title development requests. Support means at least three historical community votes for the family.
+
+| Candidate source | nDCG@10 | Recall@10 | Pool recall | Distinct families across top tens | Median Jina seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hybrid 100 | 0.43003 | 32.54% | 69.04% | 543 | cached |
+| Hybrid 120 | 0.43155 | 32.33% | 72.82% | 542 | 2.62 |
+| Hybrid 100 + 20 shrunk cosine | 0.43721 | 33.65% | 81.45% | 533 | 2.71 |
+| Hybrid 100 + 20 popularity-penalized walk | 0.43791 | 33.98% | 81.44% | 531 | 2.71 |
+
+Paired changes with 95% intervals and request counts in win/loss/tie order. Recall changes are percentage points. Only the first row's nDCG comparison was primary.
+
+| Comparison | Δ nDCG@10 | W/L/T | Δ Recall@10 | W/L/T |
+| --- | ---: | ---: | ---: | ---: |
+| Shrunk vs Hybrid 120 | +0.00565 [−0.00573, +0.01610] | 46/38/35 | +1.32 [+0.10, +2.58] | 23/8/88 |
+| Walk vs Hybrid 120 | +0.00635 [−0.00494, +0.01677] | 50/38/31 | +1.65 [+0.62, +2.72] | 24/6/89 |
+| Shrunk vs Hybrid 100 | +0.00718 [−0.00289, +0.01823] | 44/39/36 | +1.11 [+0.29, +1.97] | 21/5/93 |
+| Walk vs Hybrid 100 | +0.00788 [−0.00180, +0.01814] | 45/40/34 | +1.43 [+0.57, +2.36] | 22/4/93 |
+
+### Where the gains went
+
+Across 2,380 additions per arm, Hybrid added 57 supported candidates, shrunk cosine 174 and the walk 175. Respectively 79, 73 and 79 additions reached the top ten, including 12, 22 and 24 supported additions. Hybrid's additions included 57 upcoming titles and 30 missing synopses. Both audience methods added only released or ongoing works with complete synopsis coverage. Eligibility and evidence coverage differ across systems.
+
+Remove the walk additions **after** scoring and the original 100 reach 0.43258 nDCG and 33.41% Recall@10. Reordering those 100 accounts for 0.87 points of the 1.43-point recall gain. The new entrants account for 0.57 points, subject to rounding. Both Jina's context and metadata IDF change with list membership. This diagnostic cannot separate their effects.
+
+For *She and Her Cat: Everything Flows*, shrunk cosine lost 0.375 nDCG against Hybrid 120. *A Silent Voice* moved from input position 110 to first with two votes, pushing *Dareka no Manazashi* (five votes) to second. Sparse votes can penalize a plausible recommendation. Reader preferences remain unverified.
+
+### Verification and next test
+
+All 357 prompts fit in one context with one query and 120 passage markers (17,322–27,665 tokens). The longest prompt per arm passed release parity. Peak allocated GPU memory in the scoring loop was 1,957,740,032 bytes on an RTX 5060 Laptop GPU. Independent replay checked all ordered pools, token counts, hashes, baseline and expanded fusion logits (maximum absolute difference below 0.000001), metrics and intervals. A live shrunk-cosine CLI comparison for Attack on Titan reproduced all three top tens. Private prediction SHA-256 is `b36c1ce6762b549cf865cb07476f5860a864b9dce39feeba9d429a340947df97`.
+
+Next check training and evaluation overlap. On identical ordered pools and training labels, compare a retrained control with an MLP that also sees collaborative similarity, shared support and a missing-data flag. Keep Jina frozen and retain the current checkpoint as a reference.

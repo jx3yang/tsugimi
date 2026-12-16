@@ -33,3 +33,13 @@
 **Decision and tradeoff.** Check example identities, duplicate semantics, value ranges, timing and permissions before scaling. Hold the original calculation fixed while swapping the source. Then hold the new source fixed and compare methods at the same budget. This adds a baseline run but separates changes in data coverage from algorithm changes. It still cannot isolate every difference between populations.
 
 **Evidence.** A [source audit](../../docs/feedback-sources.md#ratings-refresh-audit--2026-12-16) found incompatible identifier namespaces, undocumented zero values and missing event times. The [experiment protocol](../../docs/retrieval-methods.md) recorded the controls before scoring. The previous baseline outputs reproduced on all 119 inputs.
+
+## W052 · Separate changes in membership from changes in order
+
+2026-12-16 · Observed practice
+
+**Trigger.** Adding options changed the scores of options already present.
+
+**Decision and tradeoff.** Preserve a separate baseline on the original input. Score the expanded input in full, then remove the additions without rescoring and compare the remaining order with the baseline. Show both complete runs in comparison tools. The extra pass reveals how much changed among shared options. It cannot establish which part of the scoring system caused the change.
+
+**Evidence.** The [controlled replay](../../docs/union-replay.md#where-the-gains-went) found that most of the measured recall improvement came from reordering existing options.
