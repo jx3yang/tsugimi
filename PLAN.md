@@ -18,7 +18,7 @@ Treat discovery and conversational refinement as first-class outcomes. The [reco
 
 Before new teacher labeling or model runs, check the [native model audit](docs/ranker-architecture.md) and [matched evidence protocol](docs/matched-ranking-plan.md).
 
-Follow the [collection and experiment protocol](docs/golden-dataset.md). M1 starts with ten calibration requests and a 40-request human pilot. M2 targets 120 development requests and 120 independent sealed requests covering both media. Use pooled Recall@100 for retrieval, graded nDCG@10 for discovery ranking and Hit@1 for known titles. Compare each stage independently and end to end. Size the final study from observed uncertainty. Reserve the sealed comparison for a locked release candidate.
+No human labelers are available. Use the [operational evaluation contract](docs/golden-dataset.md#operational-evaluation-without-human-labels) for separate mechanical checks, community proxy measurements and controlled blind model reviews. Keep the proposed 40-request human pilot and subsequent 120 development and 120 sealed requests deferred. Production relevance remains unverified.
 
 ## First slice implemented on synthetic data
 
@@ -57,11 +57,11 @@ CLI and web compose operations. Operations depend on pure contracts and narrow s
 | Phase | Work and dependency | Exit evidence |
 |---|---|---|
 | M0 · Review | Confirm product examples, data policy and pilot targets. | Record approval before implementation. |
-| M1 · First end-to-end slice | Establish Git, package, lock, CI and contracts. Test two synthetic pages for both media. Use AniList-shaped fixtures through a lexical index, CLI and minimal browser search. Test supplemental merging. Calibrate judgments and estimate labeling effort. | Both clients find the right adaptation. Replay after interruption preserves IDs. CI catches cursor mutation. Document permitted uses and pilot coverage or flag data blocker. |
-| M2 · Retrieval selection | Benchmark lexical, dense and hybrid search, then rewrites, LLM facets and reranking. Measure seed-based discovery. Build the judged development pool and reserve independent holdout groups. Validate live source capabilities and coverage. | Empty root to offline CLI results for anime and manga. Publish real data only after source gate. |
+| M1 · First end-to-end slice | Establish Git, package, lock, CI and contracts. Test two synthetic pages for both media. Use AniList-shaped fixtures through a lexical index, CLI and minimal browser search. Test supplemental merging. Exercise deterministic fixtures and review tooling. | Both clients find the right adaptation. Replay after interruption preserves IDs. CI catches cursor mutation. Document permitted uses and pilot coverage or flag data blocker. |
+| M2 · Retrieval selection | Benchmark lexical, dense and hybrid search, then rewrites, LLM facets and reranking. Measure seed-based discovery. Freeze proxy development inputs and reserve unseen groups. Verify candidate parity and judge controls. Validate live source capabilities and coverage. | Empty root to offline CLI results for anime and manga. Publish real data only after source gate. |
 | M3 · Web and API | After M1 freeze API examples and develop UI against doubles alongside M2. Integrate M2 engine, follow-ups, editable preferences and evidence. | Browser, HTTP and CLI agree on IDs and order. Local and private deployment smoke passes. |
 | M4 · Catalog and quality | Complete approved backfill and scheduled refresh. Run targeted fine-tuning and distillation experiments on diagnosed gaps. Test session preferences. | Both media meet agreed coverage and relevance. Relevant B1–B8 differences documented. Refresh and withdrawal rehearsed. |
-| M5 · Public release | After M3/M4 score the locked finalist on sealed cases and rehearse deployment, load, rollback and recovery. | [Operations](docs/operations.md) and [verification](docs/verification.md) gates pass for all three profiles. |
+| M5 · Public release | After M3/M4 and independent labeling, score the locked finalist on sealed cases and rehearse deployment, load, rollback and recovery. | [Operations](docs/operations.md) and [verification](docs/verification.md) gates pass for all three profiles. |
 
 See [component contracts](docs/components/design.md) and [agent procedures](AGENTS.md).
 

@@ -4,6 +4,19 @@ Use `scripts/experiment --benchmark` for the [Jina-MLP versus hybrid replay](ran
 
 The [runner](../evals/retrieval/experiment.py) covers mechanical smoke checks and human development judgments for the [golden dataset protocol](golden-dataset.md). It implements C5 candidate and ranked-list comparisons using the shared [Retriever contract](../src/tsugimi/contracts.py). Keep private data outside the checkout. The owner of the benchmark should retain sealed requests separately. The runner rejects any split except smoke or development, and refuses mixed splits.
 
+## Current development runs
+
+No human labelers are available. Run these commands on the prepared private research checkout. The structural, proxy and optional blind model reviews follow the [operational contract](golden-dataset.md#operational-evaluation-without-human-labels).
+
+```sh
+.venv/bin/python -m evals.retrieval.intent_eval .tsugimi/research.sqlite .tsugimi/benchmark.jsonl --resolver experiment --stress
+.venv/bin/python -m evals.retrieval.benchmark .tsugimi/research.sqlite .tsugimi/benchmark.jsonl --workers 4
+scripts/experiment --benchmark
+.venv/bin/python -m evals.retrieval.expansion
+```
+
+The structural benchmark above uses the metadata engine. Intent evaluation exercises the resolver in isolation. The final two commands measure community recommendation recovery with different interventions. Keep synthetic fixtures and model preferences out of human qrels. The following human review procedure is deferred except for synthetic rehearsals.
+
 ## From requests to a report
 
 1. Export a sanitized projection to queries.jsonl. Give each request a unique qid, query, kind (anime, manga or all), split (smoke or development) and optional task (defaults to lookup). Keep hidden answers and grouping metadata elsewhere. An example line follows.

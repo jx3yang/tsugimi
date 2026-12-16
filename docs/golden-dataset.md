@@ -1,6 +1,39 @@
 # Tsugimi golden dataset and experiment protocol
 
-**Human benchmark proposal.** The [10,000 synthetic requests](benchmark-generation.md) check routing and constraints. The [119 development lists](ranking-heads.md#experimental-default) measure recovery of community recommendations. Neither supplies independent reader judgments for release. Sizes, effort and gates are proposed. This is the evaluation contract for [C5](components/design.md) and [C9–C13](recsys.md). The evaluation owner maintains an independent benchmark. Method owners receive development cases and aggregate final results.
+**Current scope · 2026-12-16.** No human labelers are available. Use the following development protocol for C5 and C9–C13. The proposed human benchmark and its release criteria remain deferred. Record human quality as **unverified**. A passing development run cannot authorize production promotion.
+
+## Operational evaluation without human labels
+
+Before running a study, record a hypothesis, one change, an incumbent, a primary endpoint, a failure condition and resource limits. Pin the code, catalog, model, ordering, feature recipe, evidence fields, input hashes and split. The evaluation owner freezes the cases before scoring. A separate supervisor must be able to reproduce the result from the same inputs.
+
+| Track | What to run now | What the result can establish |
+| --- | --- | --- |
+| Mechanical | Run [intent checks](intent-evaluation.md), [structural retrieval checks](benchmark-generation.md#run-the-structural-checks) and adversarial fixtures. Include missing, swapped and ambiguous titles, contradictory constraints and invalid outputs. | Exact ID and family accuracy, abstentions, errors, omissions, eligibility and exclusion violations. The 10,000 templated queries are development checks. Report perturbed cases separately. |
+| Community proxy | Replay the [119 single-title development lists](ranking-heads.md#experimental-default). Test changes to retrieval separately using [fixed budgets](expansion.md). | Recovery of observed historical recommendations. Report family-level nDCG@10, Recall@10 and Recall@100, coverage, wins, ties, losses and paired 95% intervals. These do not measure reader satisfaction. |
+| Blind model review | Use the controlled comparison below only after the judge passes its probes. Until then, mark it unverified. | Evidence-grounded preferences and disagreement on a specified pool. Keep these diagnostics separate from community scores and human grades. |
+
+### Protect the comparison
+
+- Freeze families before creating training variants. Keep paraphrases, adaptations, mirrored edges and presentation permutations together. Exclude development and reserved supervision from fitting, including reversed pairs. Log recurring candidates, sources, time windows and overlap. Disclose legacy overlap rather than claiming independence.
+- Give ranking methods the same ordered inputs for an isolated comparison. Compare complete systems separately when the evidence or candidate pool changes. Freeze both outputs before reading evaluation votes. Do not use the scored suggestion edges as ranking features. A method using that graph needs a disjoint evaluation source or a prospectively withheld graph partition.
+- Use a separate store for model judgments. Never convert unobserved items, parse failures or abstentions into negative labels. For the historical proxy, only observed edges with at least three recommendations contribute gain. Recall uses all supported families, including those outside the pool. A fixed pool cannot demonstrate an improvement in Recall@100 from reordering.
+- Keep the 119 lists in development permanently. They have influenced design decisions. Never inspect a reserved split to select a rewrite, model or threshold. Record a new evaluation version when evidence changes.
+
+### Blind model review procedure
+
+1. Preselect a fixed sample per intent before viewing method scores. Include title, multiple-title, mood, exclusion and no-match cases. Capture each method's top ten, deduplicate the union by stable work ID and issue opaque per-request candidate keys. Retain the private ID map with the evaluation owner.
+2. Freeze one allowed evidence packet with the original request, resolved references, constraints, candidate text, metadata and missing-value indicators. Verify field equality after rendering and truncation. Hide votes, split names, source rank, method identity and prior decisions. Use the same authorized evidence for both judges. If a model cannot fit it, reduce the shared pool before the run and record the changed scope.
+3. Before rating, change a requested target with the choices fixed, rotate the same candidates, include a hard violation and a no-match case. Require correct target changes, stable remapped winners, valid IDs and explicit abstention where necessary. A failed control invalidates that judge for the study. Keep raw responses privately for diagnosis.
+4. Use two isolated judge sessions with the same rubric and opposite presentation orders. Ask for a complete listwise order with brief evidence for the preferred items or an explicit abstention. Reject duplicate, omitted and invented IDs. Keep single-judge failures and conflicts visible. Record agreement on the first choice and pairwise order after remapping. Repeat with swapped order to separate position effects from judge disagreement. Shared model lineage limits independence.
+5. Report valid, invalid, abstained and disputed counts by slice and preference agreement with each system on the same pairs. Do not calculate catalog recall from a top-ten union. Never reuse evaluation ballots for training or evaluate a student solely against its teacher. The supervisor independently replays ID remapping and attempts to reproduce a failure before accepting any conclusion.
+
+### Handoff
+
+Publish a development scorecard per evidence track with version hashes, denominators, missing inputs, cost and latency, failures and reviewer verdict. Apply the [experiment checklist](../workflow/retrospectives/01-owner-interventions.md#before-the-next-costly-run). A missing judge or private fixture is a recorded skip. Investigate leakage, candidate drift or failed controls before relying on the affected result. No combined score can substitute for an unmet release criterion.
+
+## Deferred human benchmark proposal
+
+Sections 1–6 retain the reader-study design, method matrix and proposed human release gates for when independent contributors become available. Keep the study inactive in the meantime.
 
 ## 1. What counts as gold
 

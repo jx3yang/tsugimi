@@ -10,7 +10,7 @@
 
 ## Measurement
 
-Use the [golden dataset and method matrix](golden-dataset.md) for C9–C13. Collect human requests before showing recommendations. Separate candidate recall, fixed-pool ranking and full-system relevance. Behavioral models require a later temporal benchmark.
+Use the [operational evaluation contract](golden-dataset.md#operational-evaluation-without-human-labels) for C9–C13. Separate candidate recall, fixed-pool ranking and full-system evaluation. Run deterministic intent and constraint checks across request types. Limit community proxy claims to supported single-title requests. Treat blind model preferences as separate diagnostics. Independent human evaluation is deferred. Behavioral models require a later temporal benchmark.
 
 ## A running acceptance case
 

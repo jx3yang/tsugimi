@@ -1,6 +1,6 @@
 # Human feedback sources for anime relevance
 
-M2 · C5, C9–C13 · Source audit on 2026-12-14. Use aggregate item recommendations first for an independent check of single-title similarity. Preserve human judgments of actual requests for the [graded review](research-review.md). None of the sources below directly judges the complete wording of a multiple-title request or a set of constraints.
+M2 · C5, C9–C13 · Source audit on 2026-12-14. With no human labelers available, use aggregate recommendations as a [development proxy](golden-dataset.md#operational-evaluation-without-human-labels) for single-title queries. Keep the source snapshot separate from model judgments. User satisfaction and release relevance remain unverified.
 
 ## Aggregate item recommendations
 
@@ -61,7 +61,13 @@ Use only single-reference cases. Require three recommendations per edge and at l
 
 The hybrid-minus-metadata effect was +0.0023 with a 95% paired bootstrap interval of [−0.0184, +0.0234] resampling the 119 seed families 10,000 times, seed 42. This estimate applies to a popular, older subset. It provides no clear reason to promote hybrid. The score measures recovery of recorded recommendations. It does not estimate human satisfaction or cover genre and multi-reference intent.
 
+## Using the proxy now
+
+Rank without the evaluation edges, freeze candidate IDs and scores, then join the pinned recommendation-only edges. [Co-like expansion](expansion.md) uses a separate ratings archive. Shared popularity and audience effects still limit the comparison. Treat missing evidence as unknown. Report supported seed and candidate counts and verify both directions of a pair stay together in any new split.
+
 ## Building a human benchmark
+
+Deferred until independent labelers are available.
 
 Freeze the weak observations separately. For each real request pool diverse top results, direct suggestions and plausible hard negatives. Run an independent model blinded to method and counts. Store prompt, model, inputs, uncertainty and disagreement. Join the signals for sampling, then hide them again from reviewers. Sample agreement cases as well as conflicts to avoid bias. Require two independent human grades and adjudication for the human test split. Split seed families and mirrored edges together before using any weak labels for training. If a ranker later consumes the recommendation graph, evaluate it on disjoint evidence.
 

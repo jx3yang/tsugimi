@@ -37,7 +37,7 @@ Only for demonstrated gaps, hold the selected retrieval configuration fixed and 
 
 ## Retrieval and generation experiment
 
-The [golden dataset protocol](golden-dataset.md) defines collection, scoring, controlled comparisons and holdout access. Synthetic data covers smoke tests and training. Tune on human development judgments. Pool and blindly judge new top results before comparing runs.
+Use the [operational evaluation contract](golden-dataset.md#operational-evaluation-without-human-labels) now. Keep exact fixture assertions, historical recommendation recovery and blinded model preferences in separate reports. Test hypotheses on development data only. The human quality and sealed release checks below remain open until independent labels exist.
 
 Report nDCG@10, Recall@10, Recall@100, known-title Hit@1 and MRR@10, per-category misses, coverage, cold/warm p50 and p95, peak memory, build time, provider tokens and cost per 1,000. Run repeated timed queries on the agreed host with corpus and model hashes. Proposed enrichment threshold is ≥0.03 absolute nDCG gain, no known-title hit-rate loss, full coverage and approved cost. Review paired query deltas and bootstrap uncertainty. Keep source text if inconclusive. Agree minimum useful absolute quality and resource limits before pilot.
 
@@ -49,16 +49,16 @@ Replay agent procedures in clean worktrees on a seeded cursor bug, stale cache b
 
 - Verify a lookup-only AniList configuration rejects bulk sync before network I/O. Join a supplemental alias by verified ID, preserve the primary title and prove repeated sync creates no duplicate. Conflicting content flags must exclude the record. Removing the supplemental source must remove its alias from the next snapshot.
 
-- Target 60 sealed requests per medium including title cases, plus cross-medium challenges. Report metrics separately so anime volume cannot hide weak manga coverage. Test unknown publication year and identical external IDs across media. Establish a minimum eligible count and plot coverage per medium before accepting a provider.
+- Deferred human gate. Target 60 sealed requests per medium including title cases, plus cross-medium challenges. Report metrics separately so anime volume cannot hide weak manga coverage. Test unknown publication year and identical external IDs across media. Establish a minimum eligible count and plot coverage per medium before accepting a provider.
 - Contract-test pagination, refresh, deletion and field restrictions using authorized synthetic provider shapes. Use B1–B8 only as historical comparisons. Add the unrelated book fixture from [product contracts](product.md) to guard reusable package boundaries.
 - Run browser tests with Playwright against packaged web and fixture snapshots. Assert CLI, API and HTML results agree, including title precedence, filters and ties. Cover keyboard flow, escaped markup, invalid requests, missing works, unavailable snapshots, overload and absence of sensitive logs.
 - Smoke-test offline installation with preloaded assets, private Compose startup and public proxy in staging. Validate TLS configuration, readiness, resource limits and rollback under concurrent searches. Block release on removed data reappearing, cross-medium leaks or a failed deployment profile.
 
 ## Recommendation gates
 
-In the prepared local research checkout, run `scripts/experiment --benchmark` to replay the [Jina-MLP default](ranking-heads.md) and original hybrid on 119 single-reference development queries. Require identical ordered pools of 100 and prediction parity within the replay tolerance. Use `--fresh` for live CUDA scoring. This regression check uses community signals. Collect independent judgments for multi-title and free-text discovery. Check every reference franchise is excluded, reversing alternatives preserves results and explicit constraints survive query expansion.
+In the prepared local research checkout, run `scripts/experiment --benchmark` to replay the [Jina-MLP default](ranking-heads.md) and original hybrid on 119 single-reference development queries. Require identical ordered pools of 100 and prediction parity within the replay tolerance. Use `--fresh` for live CUDA scoring. This regression check uses community signals. For multi-title and free-text discovery, check semantics with adversarial fixtures and use blind model review only after judge validation. Leave reader relevance unverified. Check every reference franchise is excluded, reversing alternatives preserves results and explicit constraints survive query expansion.
 
-Use the [C9–C13 fixture](recsys.md) plus independently judged multi-answer tasks. Stratify by lookup, vague plot, similarity, negative preferences, follow-up, new work and niche titles. Compare original-only, rewrite-only and combined requests, then vary item features, ranker and diversification independently. Freeze total candidates and measure per-stage latency and cost.
+Use the [C9–C13 fixture](recsys.md) now. Defer independently human-judged multi-answer tasks. Stratify by lookup, vague plot, similarity, negative preferences, follow-up, new work and niche titles. Compare original-only, rewrite-only and combined requests, then vary item features, ranker and diversification independently. Freeze total candidates and measure per-stage latency and cost.
 
 | Stage | Evidence required |
 |---|---|
