@@ -121,3 +121,15 @@ Before drawing a conclusion from a flat metric, identify what the experiment all
 2026-12-15 · Observed practice
 
 Describe the original labels, model input, loss and inference output separately in every experiment handoff. A label can be converted into a different training signal. Preserve raw judgments and their display order so later experiments can change the objective while keeping the examples fixed. Verify that recovery reproduces the earlier export before fitting a new model. See the [listwise experiment](../../docs/list-mle.md).
+
+## W039 · Freeze evidence before comparing alternatives
+
+2026-12-15 · Owner direction
+
+Give every participant, including any agent creating supervision, the same versioned evidence for a comparison. Check what arrives after rendering, normalization and truncation. Keep a separate record of each participant's decision process, objective and allowed changes. If an alternative needs a different context or evidence budget, report it in its own comparison. See the [matched evaluation proposal](../../docs/matched-ranking-plan.md).
+
+## W040 · Restart from a written plan and independently inspect each contribution
+
+2026-12-15 · Owner direction
+
+Commit the approved design before parallel implementation. Give workers fresh contexts, isolated paths and explicit interfaces. Appoint a separate reviewer who tests the integrated result and each worker's contribution, including the integrator. Require concrete findings, corrections and retests. Preserve the verdict in the handoff. See the [first assignments](../../docs/matched-ranking-plan.md#6-first-parallel-implementation-and-review).

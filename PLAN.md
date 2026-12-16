@@ -16,6 +16,8 @@ Treat discovery and conversational refinement as first-class outcomes. The [reco
 
 ## Golden dataset
 
+Review the [matched ranking and fine-tuning proposal](docs/matched-ranking-plan.md) before new teacher labeling or model runs.
+
 Follow the [collection and experiment protocol](docs/golden-dataset.md). M1 starts with ten calibration requests and a 40-request human pilot. M2 targets 120 development requests and 120 independent sealed requests covering both media. Use pooled Recall@100 for retrieval, graded nDCG@10 for discovery ranking and Hit@1 for known titles. Compare each stage independently and end to end. Size the final study from observed uncertainty. Reserve the sealed comparison for a locked release candidate.
 
 ## Recommended first slice

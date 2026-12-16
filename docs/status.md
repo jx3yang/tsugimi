@@ -137,3 +137,7 @@ M2 · C5 and C10–C13. [Results and rotation check](list-mle.md#measured-result
 ## Pretrained comparison · 2026-12-15
 
 M2 · C5 and C10–C13. [Model protocol](pretrained.md) and [case studies](ranker-cases.md). Verified four Jina order/instruction conditions plus two reference controls on 119 frozen inputs. Default .1041 nDCG@10 and 9.97% recall. Appending reference genres reached .1586 and 13.95%. Removing the hybrid rating adjustment reduced fixed-pool nDCG from .3137 to .2377. Training unchanged. Keep hybrid. Qwen3-Reranker-4B queued after weight verification. Local semantic checks, 354 tests and wheel smoke passed.
+
+## Matched ranking restart · 2026-12-15
+
+M2 · C5 and C10–C13. Owner approved the [matched plan](matched-ranking-plan.md). The previous Qwen4B run was stopped before scoring completed. Do not resume it. Use section 6 for the first implementation and independent verification assignments. All previous teacher labels and models trained on them are historical only.
