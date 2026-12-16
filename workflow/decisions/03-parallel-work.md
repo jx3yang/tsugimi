@@ -165,3 +165,9 @@ Before comparing or adapting a component, read its primary design references and
 **Reusable procedure.** Freeze examples, define a primary comparison, change one component, then replay each component alone and in combination. Isolate defaults and tie handling that could quietly reuse a removed signal. Preserve paired differences, check concrete examples, and separate illustrative judgments from acceptance evidence.
 
 **Evidence and outcome.** The [independent comparison](../../docs/ranking-heads.md) records a shared backend replay and a tie sensitivity check.
+
+## W045 · Distinguish the experiment default from a serving release
+
+2026-12-15 · Implementation · Owner direction
+
+An owner may select a research default before release criteria are met. Give that default a runnable entry point, keep its predecessor available on the same inputs and provide a one-command comparison for users. Verify both cached replay and fresh execution when practical. Record the scope in the handoff so future sessions compare against the selected default while leaving deployment decisions separate. See the [experimental default](../../docs/ranking-heads.md#experimental-default).

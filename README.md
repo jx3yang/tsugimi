@@ -23,6 +23,18 @@ Run `scripts/check` for formatting, lint, type checks, tests and installation of
 
 See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instructions](AGENTS.md).
 
+## Experimental anime ranking
+
+On the prepared local research checkout, `scripts/experiment` defaults to hybrid retrieval followed by the Jina synopsis and metadata MLP. Pass one or more single-reference requests in quotes. Use `--compare` to show the original hybrid order too. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
+
+```sh
+scripts/experiment "anime like Frieren"
+scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"
+scripts/experiment --benchmark
+```
+
+Add `--json` for machine-readable query results. The benchmark replays cached Jina scores. Add `--fresh` to recompute them. Live requests need CUDA, the private research index, pinned model files and the student environment. See [experimental setup, scope and results](docs/ranking-heads.md#experimental-default). The demo, web app, general research-search CLI and serving configuration retain their existing behavior.
+
 ## Compare retrieval methods
 
 Run `uv run python -m evals.retrieval.demo_compare` from this checkout. It creates an isolated demo release and compares lexical retrieval, vector cosine and hybrid fusion on the same six fictional lookups. All three preserve exact aliases. The default vector encoder uses term counts to check mechanics. No benchmark of learned semantics is implied. Use `--model PATH` only with trusted local weights and the optional runtime installed.

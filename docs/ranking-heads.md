@@ -2,6 +2,30 @@
 
 M2 · C5, C10–C13 · 2026-12-15. Offline development diagnostics only. Preserve serving behavior, the sealed test split and all model weights. The [architecture audit](ranker-architecture.md) explains the native Jina interface and earlier failures.
 
+## Experimental default
+
+Use [scripts/experiment](../scripts/experiment) for single-reference anime ranking. Owner decision on 2026-12-15. The new default is `jina-mlp`. Keep original hybrid as the paired baseline for future comparisons. The default uses the mean of three learned logits, with seeds 17, 29 and 43. It takes the original hybrid's top 100 after reference-franchise exclusion and supported filters, then reorders them by the five-feature MLP using the released Jina synopsis scorer. Use equal weights for unique genre and tag terms, the same local IDF, rating and entry features as training, and checkpoint-specific scaling and missing-value handling. Candidate descriptions can be missing. The input must resolve to one reference with a description. Unsupported requests fail explicitly. Upcoming titles are marked and included. This diagnostic order does not reapply the serving placement cap.
+
+```sh
+scripts/experiment "anime like Frieren"
+scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"
+scripts/experiment --compare --json "anime similar to Black Bullet"
+scripts/experiment --benchmark
+scripts/experiment --benchmark --fresh
+```
+
+Run from a provisioned checkout. The launcher selects the offline student runtime documented below. Live inference needs CUDA, the verified Jina model, .tsugimi/research.sqlite, vectors.npz and fusion-jina-v1 with the mlp_plot checkpoints and report. See [vector setup](vectors.md) and the Jina synopsis swap commands below. The benchmark also requires the development fixture, saved fusion scores and community snapshot. The fast version verifies cached synopsis scores by digest. The fresh version reruns Jina. Both regenerate hybrid retrieval, require all seed and candidate IDs in order, reload the MLP weights, check logits against the training export and compute paired metrics. The pinned tokenizer can warn about its regex. Every live input must match the pinned tokenizer JSON and decode losslessly. Private artifacts remain outside Git.
+
+| Development metric | Original hybrid | Experimental Jina MLP |
+|---|---:|---:|
+| nDCG@10 | .3137 | .4300 |
+| Recall@5 | 14.73% | 21.85% |
+| Recall@10 | 24.98% | 32.54% |
+| Recall@20 | 36.63% | 44.89% |
+| Recall@100 | 69.04% | 69.04% |
+
+Across 119 queries, nDCG@10 improved on 85, declined on 32 and tied on two. The paired change was +.1163 (95% interval +.0811 to +.1504). Recall@10 improved on 69, declined on 23 and tied on 27. The change was +7.56 percentage points (+4.47 to +10.63). These development results include changes to both metadata weighting and learned fusion. The isolated head comparisons below explain their individual contributions. Continue to require independent evaluation and license review before serving.
+
 ## Contract
 
 1. Freeze retrieval separately. Supply one request, a resolved reference card and 100 distinct eligible candidate families in a fixed order. Keep the candidate IDs in the evaluator. Never use votes or the other head's output to produce a score.

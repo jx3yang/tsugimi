@@ -101,7 +101,7 @@ def jina(rows):
                 or len(ids)
                 > min(tok.model_max_length, model.config.max_position_embeddings)
                 or f"<query>\n{q}<|rerank_token|>" not in prompt
-                or ids.count(151670) != 100
+                or ids.count(151670) != len(items)
                 or ids.count(151671) != 1
                 or any(
                     f'<passage id="{k}">\n{d}<|embed_token|>' not in prompt

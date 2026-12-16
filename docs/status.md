@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 independent heads and fusion · 2026-12-15
+## Current · M2 experimental default · 2026-12-15
+
+Use [the Jina synopsis + metadata MLP](ranking-heads.md#experimental-default) for new single-reference ranking experiments. Run `scripts/experiment --compare "anime like Frieren"` for live results or `scripts/experiment --benchmark` for paired development replay against hybrid. Reproduced 119 original retrieval lists. nDCG@10 rose from .3137 to .4300 and Recall@10 from 24.98% to 32.54%. Retain learned linear fusion as a challenger. No serving change.
+
+## Previous · M2 independent heads and fusion · 2026-12-15
 
 Read [the study and replay commands](ranking-heads.md). Use separate metadata similarity, semantic similarity, adjustments and learned fusion for new experiments. F4 remains frozen without synopses. The owner subsequently requested a distinct description-only semantic path. The full F4 released Jina rerun improved original-order nDCG from .1027 to .1724 but retained only 28/119 winners under reversal. The metadata baseline improved by removing the genre boost. On 119 development requests the small MLP with Jina synopsis similarity reached .4300 nDCG@10 and 32.54% recall, compared with .4071 and 30.31% without plots. Jina linear fusion reached .4251 and 32.85%. The choice between learned linear and MLP fusion remains open. Only the fusion models were fitted. Serving and sealed tests are unchanged.
 

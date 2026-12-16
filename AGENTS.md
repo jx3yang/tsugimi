@@ -12,6 +12,8 @@ Read the [architecture review](docs/architecture.md) for proposed tradeoffs. Leg
 
 For each task record milestone, B/C IDs, one observable outcome, non-goal, allowed paths, dependencies and acceptance examples. Use [the template](docs/components/TEMPLATE.md) when splitting a component spec. Read only relevant sections and fixtures. Keep compact handoffs in docs/status.md once work starts with revision, decisions, changed contracts, commands and results, skipped checks, blocker and next task. Update exact bootstrap and check commands here at M1.
 
+The [experimental ranking default](docs/ranking-heads.md#experimental-default) is metadata plus Jina synopsis MLP. Compare new rankers with this default and the original hybrid on identical candidate lists. Keep serving promotion separate.
+
 Before model experiments, update the [architecture audit](docs/ranker-architecture.md) with primary sources, the pinned implementation, trained output meaning and a raw example. Verify native behavior, score or decoding parity, evidence preservation and semantic controls before fitting. Have an independent reviewer check the interpretation and results. Keep failed approaches as diagnostics.
 
 ## Local checks

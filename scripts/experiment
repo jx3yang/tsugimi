@@ -1,0 +1,7 @@
+#!/bin/sh
+# Research environment only. Keep the production CLI and model paths unchanged.
+set -eu
+cd "$(dirname "$0")/.."
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages"
+exec .cache/student-env/bin/python -m training.experiment "$@"
