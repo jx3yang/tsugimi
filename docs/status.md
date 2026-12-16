@@ -1,6 +1,14 @@
 # M1 and M2 · Integration status
 
-## Current · M2 matched ranking · 2026-12-15
+## Current · M2 matched pilot · 2026-12-15
+
+Read the [supervised experiment record](matched-pilot.md) and [fitting plan](matched-ranking-plan.md). Integrated 1707096 for the candidate builder and 2d90afc for shard grading. The 20,000 synthetic intents and 16,000 training pools are local. Five training queries have no full catalog match and are excluded from ranking supervision. Both Qwen3.5 and LightOn completed supervised one-step GPU pilots on four training queries, with independent adapter and label checks. This does not establish ranking quality. Do not resume the mismatched experiments or synopsis work.
+
+The GPU diagnostics use the first three of 119 historical lists. Only released and adapted predictions on the same cases are comparable. The mixed-intent shard passed independent review with 20 agreed quartets. Before larger training, address all-tied groups, secure independent validation grades and check longer inputs on the 8 GB device. Keep the full experiment separate from the four-query verification pilot.
+
+Local checks passed for both Python versions, including wheel install and smoke checks. Python 3.14 with semantic extras passed 462 tests with one optional module skipped. Python 3.12 minimal passed 436 tests with 13 skips. The separate student environment passed all eight optional CPU model contract tests. Use `scripts/matched-diagnostics` to resume scoring if interrupted. Read .tsugimi/review-{q,l}.json before trusting the corresponding scores.
+
+## Previous · M2 matched ranking · 2026-12-15
 
 Start with the [approved plan and per-model tuning recipes](matched-ranking-plan.md) at b68979b and [verification record](matched-verification.md). Integrated through 51ef894 plus the request inventory. The independent supervisor passed the card, teacher, grouping, split and integrated checks after two corrections. Local `TSUGIMI_CHECK_SEMANTIC=1 scripts/check` passed 426 tests, lint, formatting, mypy and clean wheel smoke checks.
 

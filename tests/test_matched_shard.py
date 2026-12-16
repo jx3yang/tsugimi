@@ -142,3 +142,19 @@ def test_unanswerable_queries_never_enter_ranking_supervision():
     engine.features[3] = {"adventure", "comedy"}
     assert shard.eligibility(engine, row, [0, 1]) == "retrieval_miss"
     assert shard.eligibility(engine, row, [0, 1, 3]) == "rank"
+
+
+def test_missing_positive_replaced_within_band_before_labeling():
+    ids = list(range(100))
+    row = {"qid": "rare", "references": [], "include": ["Music"]}
+    original = list(shard.quartets("rare"))
+    for lo, hi in ((0, 10), (10, 30), (30, 60), (60, 100)):
+        target = min(set(range(lo, hi)) - {i for a, _, _ in original for i in a})
+        engine = SimpleNamespace(
+            features={i: {"music"} if i == target else set() for i in ids}
+        )
+        groups = shard.sampled(engine, row, ids)
+        assert groups[1:] == original[1:]
+        assert len({p for group, _, _ in groups for p in group}) == 16
+        for v in groups[0]:
+            assert target in v and sum(lo <= p < hi for p in v) == 1

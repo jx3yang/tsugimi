@@ -93,6 +93,27 @@ def eligibility(engine, row, ids):
     return "no_catalog_match"
 
 
+def sampled(engine, row, ids):
+    """Preserve bands and all rotations. Guarantee at least one exact facet match."""
+    orders = list(quartets(row["qid"]))
+    if row["references"]:
+        return orders
+    included = set(map(term, row["include"]))
+    exact = [i for i, w in enumerate(ids) if included <= engine.features[w]]
+    if not exact:
+        raise ValueError("No exact matches")
+    if any(p in exact for a, _, _ in orders for p in a):
+        return orders
+    target = exact[0]
+
+    def band(p):
+        return sum(p >= cut for cut in (10, 30, 60))
+
+    old = next(i for i in orders[0][0] if band(i) == band(target))
+    orders[0] = tuple([target if p == old else p for p in view] for view in orders[0])
+    return orders
+
+
 def build(root, data, pools, out, offset, count):
     if type(offset) is not int or type(count) is not int or offset < 0 or count < 1:
         raise ValueError("Invalid query slice")
@@ -149,7 +170,7 @@ def build(root, data, pools, out, offset, count):
                 qid = row["qid"]
                 selected[qid] = ids
                 refs = [lookup(i) for i in row["references"]]
-                for orders in quartets(qid):
+                for orders in sampled(engine, row, ids):
                     if len({canonical(lookup(ids[i])) for i in orders[0]}) != 4:
                         raise ValueError("Indistinguishable candidates")
                     for f, order in zip(files.values(), orders, strict=True):

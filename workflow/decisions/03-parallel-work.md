@@ -135,3 +135,9 @@ Give every participant, including any agent creating supervision, the same versi
 Commit the approved design before parallel implementation. Give workers fresh contexts, isolated paths and explicit interfaces. Appoint a separate reviewer who tests the integrated result and each worker's contribution, including the integrator. Require concrete findings, corrections and retests. Preserve the verdict in the handoff. See the [first assignments](../../docs/matched-ranking-plan.md#6-first-parallel-implementation-and-review).
 
 First outcome recorded in the [independent review](../../docs/matched-verification.md#independent-review). The reviewer found two defects in the integrator's work. Both fixes were retested before handoff. A successful synthetic capacity test still required a separate check against actual inputs.
+
+## W041 · Require an independent check at each expensive handoff
+
+2026-12-15 · Owner direction and observed practice
+
+Separate the people or agents generating evidence from the reviewer who checks the inputs, outputs and corrections. Give reviewers the original evidence, frozen identities and explicit failure cases. Before promoting a batch, replay it and check the large release separately from the small trial. Quarantine superseded output even if the job completed successfully. A trial establishes execution feasibility. Report its scope separately from any quality claim. See the [pilot and scope limits](../../docs/matched-pilot.md).

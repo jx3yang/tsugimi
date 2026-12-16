@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run both GPU comparisons serially. Validate existing predictions on resume.
+set -eu
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+for key in q l; do
+    case "$key" in
+        q) model=q35 ;;
+        l) model=light-lw ;;
+    esac
+    prediction=".tsugimi/pred-$key.json"
+    fit=".tsugimi/match-$key-fit1"
+    scores=".tsugimi/scores-$key.json"
+    report=".tsugimi/review-$key.json"
+    if test -e "$report"; then
+        mv "$report" "$(mktemp "$report.previous.XXXXXX")"
+    fi
+    if ! test -f "$prediction"; then
+        PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages" \
+            .cache/student-env/bin/python -m training.matched_predict "$model" .tsugimi/matched-v1 "$fit" "$prediction"
+    fi
+    if ! test -f "$scores"; then
+        .venv/bin/python -m evals.retrieval.matched_score "$prediction" > "$scores.tmp"
+        mv "$scores.tmp" "$scores"
+    fi
+    .venv/bin/python -m evals.retrieval.matched_review "$prediction" "$fit" "$scores" > "$report.tmp"
+    mv "$report.tmp" "$report"
+    cat "$report"
+done
