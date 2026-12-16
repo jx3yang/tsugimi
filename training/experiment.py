@@ -30,9 +30,36 @@ DEFAULT = "jina-mlp"
 BUNDLE = ROOT / "fusion-jina-v1"
 
 
+def checked_parse(engine, query):
+    """Only reject collisions actually consumed by the longest-match parser."""
+    collisions = {}
+
+    class Aliases:
+        def get(self, alias):
+            ids = engine.aliases.get(alias)
+            if ids and len(ids) > 1 and len({engine.family[i] for i in ids}) > 1:
+                key = -1 - len(collisions)
+                collisions[key] = alias, ids
+                return {key}
+            return ids
+
+    plan = parse(query, Aliases())
+    for wid in plan.references:
+        if wid in collisions:
+            ambiguity(engine, *collisions[wid])
+    return plan
+
+
+def ambiguity(engine, prefix, matches):
+    titles = sorted({engine.works[i]["title"] for i in matches})
+    raise ValueError(
+        f"Title {prefix!r} is ambiguous. Try a full title such as {', '.join(titles[:5])}"
+    )
+
+
 def resolve_reference(engine, query, *, search=False):
     """Resolve a single missing title without consuming filters or other titles."""
-    plan = parse(query, engine.aliases)
+    plan = checked_parse(engine, query)
     if plan.mode != "similar" or plan.references or len(plan.unresolved) != 1:
         return engine, plan
     words = plan.unresolved[0].strip('“”"').split()
@@ -44,27 +71,41 @@ def resolve_reference(engine, query, *, search=False):
         trial = parse(query, {prefix: {-1}})
         if trial.references == (-1,) and not trial.unresolved:
             prefixes.append(prefix)
-    keys = [(_name(a), ids) for a, ids in engine.aliases.items()]
+    index = (
+        reference_search.title_index(engine)
+        if isinstance(engine, Ranker)
+        else reference_search.TitleIndex(engine.aliases)
+    )
     partial = None
     for prefix in prefixes:
         name = _name(prefix)
-        matches = {i for a, ids in keys if a == name for i in ids}
+        matches = index.exact(name)
         if matches:
             return bind(engine, query, prefix, matches)
         if partial is None and (" " in name or len(name) >= 4):
-            matches = {i for a, ids in keys if a.startswith(name + " ") for i in ids}
+            matches = index.prefix(name)
             if matches:
                 partial = (prefix, matches)
+    if not partial:
+        for prefix in prefixes:
+            matches = index.corrections(_name(prefix))
+            if matches:
+                partial = (prefix, matches)
+                break
     if search and prefixes:
         result = reference_search.helper(
             text=prefixes[-1], names=list(map(_name, prefixes)), suggest=partial is None
         )
         if work := result.get("work"):
-            local = reference_search.extend(engine, work, result["vector"])
+            local = (
+                reference_search.extend(engine, work, result["vector"])
+                if work["id"] not in engine.works
+                else copy(engine)
+            )
             names = set(map(_name, work["aliases"]))
             key = next(p for p in prefixes if _name(p) in names)
             local.aliases = {**engine.aliases, key: {work["id"]}}
-            return local, parse(query, local.aliases)
+            return local, checked_parse(local, query)
     if partial:
         return bind(engine, query, *partial)
     if search and prefixes:
@@ -83,14 +124,11 @@ def bind(engine, query, prefix, matches):
         if len(groups) == 1 and len(released) == 1:
             anchor = next(iter(released))
         if anchor not in matches:
-            titles = sorted({engine.works[i]["title"] for i in matches})
-            raise ValueError(
-                f"Title {prefix!r} is ambiguous. Try a full title such as {', '.join(titles[:5])}"
-            )
+            ambiguity(engine, prefix, matches)
         matches = {anchor}
     local = copy(engine)
     local.aliases = {**engine.aliases, prefix: matches}
-    return local, parse(query, local.aliases)
+    return local, checked_parse(local, query)
 
 
 def retrieve(engine, query, *, search=False):
@@ -99,7 +137,7 @@ def retrieve(engine, query, *, search=False):
     if plan.mode == "similar" and (plan.references or len(plan.unresolved) > 1):
         for name in dict.fromkeys(plan.unresolved):
             engine, _ = resolve_reference(engine, f"like {name}", search=search)
-        plan = parse(query, engine.aliases)
+        plan = checked_parse(engine, query)
     if plan.mode != "similar" or plan.unresolved or not plan.references:
         raise ValueError(
             f"Expected at least one known title after 'like'. Unresolved: {list(plan.unresolved)}"

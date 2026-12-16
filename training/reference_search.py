@@ -3,8 +3,10 @@
 import json
 import os
 import subprocess
+from collections import defaultdict
 from copy import copy
 from difflib import get_close_matches
+from functools import lru_cache
 from pathlib import Path
 
 from tsugimi.channels import SemanticChannel
@@ -102,3 +104,72 @@ def extend(engine, work, vector):
         c.np.asarray([*c.ids, i]), c.np.vstack([c.matrix, unit(c, vector)]), None, {}
     )
     return local
+
+
+class TitleIndex:
+    """Normalized lookup for the immutable catalog. Keep word boundaries for typo checks."""
+
+    def __init__(self, aliases):
+        self.names = defaultdict(set)
+        self.compact = defaultdict(set)
+        self.initial = defaultdict(list)
+        self.length = defaultdict(list)
+        for raw, ids in aliases.items():
+            if name := _name(raw):
+                self.names[name].update(ids)
+        for name, ids in self.names.items():
+            self.compact[name.replace(" ", "")].update(ids)
+            self.initial[name.split()[0]].append(name)
+            self.length[len(name)].append(name)
+
+    def exact(self, name):
+        if name in self.names:
+            return self.names[name]
+        compact = name.replace(" ", "")
+        if len(compact) >= 7:
+            return self.compact.get(compact, set())
+        if len(compact) >= 3 and all(len(w) == 1 for w in name.split()):
+            return self.names.get(compact, set())
+        return set()
+
+    def prefix(self, name):
+        return {
+            i
+            for a in self.initial.get(name.split()[0], ())
+            if a.startswith(name + " ")
+            for i in self.names[a]
+        }
+
+    def corrections(self, name):
+        if len(name.replace(" ", "")) < 7:
+            return set()
+        return {
+            i
+            for size in range(len(name) - 1, len(name) + 2)
+            for a in self.length.get(size, ())
+            if one_typo(name, a)
+            for i in self.names[a]
+        }
+
+
+def one_typo(a, b):
+    """One letter insert, delete, substitution or adjacent swap in a long title."""
+    if len(a) > len(b):
+        a, b = b, a
+    if len(b) - len(a) > 1 or len(a.replace(" ", "")) < 7:
+        return False
+    j = 0
+    while j < len(a) and a[j] == b[j]:
+        j += 1
+    if len(a) < len(b):
+        return b[j].isalpha() and a[j:] == b[j + 1 :]
+    if j == len(a) or not (a[j].isalpha() and b[j].isalpha()):
+        return False
+    return a[j + 1 :] == b[j + 1 :] or (
+        a[j : j + 2] == b[j : j + 2][::-1] and a[j + 2 :] == b[j + 2 :]
+    )
+
+
+@lru_cache(maxsize=1)
+def title_index(engine):
+    return TitleIndex(engine.aliases)
