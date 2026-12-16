@@ -12,6 +12,8 @@ Read the [architecture review](docs/architecture.md) for proposed tradeoffs. Leg
 
 For each task record milestone, B/C IDs, one observable outcome, non-goal, allowed paths, dependencies and acceptance examples. Use [the template](docs/components/TEMPLATE.md) when splitting a component spec. Read only relevant sections and fixtures. Keep compact handoffs in docs/status.md once work starts with revision, decisions, changed contracts, commands and results, skipped checks, blocker and next task. Update exact bootstrap and check commands here at M1.
 
+Before model experiments, update the [architecture audit](docs/ranker-architecture.md) with primary sources, the pinned implementation, trained output meaning and a raw example. Verify native behavior, score or decoding parity, evidence preservation and semantic controls before fitting. Have an independent reviewer check the interpretation and results. Keep failed approaches as diagnostics.
+
 ## Local checks
 
 Use `uv sync --locked`, `uv run tsugimi demo`, `uv run tsugimi search lighthouse` and `scripts/check`. The workspace has a local uv in .tools. Use `export PATH="$PWD/.tools:$PATH" UV_CACHE_DIR="$PWD/.cache/uv"` if needed. See [README](README.md) for the web and evaluation commands.

@@ -1,0 +1,66 @@
+# How Tsugimi obtains a ranking
+
+M2 · C5, C10–C13 · 2026-12-15. This review supersedes any inference that [the fitting recipes](matched-ranking-plan.md) are approved baselines merely because the code executes. No serving change. Historical runs remain diagnostics.
+
+## Decision before the next experiment
+
+Preserve the same query, references, candidate fields, missing values and permitted evidence for every competitor and teacher. Encode those facts through each checkpoint's published interface. Keep identical-prompt ablations separate from native-interface comparisons. A model that consumes one query-document pair cannot make the same cross-document interactions as a joint list model. Record the exact bytes, tokens, truncation, number of forward passes and aggregation in both cases. A listwise training objective alone says nothing about which candidates interact at inference.
+
+Three checks answer different questions.
+
+1. **Implementation.** Pin the checkpoint, tokenizer, code revision and dependencies. Trace a raw input to the trained output tensor or generated sequence. Reproduce a vendor example, inspect unrestricted output where applicable, then compare the project wrapper and reference implementation numerically. Verify loaded layer types and masks, pooling positions, score direction, label boundaries, stop tokens and mapping to source IDs. A matching hash only establishes identity.
+2. **Behavior.** Before fitting, change the target on fixed candidates, rotate titles while holding the target fixed, try a single-field violation, irrelevant distractors, no qualifying match and a long input. Record raw outputs and per-case failures. Require complete permutations, intact fields and correct exact controls. Enforce unambiguous exclusions in deterministic eligibility code and test that separately. Measure soft preference sensitivity and order dependence with the reference implementation. A constrained decoder can produce perfectly valid nonsense.
+3. **Quality.** Validate with independent labels on a shared candidate pool. Report query counts, label coverage, invalid outputs, true versus pool-relative recall, nDCG, latency and uncertainty. Keep the 119 diagnostic queries outside held-out testing. Only proceed to a new fit when the mechanism and behavior have been reviewed and the remaining hypothesis is specific.
+
+## Jina reranker v3.5
+
+Sources are the [model page](https://jina.ai/models/jina-reranker-v3.5/), [v3.5 paper, especially §§3.1–3.3](https://arxiv.org/pdf/2607.18152), [original v3 paper](https://arxiv.org/abs/2509.25085), [pinned implementation](https://huggingface.co/jinaai/jina-reranker-v3.5/blob/e8a93f33f0b22108f8c2364f8484ce3422552fbc/modeling.py) and [checkpoint configuration](https://huggingface.co/jinaai/jina-reranker-v3.5/blob/e8a93f33f0b22108f8c2364f8484ce3422552fbc/config.json). Check licensing before deployment. The published checkpoint is CC BY-NC 4.0.
+
+```text
+Instructions and query → passage 1 + marker → … → passage K + marker → query + marker
+                      28 causal Qwen3 layers, local and global attention
+                          ↓ K passage states       ↓ trailing query state
+                         shared 1024 → 512 → ReLU → 512 projector
+                              ↓ d₁ … dₖ                   ↓ q
+                            score[i] = cosine(dᵢ, q) → sort descending
+```
+
+This is a discriminative listwise model. The first query mention conditions the passages. A passage marker can attend to earlier passages. The trailing query marker can see all passages through the final global layer. Causality prevents earlier markers from reading later passages directly. Candidate order can matter, and a projected passage vector depends on its context. Do not precompute those vectors as if they were independent catalog embeddings.
+
+In the pinned implementation, document marker 151670 and query marker 151671 identify rows in the final hidden state. The forward method replaces the language head with identity and returns projected embeddings and cosine scores with no vocabulary logits. The two bias-free matrices account for 786,432 of 596,836,352 stored parameters. The public wrapper converts embeddings to FP32, combines query vectors if the input has multiple blocks and recomputes cosines. Different blocks do not share attention. A block boundary at 125 passages or a token limit can therefore change a purported joint comparison.
+
+**Paper versus deployed artifact.** The paper describes a repeating three-local/two-global design with a global last layer and counts 17 local and 11 global. The pinned configuration and loaded modules have **16 local and 12 global**, with 1,024-token local windows. Global layers are 1, 2, 6, 7, 11, 12, 16, 17, 21, 22, 26, 27 (zero-based). This establishes the configuration used here. It does not establish why the paper differs. Keep the actual schedule and check runtime masking on the intended backend before changing layers.
+
+**Training.** The paper starts with full-attention supervised training using a contrastive list objective and auxiliary losses. It transfers the same-size teacher to sparse attention, first training attention projections and then adapting more broadly. The final stage uses a frozen teacher to align distributions over candidates, score magnitudes, hidden states and projected embeddings, with additional regularization. A teacher permutation supplies none of the internal tensors and no calibrated score scale. Do not call our proposed ListMLE over cosine scores a reproduction of this training. A frozen baseline comes first. If domain calibration warrants it, test the projector alone with graded or ordered supervision and report that intervention separately. Keep equivalent grades tied. Test attention changes only against a stated failure mode.
+
+**Our historical interface.** [training/pretrained.py](../training/pretrained.py) used the public rerank path by default. The task-instructed variant used the vendor's single-block computation and cosine helper. Both received the request and 100 titles with up to five genres each. Neither received the reference card used by the richer hybrid. The [earlier results](pretrained.md#jina-v35) establish performance for that restricted pipeline only. Reversing the list preserved just 65 of 119 default winners.
+
+**Read-only verification.** [training/jina_contract.py](../training/jina_contract.py) independently projects marker states and computes FP32 cosines. For the first historical request, Attack on Titan, 100 scores in each of the default and instructed runs matched the archive within 2.99 × 10⁻⁸. The default public wrapper matched the reconstruction. The default archive predates the task field and carries an earlier runner digest. We verified its scores on this request, not every archived score. With four synthetic titles and four cyclic orders per target the default checkpoint selected the exact title 16/16 times. It selected the only comedy without horror in 10/16 cases. This fails our hard-exclusion control. The model should only rank titles after hard exclusions have been applied. These controls establish no anime relevance score.
+
+**Input limits.** [training/jina_lengths.py](../training/jina_lengths.py) measures a proposed packing of the no-synopsis cards with the request and references serialized together as query, one JSON card per passage, no grading rubric or custom instruction. This is a length probe only. On 119 diagnostic pools, passage lengths were 87–2,793 tokens and formatted contexts 37,802–69,549. The queries spanned 329–2,057 tokens. Although all contexts fit 131,072 positions, **8 queries would be truncated** by the public 1,024-token query cap. The passage cap is 8,192. These measurements do not imply that long contexts fit GPU memory. The tokenizer emits a regex warning. Compare actual token IDs to the pinned tokenizer again for the new release.
+
+Next validate an explicit single-block path that preserves complete queries, with identical scores to the public wrapper on short examples. Reject silently dropped fields, unintended extra blocks or out-of-memory inputs. If the hardware cannot fit 100 cards, use a common smaller comparison and report it separately. Do not reuse the previous baseline as a matched F4 result.
+
+## Other models and experiment decisions
+
+| Model and source | Native behavior | What to do in Tsugimi |
+|---|---|---|
+| [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | General autoregressive model. Its text stack repeats three Gated DeltaNet blocks and one full attention block six times. The vocabulary head predicts continuations. | Our A–D utility vector is a custom readout. The model assigned 0.128% total probability to those letters in the first real prompt. The [rotation and generation checks](matched-pilot.md#decoder-acceptance) rejected both direct approaches. Preserve only as negative controls. |
+| [LightOn LW 0.8B](https://huggingface.co/lightonai/LightOn-rerank-LW-0.8B) | Qwen3.5 backbone with merged ranking adaptation. Generates a permutation of four bracketed numeric passage IDs. The published larger-list procedure moves bottom to top in windows of four with stride two. | The recent [matched wrapper](../training/matched_inputs.py) changed to letters with different separators and Borda aggregation. In the three-query pilot, slot A won 273/300 both before and after fitting. No winner changed. This rejects that format as a baseline for native quality. The older [numeric path](../training/light_lists.py) is closer but still needs a comparison with unconstrained native generation. Test numeric IDs, decoder and aggregation separately. Reject malformed output even when example code would fall back to input order. |
+| [Qwen3-Reranker-4B](https://huggingface.co/Qwen/Qwen3-Reranker-4B) and [paper](https://arxiv.org/abs/2506.05176) | Instruction-conditioned causal scorer trained for yes/no relevance of one query-passage pair. A two-token softmax is monotonic in the yes-minus-no logit difference. | The old runner exploits tied weights for the two output rows. Verify optimized scores against the complete model on padded and unpadded inputs. No A–D substitution. A group loss may couple gradients, while inference remains pointwise. |
+| [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | Six-layer sentence encoder, independent vectors, mask-aware mean pooling and normalization for cosine. | [Local ONNX path](../src/tsugimi/minilm.py) plus caller normalization. Verify padding, chunking, zero norms and quantization. Keep description-derived historical vectors out of the restricted tier. |
+| [MS MARCO MiniLM cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) | Jointly encodes one query-passage pair with a scalar sequence classification head. | [ONNX runner](../src/tsugimi/cross.py) reads one raw score per pair. Check pair order and 256-token truncation. Compare raw ordering, not calibrated probabilities. |
+| [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), [Qwen3-8B GGUF](https://huggingface.co/Qwen/Qwen3-8B-GGUF), [Qwen2.5 pilots](teacher.md) | General generative checkpoints. Prior experiments use custom label scores or grammar-constrained generation. | Keep separate from ranking-specific checkpoints. [Grammar](../evals/retrieval/listwise.py) validates syntax only. Audit raw completions and semantic controls before reconsidering past labels. |
+| GPT-6.3 Astra teacher | Black-box list judgments. Internal architecture, states and calibrated score distributions are unavailable here. | Verify model and session receipts, identical visible evidence, independent presentations, abstentions, grade consistency and human agreement. [Ballot validation](../evals/retrieval/matched_teacher.py) cannot establish truth. |
+| [RankMistral100](https://huggingface.co/liuwenhan/RankMistral100), proposed only | Generative full-list ranking. | No local validation yet. Require pinned prompt, decoding, context, numeric identifiers and complete-list labels before admission. |
+
+The historical metadata scorer, lexical retrieval and retrieval fusion are deterministic controls. Document their feature sources and tie rules. Treat any planned learned tree baseline as a separate method requiring its own feature and label audit.
+
+## Reproduction
+
+Use the private assets from [pretrained experiments](pretrained.md) with the [student environment](matched-pilot.md#replay-with-private-inputs). Run the commands with the linked environment's PYTHONPATH still set. The two diagnostics intentionally exit nonzero on the current failed controls. Do not suppress those failures in a training job.
+
+```sh
+"$py" -m training.jina_contract
+"$py" -m training.jina_lengths
+```

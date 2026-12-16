@@ -147,3 +147,9 @@ Separate the people or agents generating evidence from the reviewer who checks t
 2026-12-15 · Observed practice
 
 Before a costly comparison, inspect the unrestricted response and verify the exact conversion to a decision. Use controlled examples where changing only the requested target must change the answer, and changing only presentation must preserve the answer. Check semantic correctness separately from structural validity. Independent replay of an incorrect interpretation can still pass. Quarantine failed methods and preserve the unmodified outputs, including omissions. See the [decoder checks](../../docs/matched-pilot.md#decoder-acceptance).
+
+## W043 · Trace a dependency from its specification to a real example
+
+2026-12-15 · Owner direction
+
+Before comparing or adapting a component, read its primary design references and implementation. Record what the authors describe, what the pinned version contains and what a concrete execution shows. Preserve discrepancies. Reproduce the native interface before changing the adapter. Have a reviewer independently trace one example from input through the raw result to the decision. Report which conclusions cover only our adapter. The [architecture audit](../../docs/ranker-architecture.md) applies this rule after a custom interpretation went untested.

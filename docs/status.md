@@ -1,6 +1,10 @@
 # M1 and M2 · Integration status
 
-## Current · M2 decoder validation · 2026-12-15
+## Current · M2 architecture audit · 2026-12-15
+
+Read the [model audit and diagnostic commands](ranker-architecture.md) before resuming. Jina cosine replay matched both archived variants on one pool. Exclusion failed 6/16 controls and the proposed richer encoding exceeds the public query cap in 8/119 pools. The LightOn pilot has finished. Both versions chose A in 273/300 quartets, with zero changed winners. No new training. Next verify native bracketed numeric LightOn generation and lossless Jina input handling. Keep the holdout closed.
+
+## Previous · M2 decoder validation · 2026-12-15
 
 The [decoder diagnostic](matched-pilot.md#decoder-acceptance) rejected the released Qwen direct permutation format. Preserve both the failed readout and generation results as diagnostics. No further scaling or promotion of those configurations. The 20-case GPU run failed the model acceptance criteria as intended. Focused tests passed (111 passed, one optional module skipped). Next compare candidate-conditioned scores and a native listwise decoder with exact-title, exclusion, query sensitivity and rotation checks. Protect the holdout.
 

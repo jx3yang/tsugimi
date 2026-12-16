@@ -1,5 +1,7 @@
 # Matched ranking and fine-tuning plan
 
+The [architecture audit](ranker-architecture.md) takes precedence over the recipes below. Treat each as a hypothesis pending native output verification, matched evidence checks and behavioral controls. The letter-based pilots failed these gates.
+
 Approved implementation plan. M2, C5 and C10–C13. Begin with the verification gates below. Scope covers offline data contracts, training, evaluation and documentation. No serving changes. The outcome is a reproducible comparison of models receiving the same evidence, plus a paired estimate of what fine-tuning changes for each model.
 
 ## 1. Freeze the comparison before collecting labels
