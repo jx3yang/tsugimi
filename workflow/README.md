@@ -4,6 +4,10 @@ This is the project’s working history of collaboration between the owner and A
 
 **Scope test.** Would the decision still help a team building a different product? Record how the team framed a problem, divided work, reviewed evidence, handled feedback or verified completion. Keep choices of models, providers, algorithms, schemas and domain metrics in the [engineering plan](../PLAN.md) and its supporting documents. For example, record why we agreed to define a benchmark before tuning. Leave the scoring formula in the benchmark spec.
 
+## What the owner had to catch
+
+Read the [M1–M2 retrospective](retrospectives/01-owner-interventions.md) for failures, owner interventions and remaining risks. Use its [pre-run checklist](retrospectives/01-owner-interventions.md#before-the-next-costly-run) before scaling an experiment.
+
 ## Decision history
 
 | Phase | Record | Current evidence |
@@ -11,6 +15,7 @@ This is the project’s working history of collaboration between the owner and A
 | Conception and design | [W001–W012](decisions/01-conception-and-design.md) | Initial design recorded. Owner directions, observed practices and proposals are distinguished below. |
 | Implementation | [W013–W015, W019–W020, W022](decisions/02-implementation.md) | First runnable path, mutation test and environment diagnosis and metered experiments |
 | Parallel implementation | [W016–W018, W021, W023–W048](decisions/03-parallel-work.md) | Three isolated workstreams, combined verification and reporting |
+| Retrospective | [W049](decisions/04-retrospective.md) | Owner interventions and earlier checks that could have prevented the failures |
 
 Add a phase file when work actually enters a new phase. Continue through implementation, integration, evaluation, deployment, final acceptance and retrospective. Capture reversals, rejected approaches and unsuccessful trials. Do not prefill outcomes.
 
