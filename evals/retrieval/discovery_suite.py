@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from collections.abc import Iterator
+from pathlib import Path
 
 # Each phrase must work after "anime about ...". Keep related premises in one
 # split. The broad genre requests are held out as a separate eval slice.
@@ -408,11 +409,28 @@ def rows() -> Iterator[dict[str, object]]:
                     }
 
 
+def implicit_rows() -> Iterator[dict[str, object]]:
+    """Keep both expressions of the same need together. No target genre."""
+    for line in Path(__file__).with_name("implicit.jsonl").read_text().splitlines():
+        group = json.loads(line)
+        for variant in ("direct", "indirect"):
+            yield {
+                "qid": f"implicit-v1-{group['scenario']}-{variant}",
+                "scenario": group["scenario"],
+                "split": group["split"],
+                "intent": "implicit",
+                "variant": variant,
+                "query": group[variant],
+                "constraints": {},
+            }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", required=True, choices=("train", "eval"))
+    parser.add_argument("--implicit", action="store_true")
     args = parser.parse_args()
-    for row in rows():
+    for row in implicit_rows() if args.implicit else rows():
         if row["split"] == args.split:
             print(json.dumps(row, sort_keys=True))
 

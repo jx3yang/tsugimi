@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from evals.retrieval.discovery_suite import rows
+from evals.retrieval.discovery_suite import implicit_rows, rows
 from tsugimi.intent import canonical, parse
 from tsugimi.minilm import MiniLM
 from tsugimi.research import Settings
@@ -73,11 +73,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--implicit", action="store_true")
     args = parser.parse_args()
     for path in (DB, DB.with_name("vectors.npz")):
         if digest(path) != SOURCES[path]:
             raise ValueError("Changed data")
-    requests = [r for r in rows() if r["split"] == "eval"]
+    suite = implicit_rows if args.implicit else rows
+    requests = [r for r in suite() if r["split"] == "eval"]
     counts = Counter()
     with (
         closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as db,
@@ -87,6 +89,13 @@ def main():
         for r in replay(engine, requests[:8] if args.pilot else requests):
             print(json.dumps(r), file=out, flush=True)
             counts[r["status"]] += 1
+            if args.implicit:
+                work, include, exclude = discovery.profile(r["query"])
+                prefix = r["variant"]
+                counts[prefix + "_metadata"] += bool(work["genres"])
+                counts[prefix + "_hard_filters"] += bool(
+                    include or exclude or parse(r["query"], {}).any_of
+                )
             if checks := r.get("checks"):
                 counts[r["intent"] + "_queries"] += 1
                 counts[r["intent"] + "_any_violation"] += any(checks)

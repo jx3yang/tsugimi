@@ -57,7 +57,7 @@ def route(
 
 
 def cases(folder: Path, engine: Ranker):
-    from .discovery_suite import rows
+    from .discovery_suite import implicit_rows, rows
 
     for line in (folder / "eval.jsonl").read_text().splitlines():
         row = json.loads(line)
@@ -65,6 +65,9 @@ def cases(folder: Path, engine: Ranker):
     for row in rows():
         if row["split"] == "eval":
             yield "discovery", row["query"], set()
+    for row in implicit_rows():
+        if row["split"] == "eval":
+            yield "implicit", row["query"], set()
     for line in PILOT.read_text().splitlines():
         group = json.loads(line)
         for key in ("query", "paraphrase", "contrast"):

@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-16
 
+## Implicit discovery
+
+M2 · C5, C9–C13 · On top of `31dcbae`, the [genre-free replay](anime-benchmarks.md#when-the-viewer-only-describes-a-feeling) adds 24 training and 48 evaluation prompts without changing the frozen topic suite. Run `training.discovery_replay` with `--implicit`. Of 48 requests, 45 entered discovery. Next address figurative “like” and incidental tags such as “heart racing”, then evaluate soft hints against raw text. No live behavior, fit or judge change. Python 3.14 semantic checks passed with 616 tests and ten skips.
+
 ## Expanded anime evaluation
 
 M2 · C5, C9–C13 · Built on `962b770`. The [benchmark report and commands](anime-benchmarks.md) cover 1,000 resolved title requests, 1,152 discovery requests and the 24-string tuned pilot. The supervisor reproduced all 169,900 title candidates and independently checked discovery constraints. Use the new 699 title training lists and 576 discovery prompts only after the documented support, split and judgment gates. No new training or serving change. Next fix format and duration handling before ranking, collect separate discovery training and evaluation judgments, then test shared versus routed fusion. The broad alias recovery probe regressed on discovery.

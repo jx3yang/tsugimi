@@ -69,3 +69,42 @@ def test_frozen_exports(monkeypatch, capsys):
         monkeypatch.setattr("sys.argv", ["discovery_suite", "--split", split])
         main()
         assert hashlib.sha256(capsys.readouterr().out.encode()).hexdigest() == digest
+
+
+def test_implicit_intents_are_grouped_and_have_no_target_genre():
+    from evals.retrieval.discovery_suite import implicit_rows
+    from training.anime_titles import CATEGORIES
+
+    cases = list(implicit_rows())
+    assert Counter(r["split"] for r in cases) == {"train": 24, "eval": 48}
+    assert len({r["qid"] for r in cases}) == len(cases)
+    groups = defaultdict(list)
+    words = {re.sub(r"\W", "", r["query"].lower()) for r in rows()}
+    for case in cases:
+        groups[case["scenario"]].append(case)
+        assert not {"category", "topic", "focus"} & case.keys()
+        query = case["query"].lower()
+        assert not any(re.search(r"\b" + c + r"\b", query) for c in CATEGORIES)
+        key = re.sub(r"\W", "", query)
+        assert key and key not in words
+        words.add(key)
+    for group in groups.values():
+        assert len({c["split"] for c in group}) == 1
+        assert sorted(c["variant"] for c in group) == ["direct", "indirect"]
+    assert {r["query"] for r in groups["comfort"]} == {
+        "animes that are chill and comfy",
+        "rough day, need something to unwind with",
+    }
+
+
+def test_inferred_genres_are_never_required_for_implicit_requests():
+    from evals.retrieval.discovery_suite import implicit_rows
+    from training.discovery import profile
+    from tsugimi.intent import parse
+
+    for case in implicit_rows():
+        query = case["query"]
+        _, include, exclude = profile(query)
+        assert not (include or exclude or parse(query, {}).any_of), query
+    assert "slice of life" in profile("I want chill and comfy slice of life anime")[1]
+    assert "slice of life" in profile("something relaxing, no slice of life")[2]

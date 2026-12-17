@@ -1,0 +1,36 @@
+{"split":"train","scenario":"awe","direct":"something grand and awe inspiring","indirect":"I want to sit there staring at the screen with my jaw on the floor"}
+{"split":"train","scenario":"secondhand-embarrassment","direct":"give me awkward cringe humor","indirect":"I want to laugh so hard at someone embarrassing themselves that I have to pause"}
+{"split":"train","scenario":"moral-grey","direct":"no clear good guys or bad guys","indirect":"I wanna keep changing my mind about whose side I'm on"}
+{"split":"train","scenario":"nonlinear","direct":"anything told out of order?","indirect":"I love putting the timeline together myself as I watch"}
+{"split":"train","scenario":"empathy","direct":"anime that makes you feel for the villain","indirect":"I wanna end up crying for the person I hated in episode one"}
+{"split":"train","scenario":"banter","direct":"great banter please","indirect":"two people trading clever insults all day would make me happy"}
+{"split":"train","scenario":"scale","direct":"a huge cast with lots of intersecting stories","indirect":"I want to need a chart to keep track of how everyone's connected"}
+{"split":"train","scenario":"quiet","direct":"very little dialogue please","indirect":"show me a story I can follow even with the sound off and no subtitles"}
+{"split":"train","scenario":"youth","direct":"a nostalgic look back at childhood","indirect":"make me feel like I'm ten on summer break again"}
+{"split":"train","scenario":"transformation","direct":"a lead who really changes as a person","indirect":"by the finale I want to barely recognize who they were in the first episode"}
+{"split":"train","scenario":"wonderfully-bad","direct":"anything so bad it's funny?","indirect":"we want to laugh at how terrible the show is together"}
+{"split":"train","scenario":"absurd","direct":"the most surreal thing you've seen","indirect":"what can I watch that feels like a fever dream?"}
+{"split":"eval","scenario":"comfort","direct":"animes that are chill and comfy","indirect":"rough day, need something to unwind with"}
+{"split":"eval","scenario":"adrenaline","direct":"I want something intense and exhilarating","indirect":"what'll get my heart racing?"}
+{"split":"eval","scenario":"catharsis","direct":"give me a real tearjerker","indirect":"I could use a good cry tonight"}
+{"split":"eval","scenario":"optimism","direct":"anything genuinely hopeful?","indirect":"I need to believe things can get better again"}
+{"split":"eval","scenario":"laughs","direct":"funniest anime you've ever watched?","indirect":"need something that'll have me wheezing from laughing"}
+{"split":"eval","scenario":"focus","direct":"easy to follow even if I'm distracted","indirect":"what can I watch while folding laundry without losing the plot?"}
+{"split":"eval","scenario":"hook","direct":"grabs you right from the start","indirect":"I usually quit ten minutes in, what would keep me watching?"}
+{"split":"eval","scenario":"slow","direct":"something that takes its time","indirect":"let me sit with the characters for a while before anything big happens"}
+{"split":"eval","scenario":"standalone","direct":"episodic with self contained stories","indirect":"I only watch once a month and forget what happened last time"}
+{"split":"eval","scenario":"dread","direct":"something really unsettling","indirect":"I want to be checking behind me on the way to bed"}
+{"split":"eval","scenario":"company","direct":"a group that feels like family","indirect":"I'd love to feel like I've been adopted by a bunch of friends"}
+{"split":"eval","scenario":"yearning","direct":"lots of mutual pining","indirect":"I want to yell JUST TELL EACH OTHER already at the screen"}
+{"split":"eval","scenario":"underdog","direct":"someone nobody believes in proving everyone wrong","indirect":"I want to cheer for the one everybody wrote off"}
+{"split":"eval","scenario":"grownups","direct":"adult leads dealing with adult problems","indirect":"I'm thirty and want to see people my age figuring life out"}
+{"split":"eval","scenario":"mindgames","direct":"two really smart people trying to outwit each other","indirect":"give me that feeling of watching two people play chess with each other's lives"}
+{"split":"eval","scenario":"motivation","direct":"inspiring stories about putting in the work","indirect":"I want to finish an episode and immediately go practice"}
+{"split":"eval","scenario":"twist","direct":"a big twist I won't see coming","indirect":"what made you rethink everything you saw in the first few episodes?"}
+{"split":"eval","scenario":"satisfying","direct":"something with a proper ending","indirect":"I hate getting to the last episode and having to read the manga to find out what happens"}
+{"split":"eval","scenario":"bittersweet","direct":"something bittersweet","indirect":"I wanna be smiling through my tears"}
+{"split":"eval","scenario":"immersion","direct":"rich detailed worldbuilding","indirect":"I want to get lost in a place that feels like it exists even when nobody's on screen"}
+{"split":"eval","scenario":"restrained","direct":"tense but nothing graphic","indirect":"keep me on the edge of my seat without showing me blood and guts"}
+{"split":"eval","scenario":"warmth","direct":"people being kind to strangers","indirect":"give me a reason to have faith in people again"}
+{"split":"eval","scenario":"discussion","direct":"something thought provoking to debate with friends","indirect":"what will keep our group chat arguing for days after the finale?"}
+{"split":"eval","scenario":"independence","direct":"a protagonist learning to be okay alone","indirect":"just moved out on my own and want to see someone find their feet by themselves"}

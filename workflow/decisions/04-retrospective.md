@@ -87,3 +87,15 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Reusable procedure.** Before fitting, expand held groups to all their members, inspect cross-split links, record the exclusion policy and verify the entire training input after filtering. Include unlabelled context, report attrition and state which relationships remain unchecked.
 
 **Evidence and outcome.** The [benchmark audit](../../docs/anime-benchmarks.md) found 32 links. A second implementation reproduced the revised exclusions and verified all training positions. More distant or undocumented relationships remain possible.
+
+## W057 · Test requests without the organizing vocabulary
+
+2026-12-16 · Owner direction and observed practice
+
+**Trigger.** A generated suite covered every internal category but always supplied a category or concrete topic.
+
+**Decision and tradeoff.** Preserve the original benchmark and add a separately scored slice where users describe needs in their own terms. Direct and indirect expressions of a need share one split. This adds coverage while limiting the number of independent cases.
+
+**Reusable procedure.** Audit the clues embedded in generated inputs. Remove internal labels from model inputs. Replay short and contextual requests through the actual entry path, inspect intermediate interpretations and verify that inferred hints remain optional.
+
+**Evidence and outcome.** The [implicit request replay](../../docs/anime-benchmarks.md#when-the-viewer-only-describes-a-feeling) exposed a routing error and a misleading keyword match. Both remain open.
