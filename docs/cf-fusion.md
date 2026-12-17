@@ -76,3 +76,20 @@ Registered separately after the audience experiment and before fitting any seman
 Each MLP has 80 stored parameters (8 × 8 hidden matrix, 8 biases, 8 output weights). Preserve the same loss, optimizer, seeds, 40 epochs, training-only scaling, checkpoint verification and paired bootstrap as above. Use only the released BF16 projector on 101 marker states from the [strictly rebuilt contexts](supervision.md). Strip any per-list imputation for missing plots. Use the observed training mean and an explicit missing indicator. Require all 119 release score vectors to reproduce the existing dev benchmark within 0.0001 and remapped top tens to agree. Never fall back to old training scores. No development labels are opened by the new runner before saving and replaying predictions.
 
 **Decision.** Primary difference is combined minus audience on family nDCG@10. Require a positive lower 95% bound and no mean Recall@10 decrease to advance Jina as an additional feature. Report combined minus jina as secondary. Preserve raw means for all three arms, pool recall, wins, losses and ties. If a check fails, stop and record it. Inspect missingness and regressions separately. The older six-input models are context only. Restrict computation to one frozen projection per complete context per invocation and nine CPU fits. No automatic promotion. Independent replay is still required.
+
+### Follow-up commands
+
+Use [the frozen comparison runner](../training/cf_jina.py) in the same private research environment as above. Require the 632 full-training and 119 development [marker caches](../training/projector_cache.py) on the exact ordered lists. Fold-specific caches and fitted projector weights do not enter this experiment. Each invocation uses CUDA for only the shared release projector and CPU for the MLPs. No transformer pass is needed after extraction.
+
+```sh
+unset CUDA_VISIBLE_DEVICES
+"$py" -m pytest -q tests/test_cf_jina.py
+"$py" -m training.cf_jina check
+# Review the parity and missingness checks before fitting.
+"$py" -m training.cf_jina fit
+"$py" -m training.cf_jina report
+```
+
+The runner checks cache completeness, validates the saved states, restores missing synopsis slots and displays one raw row per split in metadata, audience, synopsis order. Compare the first six inputs with the rows in the input audit above. The fit command writes nine checkpoints and the combined prediction manifest to `.tsugimi/cf-jina-v1`. The report verifies the ordered IDs, hashes of both complete feature tensors, scaling, checkpoint hashes and logits before evaluating. Inspect both paired deltas and report a failed primary criterion even if the secondary comparison is positive.
+
+The first CPU diagnostic used the frozen BF16 projector on one cached list per partition. The first training list had two missing passages and its first semantic cosine was −0.075378. All 100 first development slots had descriptions. The first cosine was 0.248619 and release parity passed for that list. The full runner rejected an incomplete cache before fitting. These checks establish the input shape only. Full-list CUDA parity, fitting and independent evaluation remain separate steps.
