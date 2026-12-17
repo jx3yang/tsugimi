@@ -15,7 +15,7 @@ The [projector experiment](semantic-tuning.md) produced two distinct numerical f
 
 Combining the single query with the documents in one matrix multiplication also changed BF16 rounding. The full extraction stopped when a cached-release comparison exceeded the predeclared 0.0001 tolerance. On the first 99 cached contexts, independently projecting query and passage states separately lowered maximum error from 0.0000708 to below 0.0000001. After resuming extraction, independent replay of all 119 development lists matched all observed-synopsis top tens and had maximum error 0.00000007451. Maintain native matrix shapes and precision even when the algebra is equivalent.
 
-The joint sample reproduced the first training and development synopsis scores within 0.00000002 of the separate fixture. It used two lists per split. Full training cache verification, a completed tuned checkpoint evaluation and the joint fit are separate gates.
+The joint sample reproduced the first training and development synopsis scores within 0.00000002 of the separate fixture. It used two lists per split. Full replay on 632 training and 119 development lists verified all nine [joint checkpoints](cf-fusion.md#three-way-results) and their paired metrics. The tuned projector requires separate verification.
 
 ## Reproduction
 

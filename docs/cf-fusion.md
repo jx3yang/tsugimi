@@ -92,4 +92,18 @@ unset CUDA_VISIBLE_DEVICES
 
 The runner checks cache completeness, validates the saved states, restores missing synopsis slots and displays one raw row per split in metadata, audience, synopsis order. Compare the first six inputs with the rows in the input audit above. The fit command writes nine checkpoints and the combined prediction manifest to `.tsugimi/cf-jina-v1`. The report verifies the ordered IDs, hashes of both complete feature tensors, scaling, checkpoint hashes and logits before evaluating. Inspect both paired deltas and report a failed primary criterion even if the secondary comparison is positive.
 
-The first CPU diagnostic used the frozen BF16 projector on one cached list per partition. The first training list had two missing passages and its first semantic cosine was −0.075378. All 100 first development slots had descriptions. The first cosine was 0.248619 and release parity passed for that list. The full runner rejected an incomplete cache before fitting. These checks establish the input shape only. Full-list CUDA parity, fitting and independent evaluation remain separate steps.
+The first CPU diagnostic used the frozen BF16 projector on one cached list per partition. The first training list had two missing passages and its first semantic cosine was −0.075378. All 100 first development slots had descriptions. The first cosine was 0.248619 and release parity passed for that list. The full runner rejected an incomplete cache before fitting. These checks establish the input shape only. The complete CUDA comparison follows.
+
+### Three-way results
+
+On the same 119 development lists, each model used the same 632 training lists, eight input slots, three seeds and 100 ordered candidates. Inactive features were zeroed after standardization. All three arms used metadata. The semantic head used released Jina weights. The earlier six-input audience comparison used a different initialization and is excluded from these paired deltas.
+
+| Additional features | nDCG@10 | Recall@10 | Recall@100 |
+| --- | ---: | ---: | ---: |
+| Jina synopsis | 0.43336 | 32.78% | 69.04% |
+| Audience | 0.56010 | 43.02% | 69.04% |
+| Audience and Jina synopsis | 0.58282 | 44.04% | 69.04% |
+
+The primary comparison passed the review gate. Adding Jina to the audience arm improved nDCG@10 by 0.02272 (paired 95% interval +0.00890 to +0.03676, 74 wins, 32 losses, 13 ties). Recall@10 rose 1.02 percentage points (−0.61 to +2.46, 26 wins, 13 losses, 80 ties). The recall gain is uncertain. Adding audience features to the Jina arm improved nDCG@10 by 0.14946 (+0.12388 to +0.17554) and recall by 11.27 points (+8.73 to +13.89).
+
+The [independent replay](swarm-audit.md) confirmed 1,621 missing training passages and 128 missing development passages, reproduced all nine checkpoints and recovered the paired deltas from raw votes. Private prediction SHA-256 is `5992e36d24d15dd444ce0214a085a2d5d80f48094a27d972ff02fe0aed13e8ce`. Retain the semantic head for further study. The development set has been reused and audience data postdate the labels. This result does not authorize a default change or establish the effect of fine-tuning.
