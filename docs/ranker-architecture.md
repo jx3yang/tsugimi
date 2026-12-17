@@ -99,3 +99,7 @@ Run each diagnostic separately. Both intentionally exit nonzero when the current
 ### Incremental query-layer replay
 
 For the [incremental comparison](incremental-understanding.md), reuse the audited Jina v3.5 extraction and tuned projector and fusion checkpoints unchanged. Check the actual tuned studio JSON and ordered IDs against the paired runner before scaling. Use all candidate synopses in native order, full query text, original missing indicators and the recorded metadata profile. The comparison variable is upstream query processing only.
+
+### Soft tag generation control
+
+2026-12-17 · Reuse the [audited Qwen3.5-0.8B runtime](../training/q35_rewrite.py) and the native generation contract above for a new task. The model generates signed tag names with optional strengths in its chat response. No change to the projector or Jina. Compare a generic instruction and a policy authored by a fresh GPT-6.3 Astra Codex agent, each with and without the existing parser's facet summary. Hold request, vocabulary, chat template, greedy decoding and 64-token limit fixed. Require a complete EOS-terminated JSON object, check reversed vocabulary and compare cached generation to full-prefix on the first control per arm. Stop before retrieval on any failed control. Inspect raw responses. No output repair.

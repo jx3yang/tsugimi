@@ -123,3 +123,15 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Reusable procedure.** Identify the deployment decision, snapshot current behavior, state exactly what changes and replay paired inputs through the final stage. Verify actual output parity with the application on normal and difficult inputs. Only skip identical computations when all effective inputs and deterministic processing match. Distinguish changes in output from measured benefits.
 
 **Evidence and outcome.** The [incremental replay](../../docs/incremental-understanding.md) found the proposed layer preserved straightforward title plans. The earlier bypass credited the proposal with capabilities that already existed.
+
+## W060 · Separate principle design from evaluation examples
+
+2026-12-17 · Owner suggestion and observed practice · Extends W059
+
+**Trigger.** A rule written after seeing a failure can appear to generalize when measured on the same examples.
+
+**Decision and tradeoff.** Ask an agent in a fresh context to derive general decision criteria from the task contract. Have an independent reviewer design contrasting checks. Record what each could see. A fresh context reduces exposure to project examples and cannot guarantee an unseen test set.
+
+**Reusable procedure.** Freeze the policy, vary its delivery separately from other context, verify the generated outputs, then measure the effect on the final product. Retain failed controls and keep development probes separate from held-out evidence.
+
+**Evidence and outcome.** The [soft preference pilot](../../docs/soft-tags.md) showed that plausible intermediate answers could still move valued results down the list.

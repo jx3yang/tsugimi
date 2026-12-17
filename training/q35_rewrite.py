@@ -29,7 +29,7 @@ def load():
     return model, tok
 
 
-def generate(runtime, messages, cached):
+def generate(runtime, messages, cached, *, budget=8):
     import torch
 
     model, tok = runtime
@@ -54,7 +54,7 @@ def generate(runtime, messages, cached):
             attention_mask=torch.ones_like(x),
             do_sample=False,
             eos_token_id=tok.eos_token_id,
-            max_new_tokens=8,
+            max_new_tokens=budget,
             pad_token_id=tok.pad_token_id,
             use_cache=cached,
         )[0, len(ids) :].tolist()

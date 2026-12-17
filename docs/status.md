@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-17
 
+## Soft preference pilot
+
+M2 · C5, C9–C13 · Based on `7206531`. [Strong-model probes and local system prompt controls](soft-tags.md) compare policy instructions and parser context separately. Keep the existing studio. Replayed six profiles through tuned ranking. Local generation failed controls. Next isolate retrieval and fusion effects on independently assessed queries. Python 3.14 semantic checks passed (674 passed, ten skipped) and Python 3.12 minimal passed (641 passed, 29 skipped and a Starlette warning).
+
 ## Comfort query case study
 
 M2 · C5, C9–C13 · On `39ba66e` the [comfort trace](comfort-case.md) reproduced all 300 retrieval and final positions across three arms. Removing inferred preferences changed almost the entire candidate list. Next separate explicit and inferred evidence, and check thin descriptions against opposite moods. Private diagnostics only. No model, serving or training changes.
