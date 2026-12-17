@@ -9,3 +9,52 @@ M2 · C5, C10–C13 · 2026-12-16 · CPU development protocol before scoring
 **Features.** Reuse metadata similarity, rating and entry adjustments. Derive three additional values from the [pinned July 2025 graph](../evals/retrieval/ratings_graph.py). For c shared fans and item degrees a and b, use c / sqrt(ab) × c / (c + 50), ln(1 + c) and a missing flag. A missing item or fewer than ten shared fans makes both numeric fields unavailable. Impute their means over observed training slots, then standardize each column using training data. Zero all three standardized audience fields in the matched metadata arm. Example with a = 100, b = 400, c = 50 gives 0.125, ln(51), 0. All candidates can receive evidence regardless of retrieval source. No user identifiers, timestamps, recommendation edges or pool rank enter the MLP.
 
 **Gates.** Before fitting, check a raw graph row independently, hand-check the list loss and verify gradient, ID and missing-value behavior. Save predictions and check checkpoint reload before opening development votes. Report mean nDCG@10, Recall@10, pool recall and paired 95% intervals using 10,000 request bootstrap draws with seed 42. Require a strictly positive primary nDCG lower bound and no mean Recall@10 decline before testing the feature set with semantic fusion. Keep any walk transfer results exploratory. Stop on input mismatch, nonfinite values or changed membership. One CPU fit per arm per seed. These are reused development requests and the ratings source is newer than the suggestions. Temporal generalization and human satisfaction remain untested.
+
+## Reproduce the CPU experiment
+
+Use a private checkout with the [pinned graph archive](feedback-sources.md), semantic extras, SciPy 1.18.1 for Python 3.14, the research Torch environment and the strict [training lists](../training/supervision.py). The graph build creates an item-only 7,197 × 7,197 matrix of integer fan counts. No profile IDs are saved. Keep all outputs under the ignored `.tsugimi/cf-fusion-v1` directory. The build and fit commands refuse to overwrite saved artifacts. Use `report` alone to verify existing outputs.
+
+```sh
+umask 077
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 TMPDIR="$PWD/.tsugimi"
+PYTHONPATH=src:.cache/cf-libs .venv/bin/python -m training.cf_graph
+export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages"
+py=.cache/student-env/bin/python
+"$py" -m pytest -q tests/test_cf_graph.py tests/test_cf_fusion.py
+"$py" -m training.cf_fusion check
+# Pause here for independent verification of the input evidence.
+"$py" -m training.cf_fusion fit
+"$py" -m training.cf_fusion report
+```
+
+The [graph builder](../training/cf_graph.py) verifies source and matrix hashes. The [runner](../training/cf_fusion.py) checks the list IDs, excludes reserved families from training, verifies candidate permutation behavior and checks the uniform loss against log(100). Each 64-parameter MLP produces a scalar per candidate. Both arms train on identical batches with the same initialization per seed. The zeroed control inputs make their 24 outgoing weights inactive. The listwise loss couples all scores. At inference sort by descending mean logit and break ties by ascending catalog ID. The report reloads all six checkpoints and verifies both sets of logits before computing metrics. Reordering cannot change pool recall.
+
+## Input audit
+
+The [registered protocol](https://github.com/jx3yang/tsugimi/commit/8ff7cc6) predates scoring. The strict fit partition contains 632 distinct reference families, 1,886 supported slots and no development or reserved seed families anywhere in the 63,200 slots. Audience features were available for 28,030 training slots (44.4%), 8,090 of 11,900 baseline development slots (68.0%) and 10,470 of 14,280 expanded development slots (73.3%). All 2,380 additional walk candidates had direct support. A model can learn the association of coverage with historical recommendations. Evaluate on new and less popular titles before generalizing.
+
+For *Attack on Titan* and the first Hybrid candidate *Koutetsujou no Kabaneri*, the graph contained 610,708 and 19,753 eligible fans, with 13,079 shared. The six raw features in the 100-candidate run were [0.218332, 0.065659, 0, 0.118627, 9.478840, 0]. The metadata feature became 0.224469 on the longer list because of within-list IDF. For the first training candidate the last three inputs were [0, 0, 1]. Both numeric fields become zero after mean imputation and scaling, while the standardized missing flag remains available to the audience arm.
+
+An independent reviewer reconstructed that pair from the raw ratings. The reviewer also reproduced the first two training lists' initial loss of 4.866642 and the parameter gradient norms 0.810640, 0.330730 and 0.899526 before fitting. Reversing the candidate presentation preserved remapped predictions. Synthetic tests verify a swap changes the direction of both metrics, tied support yields equal target mass, and altered IDs or saved logits fail replay.
+
+## Development results
+
+**Proceed to the matched frozen-Jina study.** The primary nDCG interval excludes zero and mean Recall@10 increased. The release default stays unchanged. This study isolates audience features within the metadata MLP. The older [Jina-MLP benchmark](ranking-heads.md#experimental-default) on Hybrid 100 achieved 0.4300 nDCG and 32.54% Recall@10 on these requests, but used a different fitting partition.
+
+| Ordered pool | MLP inputs | nDCG@10 | Recall@10 | Pool recall |
+|---|---|---:|---:|---:|
+| Hybrid 100 | Metadata | 0.40326 | 29.83% | 69.04% |
+| Hybrid 100 | Metadata + audience | **0.56365** | 43.07% | 69.04% |
+| Walk 120 | Metadata | 0.40759 | 30.60% | 81.44% |
+| Walk 120 | Metadata + audience | 0.56198 | **44.52%** | 81.44% |
+
+Paired mean changes with 95% intervals and request counts in win/loss/tie order. Recall differences are percentage points.
+
+| Pool | Δ nDCG@10 | W/L/T | Δ Recall@10 | W/L/T |
+|---|---:|---:|---:|---:|
+| Hybrid 100 | +0.16039 [+0.13356, +0.18746] | 101/14/4 | +13.25 [+10.82, +15.80] | 89/3/27 |
+| Walk 120 | +0.15439 [+0.12529, +0.18439] | 99/17/3 | +13.92 [+10.99, +16.96] | 86/7/26 |
+
+On Hybrid 100, the *Attack on Titan* query kept *Fullmetal Alchemist: Brotherhood* first. *Demon Slayer* and *Death Note* replaced *The Promised Neverland* and *Vinland Saga* at positions two and three, raising nDCG from 0.6549 to 0.6875. For *Happy Sugar Life*, moving *Mahou Shoujo Site* to first helped raise nDCG from zero to 0.6157. The worst regression occurred for *Hanbun no Tsuki ga Noboru Sora*, where *True Tears* displaced *I Want to Eat Your Pancreas* at first and nDCG fell from 0.2501 to 0.0753.
+
+The private predictions SHA-256 is `7bdd302f6b63168484b866f886f9d8e9ce556efb8f2fbcfa1a6b08f8a700dae7`. Reloading all six checkpoints reproduced every saved logit exactly on the pinned CPU runtime. This association may reflect shared popularity and coverage biases between community sources. Reusing the 119 requests precludes an independent test claim.
