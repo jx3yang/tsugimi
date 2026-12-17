@@ -27,6 +27,8 @@ On **119 single-title development queries**, each method ranked the same 100 can
 
 Jina-MLP improved nDCG@10 on 85 queries, lost on 32 and tied on two. Recall@10 increased by **7.56 percentage points**. Recall@100 stays fixed because reranking only changes the order. Multi-title and mood requests need separate benchmarks. These [community and synthetic checks](docs/golden-dataset.md) cannot establish reader satisfaction. A [separate retrieval experiment](docs/expansion.md) changes the candidate set and is excluded from this comparison.
 
+A [matched audience-feature experiment](docs/cf-fusion.md) on these same 119 lists improved nDCG@10 from **0.4033 to 0.5636** and Recall@10 from **29.83% to 43.07%**. Both rankers used [632 rebuilt training lists](docs/supervision.md) and omitted Jina. The newer audience ratings may favor agreement with historical community recommendations. This is an offline study.
+
 In a separate [collaborative retrieval study](docs/retrieval-methods.md#development-results), Hybrid’s first 100 plus 20 audience neighbors recovered **81.45%** of supported families versus **72.82%** for 120 Hybrid candidates. After [frozen Jina-MLP reranking](docs/union-replay.md#results), shrunk cosine reached 33.65% Recall@10 and the popularity-penalized walk reached 33.98% versus 32.33% for Hybrid 120. The nDCG@10 gains remain uncertain. Both options are opt-in. The [three-favorite viewer benchmark](docs/profile-replay.md) measures a different task.
 
 Reproduce with `scripts/experiment --benchmark` on a [prepared research checkout](docs/ranking-heads.md#experimental-default). This checks all retrieved IDs and replays cached Jina scores. Add `--fresh` for live CUDA scoring.

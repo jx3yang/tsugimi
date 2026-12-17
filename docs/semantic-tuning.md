@@ -1,6 +1,6 @@
 # Fine-tuning Jina for anime synopsis similarity
 
-2026-12-16 · Proposed M2 experiment · C5, C10–C13 · No training started
+2026-12-16 · M2 experiment · C5, C10–C13 · See the CUDA preflight below for execution details
 
 **Decision we want to make.** Does adapting the shared similarity projector improve the ranking of stories on the same 100 candidates? Then test whether the improvement survives fusion with metadata. The [120-candidate study](union-replay.md#results) changed candidate membership and context. It did not establish that semantics caused the missed recommendations. Keep retrieval, collaborative features, teacher generation, multi-title requests and serving changes out of the primary study.
 
@@ -60,3 +60,31 @@ Advance to fusion if the primary lower bound exceeds zero and mean Recall@10 doe
 ## Deliverables after approval
 
 Keep code under `training/`, independent metrics under `evals/retrieval/`, sanitized fixtures under `tests/` and the report under `docs/`. Version the split builder, state extractor, trainer, evaluation and reproduction commands together. Store text, states, labels, predictions and weights privately. Record model license and data permissions before distribution. No default changes in this task.
+
+## CUDA preflight and reproduction
+
+The [strict builder](supervision.md) produced 632 base lists, 2,324 fold-specific fit lists and 119 fixed development lists. Raw gains and family exclusions were independently reconstructed. The [registered protocol](https://github.com/jx3yang/tsugimi/commit/1bd8bb8) preceded the following implementation decisions.
+
+- Run CUDA BF16 linear projections from FP32 master weights with FP32 cosine and loss. The proposed all-FP32 forward pass shifted a short probe score by up to 0.000241, exceeding 0.0001. CPU reprojection also exceeded tolerance. Eight synthetic identity probes and four independent order and query probes passed the corrected arithmetic. Compare individual lists for prediction and use whole-list batches for updates.
+- The pinned PyTorch 2.10.0 CUDA 13.0 environment on an RTX 5060 Laptop GPU reproduced the existing 119-list scores from the saved baseline (0.19855/17.15% synopsis and 0.43003/32.54% fused). The 32 development and 32 training GPU probes took 72.5 and 63.4 seconds of scoring, respectively. Peak allocation was 3.04 GB. Longest prompts were 22,637 and 22,794 tokens. Compared with native scoring, direct marker extraction differed by at most 0.000000045 on the checked examples. Independent CUDA matrix multiplication on 32 development contexts stayed within 0.000063. No checked top tens changed.
+- A mechanical fit on the first eight real training lists reduced cross-entropy from 6.594 to 2.585 across 20 updates. Reloading reproduced scores exactly. These eight lists provide no evidence of generalization. The complete run requires roughly two hours of extraction and under 1 GiB of marker states at the measured rates.
+- Add one seed-17 negative-control fit per fold, shuffling gains only among present passages with RNG seed 42. Compare the matched curves at the selected epoch. Stop on equal or stronger gains above the frozen control. Epoch selection uses conditional nDCG with an ideal drawn from the 100 eligible slots. The development report uses all supported families, including misses outside the list. Keep the two denominators separate.
+- Each cache file holds query-first contextual states and a token digest. The lookup key binds the ordered IDs to the pinned catalog, revision and attention configuration. Resume extraction with the same command to verify checksums and re-encoded tokens. Keep predictions private. Fit refuses to overwrite the output directory.
+
+On a provisioned checkout first run the [supervision steps](supervision.md). Use the pinned research environment.
+
+```sh
+umask 077
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages"
+py=.cache/student-env/bin/python
+"$py" -m pytest -q tests/test_projector.py
+"$py" -m training.projector_smoke
+"$py" -m training.projector_cache dev-probe
+"$py" -m training.projector_cache fit-probe
+"$py" -m training.projector_fit probe
+# Check independent reproduction, memory and runtime before scaling.
+"$py" -m training.projector_cache full
+"$py" -m training.projector_fit fit
+"$py" -m training.projector_report
+```

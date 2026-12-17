@@ -43,3 +43,13 @@
 **Decision and tradeoff.** Preserve a separate baseline on the original input. Score the expanded input in full, then remove the additions without rescoring and compare the remaining order with the baseline. Show both complete runs in comparison tools. The extra pass reveals how much changed among shared options. It cannot establish which part of the scoring system caused the change.
 
 **Evidence.** The [controlled replay](../../docs/union-replay.md#where-the-gains-went) found that most of the measured recall improvement came from reordering existing options.
+
+## W053 · Verify the actual execution path after switching environments
+
+2026-12-16 · Observed practice
+
+**Trigger.** A resumed job could see its dependencies but lost access to the accelerator. After access returned, arithmetic on different devices produced different scores.
+
+**Decision and tradeoff.** Test a real operation in the target runtime, then replay one representative end-to-end example using the intended precision, device and batch shape. Preserve the original tolerance. Independently reproduce the result before scaling. Store input and output digests for resumable work. This costs a short validation run each time the environment changes.
+
+**Evidence.** The [precision audit](../../docs/semantic-tuning.md#cuda-preflight-and-reproduction) caught two deviations that a successful library import or unchanged winning result would have missed.
