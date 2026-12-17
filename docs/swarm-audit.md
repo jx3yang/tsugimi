@@ -13,9 +13,9 @@ M2 · C5, C10–C13 · 2026-12-16. These checks use the private snapshot and sav
 
 The [projector experiment](semantic-tuning.md) produced two distinct numerical failures. On two short CUDA fixtures in both passage orders, an all-FP32 forward pass changed release cosine values by up to 0.00024137. A BF16 forward pass preserved native scores on the same fixtures. Both stories won when requested, including after reversal and with an empty passage. The incorrect marker count was rejected. Both matrices had finite nonzero gradients and the mean score on the requested passages increased after a training update. These easy examples check direction only. They do not require bitwise equality between optimizer trajectories.
 
-Combining the single query with the documents in one matrix multiplication also changed BF16 rounding. The full extraction stopped when a cached-release comparison exceeded the predeclared 0.0001 tolerance. On the first 99 cached contexts, independently projecting query and passage states separately lowered maximum error from 0.0000708 to below 0.0000001. Maintain native matrix shapes and precision even when the algebra is equivalent.
+Combining the single query with the documents in one matrix multiplication also changed BF16 rounding. The full extraction stopped when a cached-release comparison exceeded the predeclared 0.0001 tolerance. On the first 99 cached contexts, independently projecting query and passage states separately lowered maximum error from 0.0000708 to below 0.0000001. After resuming extraction, independent replay of all 119 development lists matched all observed-synopsis top tens and had maximum error 0.00000007451. Maintain native matrix shapes and precision even when the algebra is equivalent.
 
-The joint sample reproduced the first training and development synopsis scores within 0.00000002 of the separate fixture. It used two lists per split. Full cache verification, a completed tuned checkpoint evaluation and the joint fit are separate gates.
+The joint sample reproduced the first training and development synopsis scores within 0.00000002 of the separate fixture. It used two lists per split. Full training cache verification, a completed tuned checkpoint evaluation and the joint fit are separate gates.
 
 ## Reproduction
 
