@@ -2,6 +2,8 @@
 
 M2 · C5, C9–C13 · Proposed development protocol, 2026-12-16. The [pilot requests](../evals/retrieval/anime-discovery.jsonl) are authored examples. They do not estimate traffic frequency. No calibrated judge or reader satisfaction score is available.
 
+The [expanded suites and retraining plan](anime-benchmarks.md) record the new title sample, synthetic discovery requests, tuned pilot failures and routing experiments. The following protocol remains the basis for subjective judgments.
+
 ## Replace the expansion, preserve the baseline
 
 Keep the 119 historical single-title requests for regression only. They contain 109 TV references, eight films and two streaming series. No additional graded query survived the strict training and reserved-family exclusions in the [previous expansion](binary-development.md). Do not relabel existing training queries as a fresh evaluation. Move the mixed-media study to the [backlog](backlog.md).

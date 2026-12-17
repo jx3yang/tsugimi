@@ -75,3 +75,15 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Decision and tradeoff.** Compare the final sample with the intended audience and task before adding results to a headline metric. Keep useful out-of-scope runs as separate stress tests and link them from the backlog. Report gaps in coverage even if the benchmark stays small.
 
 **Evidence.** The [scope review](../../docs/backlog.md) preserved the earlier experiment and separated it from the new evaluation.
+
+## W056 · Audit relationships beyond split identifiers
+
+2026-12-16 · Observed practice
+
+**Trigger.** Independent review found related examples on both sides of a split even though their group IDs were disjoint.
+
+**Decision and tradeoff.** Keep the evaluation sample fixed, check an independent relationship source in both directions and quarantine directly linked groups from training. This costs training coverage and may exclude loosely related records.
+
+**Reusable procedure.** Before fitting, expand held groups to all their members, inspect cross-split links, record the exclusion policy and verify the entire training input after filtering. Include unlabelled context, report attrition and state which relationships remain unchecked.
+
+**Evidence and outcome.** The [benchmark audit](../../docs/anime-benchmarks.md) found 32 links. A second implementation reproduced the revised exclusions and verified all training positions. More distant or undocumented relationships remain possible.

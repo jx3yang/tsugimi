@@ -15,7 +15,7 @@ Read the [M1–M2 retrospective](retrospectives/01-owner-interventions.md) for f
 | Conception and design | [W001–W012](decisions/01-conception-and-design.md) | Initial design recorded. Owner directions, observed practices and proposals are distinguished below. |
 | Implementation | [W013–W015, W019–W020, W022](decisions/02-implementation.md) | First runnable path, mutation test and environment diagnosis and metered experiments |
 | Parallel implementation | [W016–W018, W021, W023–W048](decisions/03-parallel-work.md) | Three isolated workstreams, combined verification and reporting |
-| Retrospective | [W049–W055](decisions/04-retrospective.md) | Owner interventions and independent reproduction when expert review is unavailable |
+| Retrospective | [W049–W056](decisions/04-retrospective.md) | Owner interventions and independent reproduction when expert review is unavailable |
 
 Add a phase file when work actually enters a new phase. Continue through implementation, integration, evaluation, deployment, final acceptance and retrospective. Capture reversals, rejected approaches and unsuccessful trials. Do not prefill outcomes.
 
