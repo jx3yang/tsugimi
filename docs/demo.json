@@ -1,0 +1,47 @@
+{
+  "method": "tuned",
+  "k": 5,
+  "queries": [
+    {
+      "query": "Anime like Attack on Titan",
+      "reference": "Shingeki no Kyojin",
+      "candidates": 100,
+      "ranked_ids": [
+        10228,
+        203844,
+        203518,
+        41210,
+        3070
+      ],
+      "titles": [
+        "Fullmetal Alchemist: Brotherhood",
+        "Kimetsu no Yaiba",
+        "Yakusoku no Neverland",
+        "Tokyo Ghoul",
+        "Death Note"
+      ]
+    },
+    {
+      "query": "Anime like Hyouka",
+      "reference": "Hyouka",
+      "candidates": 100,
+      "ranked_ids": [
+        29626,
+        29482,
+        1698,
+        199500,
+        41336
+      ],
+      "titles": [
+        "Yahari Ore no Seishun Love Comedy wa Machigatteiru.",
+        "Chuunibyou demo Koi ga Shitai!",
+        "Suzumiya Haruhi no Yuuutsu",
+        "Kimi no Suizou wo Tabetai",
+        "Gekkan Shoujo Nozaki-kun"
+      ]
+    }
+  ],
+  "source_sha256": "f5f15a3fbf0f09d5605d076ecae397edec199a29e10d1e33ef98702cb609fb02",
+  "model_sha256": "3783ef2773d7f81406a849c6f5407d115e2f7db0583f2b5a119f246f28be7ad4",
+  "gif_sha256": "7c9930fffb7d10e154f750184170c43ba60b764dcb205d770587634048668d9e"
+}
