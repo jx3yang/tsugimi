@@ -1,4 +1,8 @@
-# Tsugimi handoff · 2026-12-16
+# Tsugimi handoff · 2026-12-17
+
+## Comfort query case study
+
+M2 · C5, C9–C13 · On `39ba66e` the [comfort trace](comfort-case.md) reproduced all 300 retrieval and final positions across three arms. Removing inferred preferences changed almost the entire candidate list. Next separate explicit and inferred evidence, and check thin descriptions against opposite moods. Private diagnostics only. No model, serving or training changes.
 
 ## Incremental query understanding on tuned ranking
 
