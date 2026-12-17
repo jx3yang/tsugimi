@@ -1,5 +1,7 @@
 # Tsugimi golden dataset and experiment protocol
 
+Use the [anime discovery pilot](anime-evaluation.md) for mood, constraint and multi-title evaluation. Keep [other media](backlog.md) separate.
+
 **Current scope · 2026-12-16.** No human labelers are available. Use the following development protocol for C5 and C9–C13. The proposed human benchmark and its release criteria remain deferred. Record human quality as **unverified**. A passing development run cannot authorize production promotion.
 
 ## Operational evaluation without human labels

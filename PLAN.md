@@ -1,5 +1,7 @@
 # Tsugimi engineering plan
 
+Immediate evaluation priority is [anime series and films](docs/anime-evaluation.md). Keep [deferred media](docs/backlog.md) separate from headline benchmarks.
+
 [![Tsugimi catalog, live recommendations and offline learning](docs/recommendations.png)](docs/recommendations.svg)
 
 **Implementation started · 2026-12-14 · [M1 and M2 status](docs/status.md).** Start with the [end-to-end design review](docs/architecture.md). The [original pipeline](docs/baseline.md) provides comparison cases. Its implementation and stage order impose no compatibility requirements. Owner direction is a complete anime and manga search product, reusable Python components, local use, self-hosting and a public website. Start from an empty catalog. No legacy import or export compatibility work is planned.

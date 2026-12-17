@@ -1,5 +1,7 @@
 # Additional single-reference development queries
 
+**Deferred stress test.** See the [media backlog](backlog.md). These 166 references are outside the current narrative series and feature-film benchmark.
+
 M2 · C5, C10–C13 · Protocol registered before scoring. The original 119 graded cases remain fixed. No new family with a qualifying graded edge survives the strict exclusions below. Use the separate 2025 MAL suggestion snapshot for a binary development benchmark. Never combine its scores with the graded benchmark.
 
 Exclude the original 119 references, validation and test references, all 6,400 training reference families and every candidate family in the six [supervision partitions](supervision.md) from seed selection. Remove reserved targets from labels. Use the smallest plotted eligible work ID with at least one remaining suggested family per new family. Keep all cases even when no suggested family enters the top 100. Generate a resolved single-title query per seed. Measure ranking after reference resolution. Keep the usual Hybrid eligibility rules, candidate order and franchise exclusions.

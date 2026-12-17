@@ -65,3 +65,13 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Decision and tradeoff.** Capture the real product, verify each displayed result against a separately executed command and an independent replay, and bind the public example to the source and artifact versions. Rebuild after behavior changes. Public CI checks drift while a provisioned checkout verifies private dependencies. This adds release work and prevents stale examples from representing a changed product.
 
 **Evidence.** The [demo procedure](../../docs/demo.md) verified two full result lists and the page rendering. Negative tests reject changed queries, order, titles and identifiers.
+
+## W055 · Audit the sample left after exclusions
+
+2026-12-16 · Owner direction and observed practice
+
+**Trigger.** Removing previously seen examples left a population outside the intended product scope.
+
+**Decision and tradeoff.** Compare the final sample with the intended audience and task before adding results to a headline metric. Keep useful out-of-scope runs as separate stress tests and link them from the backlog. Report gaps in coverage even if the benchmark stays small.
+
+**Evidence.** The [scope review](../../docs/backlog.md) preserved the earlier experiment and separated it from the new evaluation.

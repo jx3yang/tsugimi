@@ -32,7 +32,7 @@ scripts/experiment --method tuned --k 5 "Anime like Attack on Titan" "Anime like
 
 The [paired comparison](docs/semantic-tuning.md#matched-fusion-results) found a +0.0044 nDCG difference versus frozen Jina (95% interval −0.0090 to +0.0175) and a +1.17 percentage point recall difference (−0.37 to +2.73). Both intervals include zero. Historical MAL recommendations with at least three votes supply the relevance labels. The audience data are newer than the labels, and the queries have been reused during development. Reader satisfaction, multi-title searches and mood queries remain unverified.
 
-A [separate benchmark of 166 previously unused reference families](docs/binary-development.md) uses suggestions without vote counts. Tuned Jina averaged **0.0672 nDCG@10 and 11.52% Recall@10** versus 0.0717 and 10.81% for frozen Jina. Both differences were inconclusive. Hybrid retrieved no suggested title for 114 queries. These scores use different labels and stay separate from the table above.
+The next [anime discovery evaluation](docs/anime-evaluation.md) covers narrative series and films, including mood and multi-title requests. The [backlog](docs/backlog.md) preserves the earlier short-form experiment separately.
 
 See the [independent replay](docs/swarm-audit.md), [training splits](docs/supervision.md), [audience controls](docs/audience-control.md) and [120-candidate retrieval experiment](docs/union-replay.md#results).
 
