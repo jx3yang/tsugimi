@@ -48,6 +48,10 @@ def raw(engine, rows, head, graph, reference=None):
             if [v is None for v in values] != [v is None for v in expected]:
                 raise ValueError("Changed coverage")
             projector_cache.parity(row, values, expected)
+    return assemble(engine, rows, graph, plots)
+
+
+def assemble(engine, rows, graph, plots):
     merged = []
     for row, values in zip(rows, plots, strict=True):
         features = fusion.features(engine, row, values)
@@ -131,19 +135,20 @@ def checkpoint(path, arm, mu, sd, dev):
     return cf.predict(model, transform(dev, mu, sd, arm))
 
 
-def run(train, dev, rows, y, fit):
+def run(train, dev, rows, y, fit, *, destination=None):
+    folder = destination if destination is not None else OUT
     mu, sd = preflight(train, dev)
     report = manifest(train, dev, rows)
     if fit:
-        OUT.mkdir(mode=0o700)
-    path = OUT / "scores.json"
+        folder.mkdir(mode=0o700)
+    path = folder / "scores.json"
     scores, weights = {}, {}
     mask = torch.ones_like(y, dtype=torch.bool)
     for arm in ARMS:
         x = transform(train, mu, sd, arm)
         predictions = []
         for seed in fusion.SEEDS:
-            file = OUT / f"{arm}-{seed}.pt"
+            file = folder / f"{arm}-{seed}.pt"
             if fit:
                 model, history = fusion.fit(x, y, mask, "mlp", seed)
                 print(arm, seed, history, flush=True)

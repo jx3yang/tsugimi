@@ -71,3 +71,19 @@ def test_primary_gate_and_pool_invariance():
         assert result["advance_to_review"] is advances
         assert set(result["recall@100"].values()) == {0.5}
         assert result["ndcg@10"]["combined_minus_jina"]["mean"] == 0
+
+
+def test_tuned_features_restore_missing_slots(monkeypatch):
+    from types import SimpleNamespace
+
+    from training import cf_tuned
+
+    engine = SimpleNamespace(
+        works={1: {"description": "  "}, 2: {"description": "story"}}
+    )
+    rows = [{"ids": [2, 1]}]
+    monkeypatch.setattr(study, "assemble", lambda e, r, g, plots: plots)
+    values = torch.tensor([[0.25, 0.5]])
+    assert cf_tuned.assemble(engine, rows, None, values) == [[0.25, None]]
+    with pytest.raises(ValueError):
+        cf_tuned.assemble(engine, rows, None, values[:, :1])

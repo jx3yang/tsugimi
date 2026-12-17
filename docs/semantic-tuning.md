@@ -100,3 +100,27 @@ All five folds completed. Epoch three maximized mean within-pool held nDCG (0.37
 The [independent replay](swarm-audit.md) recovered all 119 development rankings and deltas. Synopsis-only nDCG@10 increased from 0.19855 to 0.33566 (+0.13712, paired 95% interval +0.10568 to +0.16887, 90 wins, 22 losses, seven ties). Recall@10 increased from 17.15% to 27.32% (+10.17 points, +7.48 to +12.99, 72 wins, 14 losses, 33 ties). All three seeds improved. Recall@100 remained 69.04%. The private predictions SHA-256 is `5108cc11ad15b610176067674979a178032862c7f807d1883fa11b13a4ca73a7`.
 
 Before fitting the [three-way comparison](cf-fusion.md#three-way-results) again, freeze the same 632 training lists and 119 development lists. Replace only semantic scores. Use out-of-fold predictions for training and mean raw cosine across the three full-data checkpoints for development. Restore missing positions before train-only scaling. Require the audience-only control to reproduce exactly. Primary comparison is tuned minus frozen with both metadata and audience. Secondary comparison is tuned minus frozen with metadata alone. Preserve the positive nDCG lower bound and nondecreasing mean recall criteria. No promotion on development data.
+
+### Matched fusion results
+
+| Features on the same 100 candidates | nDCG@10 | Recall@10 |
+| --- | ---: | ---: |
+| Metadata and audience control | 0.56010 | 43.02% |
+| Metadata and frozen Jina | 0.43336 | 32.78% |
+| Metadata and tuned Jina | 0.44471 | 34.00% |
+| Metadata, audience and frozen Jina | 0.58282 | 44.04% |
+| Metadata, audience and tuned Jina | 0.58727 | 45.21% |
+
+**Keep the released semantic model as the reference.** In the three-head comparison the tuned projector gained 0.00445 nDCG (paired 95% interval −0.00895 to +0.01752, 61 wins, 52 losses, six ties) and 1.17 recall points (−0.37 to +2.73). With metadata alone the gain was 0.01135 nDCG (−0.00579 to +0.02851) and 1.22 recall points (−0.62 to +3.05). Neither comparison cleared the gate. The standalone gain does not establish incremental value after fusion. Investigate whether the improved synopsis signal duplicates existing features on new reference families before expanding model capacity.
+
+The audience-only predictions were identical across runs. Against this control the combined tuned model gained 0.02717 nDCG (+0.00782 to +0.04556) and 2.19 recall points (+0.15 to +4.10). Pool recall remained 69.04%. All evidence is from 119 reused development queries and historical community votes. No independent human or prospective quality claim follows.
+
+After the [frozen three-way run](cf-fusion.md#follow-up-commands) and projector run above, use the same research environment. The runner pins both private prediction digests. The independent auditor reproduced the nine fusion checkpoints and paired metrics from the raw votes. It verified out-of-fold exports without repeating the five fits.
+
+```sh
+"$py" -m training.cf_tuned check
+"$py" -m evals.retrieval.swarm_audit_tuned check
+"$py" -m training.cf_tuned fit
+"$py" -m training.cf_tuned report
+"$py" -m evals.retrieval.swarm_audit_tuned final
+```
