@@ -53,3 +53,5 @@
 **Decision and tradeoff.** Test a real operation in the target runtime, then replay one representative end-to-end example using the intended precision, device and batch shape. Preserve the original tolerance. Independently reproduce the result before scaling. Store input and output digests for resumable work. This costs a short validation run each time the environment changes.
 
 **Evidence.** The [precision audit](../../docs/semantic-tuning.md#cuda-preflight-and-reproduction) caught two deviations that a successful library import or unchanged winning result would have missed.
+
+Follow-up. A short probe passed, yet full replay found a precision failure from batching formerly separate calls together. The reviewer reproduced it with the same input states. Preserve per-example gates during large runs and make intermediate artifacts reusable across downstream fixes. See the [incident](../../docs/semantic-tuning.md#precision-correction-during-extraction).

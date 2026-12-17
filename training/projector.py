@@ -26,8 +26,16 @@ def cosine(head, x):
     # Retain the release BF16 forward pass even with FP32 master weights.
     if x.dtype != torch.bfloat16:
         raise ValueError("Expected pinned BF16 marker states")
-    hidden = F.linear(x, head[0].weight.bfloat16()).relu()
-    projected = F.linear(hidden, head[2].weight.bfloat16()).float()
+    # Native projection separates each single query from its passages. Combining
+    # them changes BF16 GEMM rounding even though the real-valued map is linear.
+    first, second = head[0].weight.bfloat16(), head[2].weight.bfloat16()
+
+    def project(rows):
+        return F.linear(F.linear(rows, first).relu(), second).float()
+
+    projected = torch.stack(
+        [torch.cat((project(row[:1]), project(row[1:]))) for row in x]
+    )
     if not torch.isfinite(projected).all() or (projected.norm(dim=-1) == 0).any():
         raise ValueError("Invalid projected embedding")
     return F.cosine_similarity(projected[:, :1], projected[:, 1:], dim=-1)

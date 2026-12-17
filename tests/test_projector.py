@@ -48,7 +48,7 @@ def test_gradient_and_precision():
         .requires_grad_(False)
     )
     x = torch.randn(3, 5, 1024).bfloat16()
-    p = base(x).float()
+    p = torch.stack([torch.cat((base(r[:1]), base(r[1:]))) for r in x]).float()
     frozen = cosine(base, x)
     torch.testing.assert_close(
         frozen, nn.functional.cosine_similarity(p[:, :1], p[:, 1:], dim=-1)

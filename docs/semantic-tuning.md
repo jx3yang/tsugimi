@@ -88,3 +88,7 @@ py=.cache/student-env/bin/python
 "$py" -m training.projector_fit fit
 "$py" -m training.projector_report
 ```
+
+### Precision correction during extraction
+
+Development list 100 (zero-based index 99) stopped the first full pass. Combining query and passage rows into one BF16 projection produced four scores outside the 0.0001 tolerance, peaking at 0.000119291. The release wrapper and previously cached scores agreed exactly. On the same hidden states, projecting each query separately from its 100 passages reduced the maximum discrepancy to 0.000000030. The supervisor independently reprojected the first 99 lists with a maximum discrepancy below 0.00000008. Keep this call shape within each list even during batched training. The cache stores states before projection so they can be reused after verifying token digests and replaying release scores. The corrected eight-list fit reduced cross-entropy from 6.594 to 2.585.

@@ -113,7 +113,13 @@ def extract(engine, rows, probe):
     for n, i in enumerate(order[:32] if probe else order):
         row, ids = rows[i], encoded[i]
         if (OUT / (key(row) + ".sha256")).exists() and i not in checks and not probe:
-            get(row, ids)
+            cached = get(row, ids)
+            if row["qid"] in ref:
+                parity(
+                    row,
+                    cosine(model.projector, cached[None].cuda())[0].tolist(),
+                    ref[row["qid"]],
+                )
             continue
         start = perf_counter()
         t = torch.tensor([ids], device="cuda")
