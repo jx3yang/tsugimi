@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-16
 
+## Experimental query interpretation
+
+M2 · C5, C9–C10 · Based on `d0475b0`. Run `.venv/bin/python -m training.query_rewrite "what'll get my heart racing?"` on the private index. The [development replay](query-rewrite.md) routed 48/48 implicit requests to discovery and eliminated confirmed format violations on returned slots. One format request underfilled. The opt-in Hybrid experiment has no studio or weight change. Python 3.14 semantic checks passed with 642 tests and ten skips. Next compare mood fit on new blinded cases before adopting any rewrite or testing an LLM challenger.
+
 ## Implicit discovery
 
 M2 · C5, C9–C13 · On top of `31dcbae`, the [genre-free replay](anime-benchmarks.md#when-the-viewer-only-describes-a-feeling) adds 24 training and 48 evaluation prompts without changing the frozen topic suite. Run `training.discovery_replay` with `--implicit`. Of 48 requests, 45 entered discovery. Next address figurative “like” and incidental tags such as “heart racing”, then evaluate soft hints against raw text. No live behavior, fit or judge change. Python 3.14 semantic checks passed with 616 tests and ten skips.

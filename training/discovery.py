@@ -42,6 +42,12 @@ def retrieve(engine, query, key):
     vector = reference_search.helper(encode_only=True, text=work["description"])[
         "vector"
     ]
+    return rank(engine, query, work, vector, include, exclude, parse(query, {}).any_of)
+
+
+def rank(engine, query, work, vector, include, exclude, any_of):
+    """Rank a virtual reference using only the separately parsed constraints."""
+    key = work["id"]
     local = reference_search.extend(engine, work, vector)
     # Each requested term contributes 1 / n once. Keep the baseline dense
     # channel, blend, quality prior and family selection intact.
@@ -50,7 +56,7 @@ def retrieve(engine, query, key):
     local.postings = {
         t: [(i, 1.0) for i in engine.by_feature.get(t, ())] for t in requested
     }
-    plan = Intent("similar", (key,), include, exclude, any_of=parse(query, {}).any_of)
+    plan = Intent("similar", (key,), include, exclude, any_of=any_of)
     hits = local._rank(plan, "anime", 100, query)
     ids = [h["id"] for h in hits]
     if not ids:

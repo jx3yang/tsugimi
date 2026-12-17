@@ -20,6 +20,8 @@ A synthetic fixture should contain a strong match, a closer anime, a manga seque
 
 ## C9 · Intent and query rewriting
 
+The [opt-in interpreter and replay](query-rewrite.md) implement the deterministic discovery baseline below. The studio still uses the previous parser. LLM rewriting and conversational state remain proposed.
+
 1. Define SearchIntent(original, mode, seed_ids, hard_filters, positive_preferences, negative_preferences, inferred_preferences, rewrites, unresolved). Modes are lookup, discovery and similar. Preserve the original text and provenance of each constraint. UI selections take priority. Return conflicts for clarification. Use validated enum and range predicates only. Never execute generated SQL or search syntax.
 2. Start with a deterministic title resolver, structured controls and prior turn state. Benchmark one schema-constrained LLM rewrite against this baseline. Include standalone reference resolution, alternate vocabulary and negative preferences. Pass the original to retrieval in parallel. Deduplicate, cap at two additional formulations and share one candidate budget. Exact lookup bypasses generation.
 3. For unresolved references or low coverage, test one extra rewrite using permitted snippets from first-pass candidates. No unbounded agent loop. Measure drift, incremental recall, calls and latency. [Research on corpus feedback](https://arxiv.org/abs/2610.10955) motivates this experiment in conversational search. Transfer to recommendations is unproven.
