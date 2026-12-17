@@ -47,6 +47,8 @@ There are 9,137 known targets, 189 queries with one positive and 527 with at lea
 
 **Existing fitted checkpoints are contaminated for this split.** Of the 1,000 references, 996 occurred among the legacy 6,400 training intents, 315 as supervised seeds and 965 in model training candidate contexts including folds. Counts overlap. No existing tuned comparison is valid here. The new 699 train references have 3,128 known targets. Of 69,900 training positions, 1,999 match. Only 600 lists have a hit and 599 have a hit with synopsis evidence. Preserve the others for retrieval analysis. The [supervisor](../evals/retrieval/swarm_audit_anime.py) independently rebuilt labels, bans, candidate positions, gains and metrics using the same production family graph and ranking function.
 
+See the [paired on/off benchmark](understanding-benchmark.md) for raw text versus resolved title results and the discovery controls.
+
 ## Discovery and routing
 
 The [mechanical replay](../training/discovery_replay.py) ran the current discovery retrieval path on all 1,152 queries, before reranking. It keeps the live catalog to expose wrong formats. The optimized encoder path matched all 800 ordered IDs in the eight-query native pilot. The full replay returned 113,911 slots, with 1,150 requests returning at least five results. Two workplace romance requests returned three and four.

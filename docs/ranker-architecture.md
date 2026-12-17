@@ -70,3 +70,28 @@ Use the private assets from [pretrained experiments](pretrained.md) with the [st
 "$py" -m training.jina_contract
 "$py" -m training.jina_lengths
 ```
+
+## Local discovery hint control
+
+2026-12-16 · C9 · Preflight before any expansion. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) is a causal text generator. Use the [pinned quantized ONNX conversion](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/tree/22942cb7d7ba4cc81bb4673549ca4d4614469b5e) and tokenizer checked by [LocalModel](../src/tsugimi/enrich.py). Feed int64 token IDs, positions and attention mask with empty key/value inputs shaped [1,2,0,64] at each of 24 layers. Logits over the vocabulary at the final position predict a next token. Decode unrestricted greedy output to a validated stop, retaining generated IDs and text. Verify cache behavior against full-prefix generation.
+
+Only the original query and fixed options enter the prompt. Require agreement on a complete valid key in both orders. Comfort, excitement, sadness and belonging select one of the same four deterministic hints. None, malformed or unstable answers supply no hint. No filter generation, access to relevance labels or fitting. Require “I need a peaceful and comforting show” to select comfort and “I want exciting suspense” to select excitement. Include unrelated, negated and reversed controls. Failed controls stop the 48-query run.
+
+The quantized 0.5B control failed. Before attempting an independent second pilot, freeze the same four controls and label meanings for the previously audited [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) with [pinned local assets](../training/q35_assets.py). Use the native text chat template with thinking disabled, unrestricted greedy generation on the local GPU and a complete decoded answer. Compare cached to uncached decoding and reverse the choices. No A–D or slot logits. Stop on a failed control.
+
+### Pilot outcome
+
+The [ONNX generator](../training/llm_rewrite.py) failed all four controls. The first comfort request produced `tragic` (tokens 376, 12780 followed by 151645). Reversing the options produced `none` with cache and an incomplete sequence beginning “none: none other request” on full-prefix generation. Four of eight sequences diverged. No root cause was established for this checkpoint and runtime combination.
+
+The [GPU generator](../training/q35_rewrite.py) caught a stop-token mismatch before generation. The local text configuration uses 248044 for document end. The tokenizer uses 248046 for chat end. After explicitly verifying both, cached and uncached outputs agreed on eight of eight sequences and option reversal preserved all four answers. The first prompt returned `comfort` (18822 followed by 248046). Negated sadness returned `none`. “I want exciting suspense” produced `suspenseful`, outside the allowed key set. “Give me a show about pottery” produced an unsupported `comfort` hint. Both errors block expansion. Independent generation reproduced both pilots. These failures apply to these prompts and runtimes.
+
+Run each diagnostic separately. Both intentionally exit nonzero when the current controls fail.
+
+```sh
+.venv/bin/python -m training.llm_rewrite
+(
+  export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+  export PYTHONPATH="$PWD/src:$PWD/.cache/q35-env/lib/python3.12/site-packages:$PWD/.cache/matched312/lib/python3.12/site-packages"
+  .cache/student-env/bin/python -m training.q35_rewrite
+)
+```

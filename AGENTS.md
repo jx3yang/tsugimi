@@ -14,6 +14,8 @@ For each task record milestone, B/C IDs, one observable outcome, non-goal, allow
 
 Use `scripts/experiment` for [Jina-MLP recommendations](docs/ranking-heads.md#experimental-default), `--method hybrid` for retrieval alone and `--compare` for both. Distinguish the 119 single-title development cases from unvalidated multi-title and free-text behavior. Keep [retired experiments](docs/retired-experiments.md) out of current baselines. Compare new rankers with this default and the original hybrid on identical candidate lists. Keep serving promotion separate.
 
+For retrieval and ranking benchmarks, include [query understanding off and on](docs/understanding-benchmark.md) on the same requests. Separate raw text, the incumbent, structured interpretation, semantic rewriting and eligibility changes. For fixed-list reranking isolate ordering effects and measure upstream query changes in a separate retrieval replay.
+
 No human labelers are available. Follow the [evaluation protocol](docs/golden-dataset.md) and identify which observations are mechanical checks, community proxies or model judgments. Require an independent supervisor to reproduce decisive results from raw inputs and probe negative cases across the integrated paths.
 
 Before scaling an experiment, use the [owner-intervention retrospective checklist](workflow/retrospectives/01-owner-interventions.md#before-the-next-costly-run). Record evidence for the applicable checks and have the reviewer reproduce the critical example. A failed assumption blocks the dependent run. Continue unrelated work.

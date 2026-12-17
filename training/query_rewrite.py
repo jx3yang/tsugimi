@@ -169,7 +169,7 @@ def interpret(query, aliases):
     )
 
 
-def retrieve(engine, plan):
+def retrieve(engine, plan, *, require_synopsis=True):
     if plan.route != "discovery":
         raise ValueError("Expected a discovery plan")
     channel = engine.channel
@@ -180,12 +180,13 @@ def retrieve(engine, plan):
     vector = encode(plan.original)
     if plan.rewrite:
         vector = vector + encode(plan.rewrite)
-    if plan.medium or not plan.metadata:
+    needs_plot = require_synopsis and not plan.metadata
+    if plan.medium or needs_plot:
         engine = copy(engine)
         engine.works = {
             i: w
             for i, w in engine.works.items()
-            if plan.accepts(w) and (plan.metadata or w["description"].strip())
+            if plan.accepts(w) and (not needs_plot or w["description"].strip())
         }
     work = {
         "id": -1,

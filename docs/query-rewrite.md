@@ -44,4 +44,6 @@ Independent review reproduced the 4,800 implicit positions, nine raw controls an
 
 ## Next comparison
 
+The [on/off study](understanding-benchmark.md) now separates raw text, structured interpretation, hints and the synopsis rule. Both local LLM pilots stopped before expansion. The independent relevance comparison below remains pending.
+
 Hold routing, filters and synopsis eligibility fixed. Compare raw text, deterministic hints and a schema-constrained LLM producing only optional semantic text. Keep reference IDs and hard filters under deterministic control. Reject invented constraints, reversed preferences or empty rewrites and fall back to the unchanged plan. Freeze new paraphrases before tuning, blind reviewers to the rewrite and ranker, and score Useful@5 separately for direct and conversational requests. Measure latency and abstentions. Keep this experiment separate from fitting a new ranker.

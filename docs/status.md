@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-16
 
+## Paired query understanding benchmark
+
+M2 · C5, C9–C10 · On top of `018aafe`, the [paired benchmark](understanding-benchmark.md) replays 1,000 titles and 1,200 discovery requests. Keep raw, structured, semantic hint and synopsis eligibility comparisons separate. Independent review reproduced all title positions and checked every discovery list. Both [LLM preflights](ranker-architecture.md#local-discovery-hint-control) stopped on failed controls. No studio, data deployment or training changes. Next test mood fit using independently judged fresh queries. The shared comfort results used fallback tags. Python 3.14 semantic checks passed (655 passed, ten skipped), as did Python 3.12 minimal (622 passed, 29 skipped, one Starlette warning).
+
 ## Experimental query interpretation
 
 M2 · C5, C9–C10 · Based on `d0475b0`. Run `.venv/bin/python -m training.query_rewrite "what'll get my heart racing?"` on the private index. The [development replay](query-rewrite.md) routed 48/48 implicit requests to discovery and eliminated confirmed format violations on returned slots. One format request underfilled. The opt-in Hybrid experiment has no studio or weight change. Python 3.14 semantic checks passed with 642 tests and ten skips. Next compare mood fit on new blinded cases before adopting any rewrite or testing an LLM challenger.

@@ -99,3 +99,15 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Reusable procedure.** Audit the clues embedded in generated inputs. Remove internal labels from model inputs. Replay short and contextual requests through the actual entry path, inspect intermediate interpretations and verify that inferred hints remain optional.
 
 **Evidence and outcome.** The [implicit request replay](../../docs/anime-benchmarks.md#when-the-viewer-only-describes-a-feeling) exposed a routing error and a misleading keyword match. Both remain open.
+
+## W058 · Verify what “off” actually disables
+
+2026-12-16 · Owner direction and observed practice
+
+**Trigger.** The owner asked for comparisons with and without a capability. The previous baseline already included part of that capability.
+
+**Decision and tradeoff.** Keep the incumbent as a regression control and construct an explicit bypass. Add intermediate variants to separate interpretation, optional augmentation and eligibility changes. More variants cost extra runs but expose the contribution of each change.
+
+**Reusable procedure.** Trace one request to confirm which inputs reach each branch. Verify equal downstream budgets. Test that the branches agree where no transformation is requested. Audit changed outputs for missing evidence before treating increased agreement as improvement.
+
+**Evidence and outcome.** The [paired study](../../docs/understanding-benchmark.md) showed that structured filters explained the constraint gains. Several apparently consistent results relied on fallback data.
