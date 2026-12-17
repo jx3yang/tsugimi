@@ -95,3 +95,7 @@ Run each diagnostic separately. Both intentionally exit nonzero when the current
   .cache/student-env/bin/python -m training.q35_rewrite
 )
 ```
+
+### Incremental query-layer replay
+
+For the [incremental comparison](incremental-understanding.md), reuse the audited Jina v3.5 extraction and tuned projector and fusion checkpoints unchanged. Check the actual tuned studio JSON and ordered IDs against the paired runner before scaling. Use all candidate synopses in native order, full query text, original missing indicators and the recorded metadata profile. The comparison variable is upstream query processing only.

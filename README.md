@@ -32,18 +32,20 @@ scripts/experiment --method tuned --k 5 "Anime like Attack on Titan" "Anime like
 
 The [paired comparison](docs/semantic-tuning.md#matched-fusion-results) found a +0.0044 nDCG difference versus frozen Jina (95% interval −0.0090 to +0.0175) and a +1.17 percentage point recall difference (−0.37 to +2.73). Both intervals include zero. Historical MAL recommendations with at least three votes supply the relevance labels. The audience data are newer than the labels, and the queries have been reused during development. Reader satisfaction, multi-title searches and mood queries remain unverified.
 
-### Query understanding on and off
+### What does query understanding add?
 
-The [paired retrieval benchmark](docs/understanding-benchmark.md) uses 1,000 title requests and 1,200 discovery requests. Both paths start with the same text. Turning on title resolution makes the seed’s metadata, embedding and franchise exclusion available.
+The [paired benchmark](docs/incremental-understanding.md) keeps the studio's current title resolution and filters in the control. Both paths use Hybrid retrieval and the same tuned Jina and fusion models. Each path can retrieve its own top 100.
 
-| 1,000 title requests | nDCG@10 | Recall@10 | Recall@100 |
-| --- | ---: | ---: | ---: |
-| Raw query embedding | 0.0200 | 1.62% | 9.54% |
-| Resolved reference and Hybrid | 0.2194 | 19.39% | 59.03% |
+| Development check | Current studio | With proposed layer |
+| --- | ---: | ---: |
+| nDCG@10 on 119 title queries | 0.5873 | 0.5873 |
+| Recall@10 on those queries | 45.21% | 45.21% |
+| Five compliant results on constrained requests | 147/288 | 286/288 |
+| Implicit requests routed to discovery | 45/48 | 48/48 |
 
-The resolved path reproduced the existing Hybrid order. The [expanded title dataset](docs/anime-benchmarks.md) uses binary community suggestions and a narrower catalog than the 119-query study. Prior training overlap rules out comparing the existing tuned checkpoint here.
+**Format and runtime filters accounted for all 139 additional compliant pages.** The optional semantic hints changed 13 of 1,200 discovery top-five sets. The title inputs matched exactly. The new rules recovered two failed searches and one mistaken title lookup. Mood relevance remains ungraded. The experimental interpreter stays opt-in.
 
-Of 288 discovery requests with verifiable constraints, **286 returned five compliant choices** with structured parsing, up from 13 with raw text alone. Two returned four compliant choices. Optional semantic rewrites changed 13 of 1,200 discovery lists. Mood relevance remains ungraded. The experimental parser and rewrite remain opt-in. See the [deferred media study](docs/backlog.md) separately.
+The [raw embedding diagnostic](docs/understanding-benchmark.md) measures the effect of removing existing capabilities. Training overlap limits the [1,000 expanded titles](docs/anime-benchmarks.md) to routing checks for the tuned system.
 
 See the [independent replay](docs/swarm-audit.md), [training splits](docs/supervision.md), [audience controls](docs/audience-control.md) and [120-candidate retrieval experiment](docs/union-replay.md#results).
 

@@ -1,4 +1,6 @@
-# Query understanding on and off
+# Raw-text diagnostic for query understanding
+
+The [incremental benchmark](incremental-understanding.md) supersedes this comparison for product decisions. The raw-text path here removes existing title handling and measures results before learned ranking.
 
 M2 · C5, C9–C10 · Development protocol before running. Keep serving and the trained ranking models fixed. Use the pinned local catalog, Hybrid priors, family rules and up to 100 candidates for each request. No fitting. New code in training/ with synthetic tests. Run the same 1,000 title, 1,152 topic and 48 implicit requests on both paths. Keep all failures.
 

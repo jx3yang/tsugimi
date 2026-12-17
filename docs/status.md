@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-16
 
+## Incremental query understanding on tuned ranking
+
+M2 · C5, C9–C13 · Based on `70be3f9`. The [paired tuned replay](incremental-understanding.md) supersedes the raw comparison below for product decisions. Five compliant results rose from 147/288 to 286/288 through format and runtime filtering. Historical title metrics were unchanged. The supervisor verified the controls and full comparison. Run `training.incremental_report` with private artifacts. Python 3.14 semantic checks passed (663 passed, ten skipped), as did Python 3.12 minimal (630 passed, 29 skipped, one Starlette warning). No serving or training changes. Next validate the format parser on fresh negative cases and evaluate mood fit independently before enabling rewrites.
+
 ## Paired query understanding benchmark
 
 M2 · C5, C9–C10 · On top of `018aafe`, the [paired benchmark](understanding-benchmark.md) replays 1,000 titles and 1,200 discovery requests. Keep raw, structured, semantic hint and synopsis eligibility comparisons separate. Independent review reproduced all title positions and checked every discovery list. Both [LLM preflights](ranker-architecture.md#local-discovery-hint-control) stopped on failed controls. No studio, data deployment or training changes. Next test mood fit using independently judged fresh queries. The shared comfort results used fallback tags. Python 3.14 semantic checks passed (655 passed, ten skipped), as did Python 3.12 minimal (622 passed, 29 skipped, one Starlette warning).

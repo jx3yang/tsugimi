@@ -111,3 +111,15 @@ Follow-up. A short probe passed, yet full replay found a precision failure from 
 **Reusable procedure.** Trace one request to confirm which inputs reach each branch. Verify equal downstream budgets. Test that the branches agree where no transformation is requested. Audit changed outputs for missing evidence before treating increased agreement as improvement.
 
 **Evidence and outcome.** The [paired study](../../docs/understanding-benchmark.md) showed that structured filters explained the constraint gains. Several apparently consistent results relied on fallback data.
+
+## W059 · Test the added value over what ships today
+
+2026-12-16 · Owner direction and observed practice · Revises W058
+
+**Trigger.** The bypass in W058 removed useful capabilities the existing application already had. It answered a different question from the decision to add a new component.
+
+**Decision and tradeoff.** The owner requested the strongest current end-to-end path as the default control. Disable only the proposed change. Compare the final user-visible output under the same downstream configuration, retaining upstream errors. Keep stripped-down controls for diagnosis. The full comparison costs more and can expose interactions that intermediate metrics miss.
+
+**Reusable procedure.** Identify the deployment decision, snapshot current behavior, state exactly what changes and replay paired inputs through the final stage. Verify actual output parity with the application on normal and difficult inputs. Only skip identical computations when all effective inputs and deterministic processing match. Distinguish changes in output from measured benefits.
+
+**Evidence and outcome.** The [incremental replay](../../docs/incremental-understanding.md) found the proposed layer preserved straightforward title plans. The earlier bypass credited the proposal with capabilities that already existed.
