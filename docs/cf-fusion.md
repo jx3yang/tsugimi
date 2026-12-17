@@ -58,3 +58,21 @@ Paired mean changes with 95% intervals and request counts in win/loss/tie order.
 On Hybrid 100, the *Attack on Titan* query kept *Fullmetal Alchemist: Brotherhood* first. *Demon Slayer* and *Death Note* replaced *The Promised Neverland* and *Vinland Saga* at positions two and three, raising nDCG from 0.6549 to 0.6875. For *Happy Sugar Life*, moving *Mahou Shoujo Site* to first helped raise nDCG from zero to 0.6157. The worst regression occurred for *Hanbun no Tsuki ga Noboru Sora*, where *True Tears* displaced *I Want to Eat Your Pancreas* at first and nDCG fell from 0.2501 to 0.0753.
 
 The private predictions SHA-256 is `7bdd302f6b63168484b866f886f9d8e9ce556efb8f2fbcfa1a6b08f8a700dae7`. Reloading all six checkpoints reproduced every saved logit exactly on the pinned CPU runtime. This association may reflect shared popularity and coverage biases between community sources. Reusing the 119 requests precludes an independent test claim.
+
+The independent supervisor reconstructed the features, logits by direct matrix multiplication, gains from the raw suggestion file and all four bootstrap comparisons. The results matched.
+
+## Follow-up protocol for frozen Jina
+
+Registered separately after the audience experiment and before fitting any semantic combination. M2 · C5, C10–C13. No new retrieval experiment, projector fitting, teacher calls, additional supervision or serving changes.
+
+**Hypothesis.** Within the same 632 strict training lists and 119 Hybrid 100 development requests, the frozen Jina synopsis score and missing indicator improve family nDCG@10 given metadata and audience evidence. Test the following three arms. All use the same eight inputs with unavailable columns zeroed after standardization. Refit all arms from scratch to match parameter counts, batch order and initialization.
+
+| Arm | Metadata (3) | Audience (3) | Jina (2) |
+|---|---|---|---|
+| audience | yes | yes | zero |
+| jina | yes | zero | yes |
+| combined | yes | yes | yes |
+
+Each MLP has 80 stored parameters (8 × 8 hidden matrix, 8 biases, 8 output weights). Preserve the same loss, optimizer, seeds, 40 epochs, training-only scaling, checkpoint verification and paired bootstrap as above. Use only the released BF16 projector on 101 marker states from the [strictly rebuilt contexts](supervision.md). Strip any per-list imputation for missing plots. Use the observed training mean and an explicit missing indicator. Require all 119 release score vectors to reproduce the existing dev benchmark within 0.0001 and remapped top tens to agree. Never fall back to old training scores. No development labels are opened by the new runner before saving and replaying predictions.
+
+**Decision.** Primary difference is combined minus audience on family nDCG@10. Require a positive lower 95% bound and no mean Recall@10 decrease to advance Jina as an additional feature. Report combined minus jina as secondary. Preserve raw means for all three arms, pool recall, wins, losses and ties. If a check fails, stop and record it. Inspect missingness and regressions separately. The older six-input models are context only. Restrict computation to one frozen projection per complete context per invocation and nine CPU fits. No automatic promotion. Independent replay is still required.
