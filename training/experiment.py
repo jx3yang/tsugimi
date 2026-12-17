@@ -356,11 +356,18 @@ def run(engine, queries, k, compare, *, method=DEFAULT, pool=None):
             if baseline := controls.get(row["qid"]):
                 (scores,) = predict(engine, [baseline], plots)
                 ranked_ids["jina-mlp-base"] = rank(baseline["ids"], scores)[:k]
-        if rerank:
-            logits = predict(engine, batch, plots)
+        if rerank or method == "tuned":
+            if method == "tuned":
+                from . import tuned
+
+                logits = tuned.predict(engine, batch)
+            else:
+                logits = predict(engine, batch, plots)
             reduce = max if row.get("aggregation") == "max" else fmean
             values = [reduce(column) for column in zip(*logits, strict=True)]
-            ranked_ids[DEFAULT] = rank(ids, values)[:k]
+            ranked_ids["tuned" if method == "tuned" else DEFAULT] = rank(ids, values)[
+                :k
+            ]
         entry["ranked_ids"] = ranked_ids
         for name, ordered in ranked_ids.items():
             entry[name] = titles(ordered)
@@ -374,7 +381,7 @@ def main():
     mode = p.add_mutually_exclusive_group()
     mode.add_argument(
         "--method",
-        choices=(DEFAULT, "hybrid"),
+        choices=(DEFAULT, "hybrid", "tuned"),
         help=f"Rank queries with one method (default {DEFAULT})",
     )
     mode.add_argument(

@@ -28,7 +28,7 @@ def test_check_every_card_against_frozen_id():
 
 def test_lossless_query_above_public_cap():
     q = "x" * 2057
-    prompt = f"{q} film<|embed_token|>{q}<|rerank_token|>"
+    prompt = f'Rank the passages based on their relevance to query: {q}\n<passage id="0">\nfilm<|embed_token|>\n<query>\n{q}<|rerank_token|>'
     ids = [1] * 2057 + [151670] + [1] * 2057 + [151671]
     tok = SimpleNamespace(encode=lambda text, truncation: ids, model_max_length=131072)
     raw = SimpleNamespace(
@@ -41,7 +41,15 @@ def test_lossless_query_above_public_cap():
     )
     args = (tok, raw, module, model, q, ["film"])
     assert encode(*args) == (ids, fingerprint(prompt))
-    for invalid in (prompt[1:], prompt.replace("film", "other")):
+    repeated = prompt.replace("film", q)
+    module.format_docs_prompts_func = lambda *a, **kw: repeated
+    raw.decode = lambda *a, **kw: repeated
+    assert encode(*args[:-1], [q]) == (ids, fingerprint(repeated))
+    for invalid in (
+        prompt[1:],
+        prompt.replace("film", "other"),
+        prompt.replace(q, q[1:], 1),
+    ):
         module.format_docs_prompts_func = lambda *a, text=invalid, **kw: text
         raw.decode = lambda *a, text=invalid, **kw: text
         with pytest.raises(ValueError, match="evidence"):

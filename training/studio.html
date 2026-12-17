@@ -9,7 +9,7 @@
 * { box-sizing:border-box }
 body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 65% 0%,#211d42,transparent 65%),#0e0f20; color:var(--ink); font:16px/1.5 system-ui,sans-serif }
 main, header, footer { margin:auto; width:min(1120px,92%) }
-header, .entry, .settings, .modes, .examples, .brand { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap }
+header, .entry, .settings, .examples, .brand { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap }
 header { justify-content:space-between; padding:1.15rem 0 }
 .brand { font-size:1.65rem; font-style:italic; font-weight:900; letter-spacing:-.065em; line-height:1.25 }
 .brand svg { width:42px; height:36px }
@@ -19,10 +19,10 @@ header small:before { content:""; display:inline-block; width:7px; height:7px; m
 .hero { background:linear-gradient(90deg,#101633c9, #13133180 40%,transparent 64%),url("/twilight.webp") 76% center/cover; border:1px solid #494363; border-radius:22px; padding:clamp(1.6rem,4vw,3rem) }
 h1 { margin:0 0 1.25rem; font-size:clamp(2.6rem,5.2vw,4rem); line-height:1.04; font-weight:900; letter-spacing:-.065em; text-shadow:0 3px 18px #10133366 }
 em { color:#ff98ac }
-label,legend { font-size:.9rem; font-weight:600 }
+label { font-size:.9rem; font-weight:600 }
 button,input,select { font:inherit; color:inherit }
-button,select,.modes label,summary { cursor:pointer }
-button,select,.modes label { border-radius:10px; font-weight:700; border:1px solid transparent; padding:.57rem .92rem }
+button,select,summary { cursor:pointer }
+button,select { border-radius:10px; font-weight:700; border:1px solid transparent; padding:.57rem .92rem }
 button { background:var(--pink); color:#21152e }
 button:disabled { opacity:.7; cursor:wait }
 :focus-visible { outline:3px solid #facb65; outline-offset:3px }
@@ -32,13 +32,6 @@ input[type=text] { flex:1; min-width:0; border:0; background:transparent; paddin
 .entry:focus-within { box-shadow:0 0 0 3px #b6a3ff,0 6px 24px #0a082e52 }
 .entry button { white-space:nowrap; min-height:46px }
 .settings { justify-content:space-between; margin-top:1.25rem; width:min(62%,620px) }
-fieldset { padding:0; margin:0; border:0; min-width:0 }
-legend { position:absolute; clip-path:inset(50%) }
-.modes { padding:3px; gap:2px; background:#11132bee; border:1px solid #565376; border-radius:12px }
-.modes input { position:absolute; opacity:0; width:1px; height:1px }
-.modes label { padding:.5rem .8rem; font-size:.85rem }
-.modes input:checked + label { color:#171331; background:#c3b5ff; border-radius:8px }
-.modes input:focus-visible + label { outline:3px solid #facb65 }
 .settings>label,form>label { text-shadow:0 1px 5px #101024 }
 select { background:#181932; border-color:#656084; margin-left:.4rem; padding:.48rem }
 .examples { padding:1.45rem 0; color:var(--muted) }
@@ -52,7 +45,6 @@ h2 { font-size:1.85rem; font-weight:850; letter-spacing:-.05em; line-height:1.25
 #error { color:#ffd5df; background:#401d35; border-radius:12px; padding:1rem; overflow-wrap:anywhere }
 #lists { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:1.4rem }
 #lists section { --accent:var(--pink) }
-#lists section[data-method=hybrid] { --accent:var(--violet) }
 h3 { display:flex; align-items:center; gap:.8rem; margin:1.3rem 0 .6rem; color:var(--accent); font-size:.94rem }
 h3:after { content:""; height:1px; background:var(--line); flex:1 }
 ol { list-style:none; margin:0; padding:0; display:grid; gap:.65rem }
@@ -69,7 +61,6 @@ footer { margin-top:1rem; border-top:1px solid var(--line); padding:1.2rem 0 2re
 @media(max-width:880px) {
   .entry,.settings { width:72% }
   .hero { background-position:68% center }
-  .modes label { padding:.5rem .6rem }
 }
 @media(max-width:720px) {
   header { padding:.9rem 0 }
@@ -83,7 +74,6 @@ footer { margin-top:1rem; border-top:1px solid var(--line); padding:1.2rem 0 2re
   input[type=text] { padding-left:.45rem }
   .entry button { padding:.5rem .65rem; font-size:.85rem }
   .settings { margin-top:1rem }
-  .modes label { font-size:.8rem }
   .examples { gap:.45rem }
   .examples button { font-size:.78rem; padding:.47rem .7rem }
   li { padding:1rem; gap:.8rem }
@@ -91,9 +81,6 @@ footer { margin-top:1rem; border-top:1px solid var(--line); padding:1.2rem 0 2re
 @media(max-width:455px) {
   .entry { display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem }
   .entry button { min-height:42px }
-  .modes { width:100% }
-  .modes label { flex:1; text-align:center; padding:.55rem .42rem }
-  fieldset { width:100% }
 }
 </style>
 </head>
@@ -116,13 +103,6 @@ footer { margin-top:1rem; border-top:1px solid var(--line); padding:1.2rem 0 2re
 <button id="submit">Find anime →</button>
 </div>
 <div class="settings">
-<fieldset><legend>Ranking method</legend>
-<div class="modes">
-<input id="jina" type="radio" name="method" value="jina-mlp" checked><label for="jina">Jina-MLP</label>
-<input id="hybrid" type="radio" name="method" value="hybrid"><label for="hybrid">Hybrid</label>
-<input id="compare" type="radio" name="method" value="compare"><label for="compare">Compare</label>
-</div>
-</fieldset>
 <label for="count">Results <select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
 </div>
 </form>
@@ -141,12 +121,12 @@ footer { margin-top:1rem; border-top:1px solid var(--line); padding:1.2rem 0 2re
 <div id="lists"></div>
 </section>
 </main>
-<footer>Hybrid retrieves the shortlist. Jina-MLP reranks it using synopsis and metadata signals. Compare shows both orders from one search. Synopses may contain spoilers. Some works have unknown content ratings.</footer>
+<footer>Hybrid retrieves the shortlist. Recommendations combine story similarity, metadata and shared audiences. Synopses may contain spoilers. Some works have unknown content ratings.</footer>
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
 const form = byId("search");
-const names = {"jina-mlp": "Jina-MLP", hybrid: "Hybrid"};
+const names = {tuned: "Recommendations"};
 function add(parent, tag, text, cls) {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -161,6 +141,7 @@ function listFor(method, cards) {
   const list = add(section, "ol");
   cards.forEach((card, index) => {
     const row = add(list, "li");
+    row.dataset.id = card.id;
     add(row, "span", String(index + 1).padStart(2, "0"), "number");
     const body = add(row, "div");
     add(body, "h4", card.title);
@@ -187,7 +168,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (pending) return;
   const query = byId("query").value.trim();
-  const method = form.elements.method.value;
+  const method = "tuned";
   const k = Number(byId("count").value);
   const status = byId("status");
   const error = byId("error");
@@ -204,8 +185,7 @@ form.addEventListener("submit", async event => {
   const controls = document.querySelectorAll("button, input, select");
   controls.forEach(el => el.disabled = true);
   byId("results").setAttribute("aria-busy", "true");
-  status.textContent = method === "hybrid" ? "Searching the local catalog…" :
-    "Searching and reranking locally. Loading the model can take a moment…";
+  status.textContent = "Searching and reranking locally. Loading the model can take a moment…";
   try {
     const response = await fetch("/v1/recommend", {
       method: "POST", headers: {"Content-Type":"application/json"},
@@ -217,14 +197,13 @@ form.addEventListener("submit", async event => {
       status.textContent = "";
       return;
     }
-    const methods = method === "compare" ? ["jina-mlp", "hybrid"] : [method];
-    const sections = methods.map(m => listFor(m, data.results[m]));
-    const count = data.results[methods[0]].length;
+    const sections = [listFor(method, data.results[method])];
+    const count = data.results[method].length;
     if (count) {
       byId("heading").textContent = data.reference ? "Like " + data.reference : data.query;
       byId("lists").replaceChildren(...sections);
     }
-    status.textContent = count ? "Showing " + count + " of " + data.candidates + " candidates per list." :
+    status.textContent = count ? "Showing " + count + " of " + data.candidates + " candidates." :
       "No matches. Try fewer constraints.";
   } catch {
     status.textContent = "";

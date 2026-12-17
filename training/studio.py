@@ -16,7 +16,7 @@ from .experiment import DEFAULT, run
 class Recommendation(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
     query: str = Field(min_length=1, max_length=500)
-    method: Literal["jina-mlp", "hybrid", "compare"] = DEFAULT
+    method: Literal["jina-mlp", "hybrid", "compare", "tuned"] = DEFAULT
     k: int = Field(default=10, ge=1, le=20)
 
 
@@ -29,7 +29,7 @@ def recommend(engine, body):
             [body.query],
             body.k,
             body.method == "compare",
-            method="hybrid" if body.method == "hybrid" else DEFAULT,
+            method=DEFAULT if body.method == "compare" else body.method,
         )
     results = {}
     for name, ids in entry.pop("ranked_ids").items():

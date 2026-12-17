@@ -23,8 +23,13 @@ def encode(tok, raw, module, model, q, docs):
         or len(ids) > min(tok.model_max_length, model.config.max_position_embeddings)
         or ids.count(151670) != len(docs)
         or ids.count(151671) != 1
-        or prompt.count(q) != 2
-        or any(f"{doc}<|embed_token|>" not in prompt for doc in docs)
+        or not q
+        or f"Rank the passages based on their relevance to query: {q}\n" not in prompt
+        or f"<query>\n{q}<|rerank_token|>" not in prompt
+        or any(
+            f'<passage id="{i}">\n{doc}<|embed_token|>' not in prompt
+            for i, doc in enumerate(docs)
+        )
     ):
         raise ValueError("Tokenizer or evidence mismatch")
     return ids, fingerprint(prompt)

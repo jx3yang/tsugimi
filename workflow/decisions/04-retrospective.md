@@ -55,3 +55,13 @@
 **Evidence.** The [precision audit](../../docs/semantic-tuning.md#cuda-preflight-and-reproduction) caught two deviations that a successful library import or unchanged winning result would have missed.
 
 Follow-up. A short probe passed, yet full replay found a precision failure from batching formerly separate calls together. The reviewer reproduced it with the same input states. Preserve per-example gates during large runs and make intermediate artifacts reusable across downstream fixes. See the [incident](../../docs/semantic-tuning.md#precision-correction-during-extraction).
+
+## W054 · Reproduce public examples whenever behavior changes
+
+2026-12-16 · Owner direction
+
+**Trigger.** The owner requested that recorded examples always match the latest selected behavior.
+
+**Decision and tradeoff.** Capture the real product, verify each displayed result against a separately executed command and an independent replay, and bind the public example to the source and artifact versions. Rebuild after behavior changes. Public CI checks drift while a provisioned checkout verifies private dependencies. This adds release work and prevents stale examples from representing a changed product.
+
+**Evidence.** The [demo procedure](../../docs/demo.md) verified two full result lists and the page rendering. Negative tests reject changed queries, order, titles and identifiers.

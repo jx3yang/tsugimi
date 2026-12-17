@@ -41,3 +41,7 @@ After approval, promote these procedures into .agents/skills/<name>/SKILL.md wit
 Freeze shared examples first. Assign one integrator for contracts, migrations, lockfile, CLI, CI and status. Use separate branches and worktrees with isolated data roots. Freeze evaluation splits before synthesis. Assign separate owners for query rewriting, candidate retrieval, ranking and independent evaluation. Keep holdout labels outside training worktrees. C7 and C8 can work from shared HTTP examples. C2 and C3 can use fake C1 stores while C4/C5 use frozen fixtures. Evaluation authors own judgments separately. Each task owns its module and matching tests. Propose shared shape changes before editing and rebase consumers after approval. Integrate storage first, then adapters and CLI, rerunning shared checks after each merge.
 
 Use synthetic or sanitized fixtures only. No production credentials in coding sessions, no private data in prompts, no live provider costs without authorization. Surface persistent format, content policy and deployment changes for review. Distinguish failures and skipped checks from passes.
+
+## Model changes and the README demo
+
+For every change to the showcased ranking model, checkpoint, retrieval data or studio presentation, follow [the demo refresh procedure](docs/demo.md). Re-run the CLI and live browser capture, verify exact query and ordered output parity independently, and publish the GIF and manifest together. Never refresh fingerprints alone.

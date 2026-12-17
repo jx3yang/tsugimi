@@ -2,38 +2,39 @@
 
 Tsugimi is an anime and manga search prototype. The offline demo includes five fictional works and needs no credentials or model files. The [anime recommendation experiments](#experimental-anime-ranking) run on a separate, private catalog.
 
-![Tsugimi searches for anime like Attack on Titan and compares Jina-MLP and Hybrid recommendations side by side](docs/tsugimi-demo.gif)
+![Tsugimi recommends anime like Attack on Titan and Hyouka using its tuned three-head model](docs/tsugimi-demo.gif)
 
-*The [local research studio](#experimental-anime-ranking) ranks the same 100 candidates two ways. The recording shortens the loading pause.*
+*Two live searches in the local ranking studio. Each shows the top five recommendations from 100 candidates. Loading pauses are shortened. [Recorded queries and results](docs/demo.json) · [Reproduce the demo](docs/demo.md)*
 
 ## How recommendations work
 
-**Jina-MLP is the default in `scripts/experiment`.** Hybrid retrieves the candidates and remains available as a standalone baseline. The [demo and web app](#run) use the lightweight search service.
+The ranking studio uses **Hybrid retrieval followed by a learned three-head ranker**.
 
-1. Resolve reference titles or interpret a discovery request. Apply supported filters and exclude the reference franchises.
-2. Hybrid retrieves up to 100 distinct families using metadata overlap and MiniLM similarity. For title queries, these signals have weights of 65% and 35% before quality and entry adjustments.
-3. Frozen Jina Reranker v3.5 scores the candidate synopses together. Three small neural networks combine those scores with metadata similarity, a rating bonus, an entry penalty and a missing-synopsis flag. Their mean score determines the final order.
+1. Resolve the reference, exclude its franchise and apply filters. Hybrid retrieves up to 100 distinct anime families using genre and tag overlap plus MiniLM similarity.
+2. Score each candidate using three kinds of evidence. Metadata captures shared attributes, ratings and entry points. The fine-tuned Jina projector compares synopses. Collaborative filtering measures how much the two titles’ audiences overlap.
+3. Three small neural networks combine these features. Their average score determines the order. Missing synopses and missing audience evidence have explicit indicators.
 
-For multiple titles, “or” takes the strongest match and “and” averages scores. Free-text requests use the query as semantic input. See [ranking design and training](docs/ranking-heads.md) for the exact rules.
+Run the exact searches from the GIF on a [prepared research checkout](#experimental-anime-ranking).
+
+```sh
+scripts/experiment --method tuned --k 5 "Anime like Attack on Titan" "Anime like Hyouka"
+```
 
 ## Benchmark
 
-On **119 single-title development queries**, each method ranked the same 100 candidates per query. The [evaluation](docs/feedback-sources.md) counts a family as relevant when a linked title received at least three community recommendations. The [fusion models](docs/ranking-heads.md#fit-contract) trained on 695 separate reference families.
+**The tuned three-head model achieved the highest observed average, 0.5873 nDCG@10 and 45.21% Recall@10**, on 119 single-title development queries. All three rows use the same Hybrid 100 lists, 632 training queries, model size and training recipe. Candidate recall was 69.04%.
 
-| Ranker | nDCG@10 | Recall@5 | Recall@10 | Recall@20 | Recall@100 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Hybrid | 0.3137 | 14.73% | 24.98% | 36.63% | 69.04% |
-| **Jina-MLP** | **0.4300** | **21.85%** | **32.54%** | **44.89%** | 69.04% |
+| Ranking features | nDCG@10 | Recall@10 |
+| --- | ---: | ---: |
+| Metadata + audience | 0.5601 | 43.02% |
+| Metadata + audience + frozen Jina | 0.5828 | 44.04% |
+| **Metadata + audience + tuned Jina** | **0.5873** | **45.21%** |
 
-Jina-MLP improved nDCG@10 on 85 queries, lost on 32 and tied on two. Recall@10 increased by **7.56 percentage points**. Recall@100 stays fixed because reranking only changes the order. Multi-title and mood requests need separate benchmarks. These [community and synthetic checks](docs/golden-dataset.md) cannot establish reader satisfaction. A [separate retrieval experiment](docs/expansion.md) changes the candidate set and is excluded from this comparison.
+The [paired comparison](docs/semantic-tuning.md#matched-fusion-results) found a +0.0044 nDCG difference versus frozen Jina (95% interval −0.0090 to +0.0175) and a +1.17 percentage point recall difference (−0.37 to +2.73). Both intervals include zero. Historical MAL recommendations with at least three votes supply the relevance labels. The audience data are newer than the labels, and the queries have been reused during development. Reader satisfaction, multi-title searches and mood queries remain unverified.
 
-A [matched audience-feature experiment](docs/cf-fusion.md) on these same 119 lists improved nDCG@10 from **0.4033 to 0.5636** and Recall@10 from **29.83% to 43.07%**. Both rankers used [632 rebuilt training lists](docs/supervision.md) and omitted Jina. The newer audience ratings may favor agreement with historical community recommendations. This is an offline study.
+A [separate benchmark of 166 previously unused reference families](docs/binary-development.md) uses suggestions without vote counts. Tuned Jina averaged **0.0672 nDCG@10 and 11.52% Recall@10** versus 0.0717 and 10.81% for frozen Jina. Both differences were inconclusive. Hybrid retrieved no suggested title for 114 queries. These scores use different labels and stay separate from the table above.
 
-In the [three-way comparison](docs/cf-fusion.md#three-way-results), adding frozen Jina to metadata and audience features improved nDCG@10 from **0.5601 to 0.5828**. Recall@10 went from 43.02% to 44.04%, with an inconclusive interval. [Fine-tuning the shared projector](docs/semantic-tuning.md#matched-fusion-results) lifted the combined scores to **0.5873 nDCG@10 and 45.21% Recall@10**. Both gains over frozen Jina remain statistically inconclusive. The research default remains unchanged.
-
-In a separate [collaborative retrieval study](docs/retrieval-methods.md#development-results), Hybrid’s first 100 plus 20 audience neighbors recovered **81.45%** of supported families versus **72.82%** for 120 Hybrid candidates. After [frozen Jina-MLP reranking](docs/union-replay.md#results), shrunk cosine reached 33.65% Recall@10 and the popularity-penalized walk reached 33.98% versus 32.33% for Hybrid 120. The nDCG@10 gains remain uncertain. Both options are opt-in. The [three-favorite viewer benchmark](docs/profile-replay.md) measures a different task.
-
-Reproduce with `scripts/experiment --benchmark` on a [prepared research checkout](docs/ranking-heads.md#experimental-default). This checks all retrieved IDs and replays cached Jina scores. Add `--fresh` for live CUDA scoring.
+See the [independent replay](docs/swarm-audit.md), [training splits](docs/supervision.md), [audience controls](docs/audience-control.md) and [120-candidate retrieval experiment](docs/union-replay.md#results).
 
 ## Run
 
@@ -58,24 +59,17 @@ See [status](docs/status.md), [engineering plan](PLAN.md) and [agent instruction
 
 ## Experimental anime ranking
 
-**Local ranking studio.** On the prepared research checkout run `scripts/experiment --studio` and open [127.0.0.1:8765](http://127.0.0.1:8765). Select Compare to see both lists with expandable synopses. A bare exact catalog title such as “Death Note” requests similar works. Use “anime like” for fragments and alternate spellings to avoid interpreting an unknown title as a description. Ambiguous titles can require clarification.
+**Local ranking studio.** Run `scripts/experiment --studio` and open [127.0.0.1:8765](http://127.0.0.1:8765). Enter a title, multiple favorites or a mood. Each search returns one list with expandable synopses. The studio serializes requests and keeps the model loaded until Ctrl+C. Use `--studio 8776` to change the port.
 
-The studio shares the research CLI's engine and keeps the model in memory until Ctrl+C. It accepts one search at a time. Use `--studio 8776` to choose another port. For local clients, POST JSON such as `{"query":"anime like Frieren","method":"compare","k":5}` to `/v1/recommend`. Methods are `jina-mlp` (default), `hybrid` and `compare`. Request 1–20 results. Keep this private catalog on loopback.
+The GIF and studio use `--method tuned`. Live inference needs CUDA, the private catalog and vectors, the pinned Jina release, [three projector checkpoints](docs/semantic-tuning.md), [audience graph](docs/cf-fusion.md) and three matched fusion checkpoints. These assets stay local. The public offline demo above uses fictional works.
 
-Run these commands from a checkout with the private research assets. Quote each single-title, [multi-title](docs/ranking-heads.md#multiple-references) or [free-text discovery](docs/ranking-heads.md#free-text-discovery) request. Shortened titles such as “saiki kusuo” and “takopi” can identify a single franchise. If several entries match, the resolver prefers the first TV series when present. Use `--method hybrid` to skip Jina and the MLP, or `--compare` to show both rankings. Both rankers receive the same candidate IDs. The research catalog has unknown content ratings.
+For API clients, POST `{"query":"Anime like Hyouka","method":"tuned","k":5}` to `/v1/recommend`. Request 1–20 results. Keep the private catalog on loopback. The older CLI and API defaults remain available for reproducibility. The CLI's `--benchmark` command replays the legacy Jina-MLP benchmark. Use the [matched study commands](docs/semantic-tuning.md#matched-fusion-results) for the table above.
 
 ```sh
-scripts/experiment "anime like Frieren"
-scripts/experiment --method hybrid "anime like Frieren"
-scripts/experiment --compare "give me animes like attack on titan or death note"
-scripts/experiment --compare "animes that are chill and comfy"
-scripts/experiment --compare "give me animes like takopi" "give me animes like my dress up darling"
+scripts/experiment --method tuned "give me animes like attack on titan or death note"
+scripts/experiment --method tuned "animes that are chill and comfy"
 scripts/experiment --find "a student who makes hina dolls sews cosplay costumes for a classmate" --k 5
-scripts/experiment --compare --k 5 "anime like Attack on Titan" "anime like Cowboy Bebop"
-scripts/experiment --benchmark
 ```
-
-For a single unfiltered title, try `scripts/experiment --compare --pool shrunk "anime like Attack on Titan"` on a checkout with the [private audience index](docs/union-replay.md#try-a-query). It compares Jina-MLP on the original shortlist and on a list with up to 20 additional families.
 
 Use `--find` with a title fragment or plot description to get separate spelling and semantic suggestions. Retry with a specific title for ranking. The experimental CLI also checks [reference-only records](docs/ranking-heads.md#reference-lookup) on unresolved names. This fallback and `--find` need the local Manami and MAL snapshots, MiniLM assets and Python 3.14 with `uv sync --locked --extra semantic` in the project environment.
 
