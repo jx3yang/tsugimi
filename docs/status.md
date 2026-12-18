@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-17
 
+## Semantic ID research plan
+
+M2 · C5, C9–C13 · Based on `0ade41c`. The [OneRec study](onerec/README.md) is planning only. Reproduced the 37.38% recall ceiling for a generator limited to observed positive targets. Next freeze inner folds and test that every eligible work can be addressed after training-only codebook fitting. No model runs, training, index or demo changes. See the [comparison contract](onerec/experiments.md) for the independent gates.
+
 ## Soft preference pilot
 
 M2 · C5, C9–C13 · Based on `7206531`. [Strong-model probes and local system prompt controls](soft-tags.md) compare policy instructions and parser context separately. Keep the existing studio. Replayed six profiles through tuned ranking. Local generation failed controls. Next isolate retrieval and fusion effects on independently assessed queries. Python 3.14 semantic checks passed (674 passed, ten skipped) and Python 3.12 minimal passed (641 passed, 29 skipped and a Starlette warning).

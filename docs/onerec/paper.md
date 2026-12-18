@@ -1,0 +1,21 @@
+# What OneRec learns from a viewing session
+
+M2 · C9–C13 · Research notes for a query-conditioned anime experiment. The key distinction is between **how a title is addressed**, **what conditions a prediction** and **which predictions count as good**. We can test semantic IDs (SIDs) with an anonymous request. Reproducing Kuaishou's personalization and engagement objectives would require much richer data.
+
+## Original OneRec
+
+| Stage | What Kuaishou describes | Consequence for Tsugimi |
+| --- | --- | --- |
+| Context | The [generator in §§3.1–3.2](https://arxiv.org/html/2502.18965v1#S3) encodes an ordered sequence of positive interactions such as effective views, likes and shares. Each video is represented by its SID. The encoder builds contextual states from that history. | A persistent embedding per account is unnecessary for the mechanism. Tsugimi can condition on the request and any supplied references. That changes the learning task. |
+| Item address | [Algorithm 1 and §3.1](https://arxiv.org/html/2502.18965v1#S3.SS1) start with multimodal vectors already aligned with behavioral data. Balanced residual K-means assigns a centroid code, subtracts the centroid and quantizes the remainder at the next level. The ordered codes form the SID. | Start with content and test behavioral features separately. Balance constrains cluster sizes. It guarantees neither unique tuples nor useful semantic prefixes. Check both. |
+| Targets | A session is a batch served together. [§3.2](https://arxiv.org/html/2502.18965v1#S3.SS2) selects sessions using engagement such as watching at least five items, viewing duration and actions. | A static ratings matrix lacks request boundaries, exposure order and skips. Never fabricate chronological lists by sorting ratings. A teacher-ordered anime list would teach imitation. |
+| Objective | A T5-style encoder and autoregressive decoder with sparse experts learn next-token cross-entropy on the ordered session. Each item begins with a start token. Later items can depend on earlier ones. [§3.2, equations 1–4](https://arxiv.org/html/2502.18965v1#S3.SS2). | Test one-item generation first to measure candidate recall. Beam-searching many single-item paths ranks alternatives for one slot. Joint list generation requires distinct ordered targets and a separate evaluation. |
+| Preference alignment | The [reward model and iterative procedure in §3.3](https://arxiv.org/html/2502.18965v1#S3.SS3) score alternative generated sessions. Best and worst form a preference pair. Training mixes the original likelihood loss with direct preference optimization on a subset. | Defer this stage. A reward model trained on watch, follow and like outcomes has no direct counterpart here. Reusing a synthetic teacher for grading would measure agreement with that teacher. |
+
+The [published experiment and deployment, §§4–5](https://arxiv.org/html/2502.18965v1#S4) used 256 prior interactions, five output items, three codebooks of 8,192 centroids each and beam width 128. Those are scale choices. A three-token code provides a vastly larger address space than this catalog needs at that width. The paper's [online test](https://arxiv.org/html/2502.18965v1#S5) measured watch time in a short-video feed. Its lift cannot predict search nDCG or anime discovery quality.
+
+## Why distinguish OneRec-V2?
+
+The [OneRec-V2 technical report, §2.2](https://arxiv.org/html/2508.20900v1#S2.SS2) describes static profile and behavior context projected into attention keys and values. Its decoder processes a start token and the first two codes to predict the three successive codes **of a target item**. The loss averages across those three predictions. A decoder-only architecture still uses viewer context. The [later alignment procedure](https://arxiv.org/html/2508.20900v1#S3) also draws on real playback feedback. That makes V2 useful for separating the cost of conditioning from the cost of generating IDs. Its engineering optimizations address long histories we do not have.
+
+For this project, keep the original query available in every experiment and retain an exact SID-to-work mapping per catalog version. A trie of eligible codes, franchise exclusions, collision handling and fallback retrieval are proposed Tsugimi controls. Evaluate them explicitly. A decoder that can only return valid titles can still recommend the wrong ones.

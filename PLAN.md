@@ -1,5 +1,7 @@
 # Tsugimi engineering plan
 
+The [OneRec research plan](docs/onerec/README.md) starts with anonymous reference-to-item generation and a constrained semantic ID index. Evaluate complementarity with Hybrid before testing a replacement. Session learning remains a separate future track.
+
 The [expanded anime benchmarks and retraining plan](docs/anime-benchmarks.md) cover narrative series and films. Prioritize explicit constraints, independent discovery judgments and fresh training splits before testing specialist routing. Keep [deferred media](docs/backlog.md) separate from headline benchmarks.
 
 [![Tsugimi catalog, live recommendations and offline learning](docs/recommendations.png)](docs/recommendations.svg)
