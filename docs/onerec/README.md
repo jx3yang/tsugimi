@@ -1,5 +1,7 @@
 # Can Tsugimi generate the right anime directly?
 
+Use the [training roadmap](training.md) for the next swarm and the [experiment contract](experiments.md) for evaluation. Training is deferred.
+
 M2 · C5, C9–C13 · Research plan, 2026-12-17 · Baseline `0ade41c`. No fit, serving, demo or dataset migration in this change. See the [original paper audit](paper.md), [related systems](related.md) and [experiment contract](experiments.md).
 
 **2026-12-19 update.** The [index foundation](foundation.md) covers all 5,911 eligible works. Neural retrieval and ranking remain untested.

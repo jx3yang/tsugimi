@@ -1,5 +1,7 @@
 # Experiment contract for generative anime retrieval
 
+The [training roadmap](training.md) adds the pretraining comparisons, language-model adapters, teacher data target and ordered-list objective. Dataset preparation may proceed independently when work resumes. The checks below gate fitting and interpretation.
+
 Proposed M2 work under `training/sid/`, `evals/retrieval/`, `tests/` and `docs/onerec/`. Start after plan review. The [overview](README.md) explains the decision and research sources. These are proposed defaults, not measured results.
 
 ## 0 · Freeze the comparison

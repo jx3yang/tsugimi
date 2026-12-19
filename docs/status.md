@@ -1,5 +1,9 @@
 # Tsugimi handoff · 2026-12-19
 
+## Generative retrieval and ranking plan
+
+M2 · C5, C9–C13 · Based on `ce0da2a`. [Training roadmap](onerec/training.md) recorded for a later swarm. No new implementation, training or serving changes. When resumed, start the SID and matched dense toy controls alongside profile and teacher data preparation. Require independent verification before scaling.
+
 ## Semantic ID foundation
 
 M2 · C5, C9–C13 · Based on `e0f1886`. [Reproduction and findings](onerec/foundation.md). The five folds and outer catalog now have reproducible shared and unique indexes. Use only `.tsugimi/sid-v1-stable`. The first capped pilot had moving assignments. Python 3.14 semantic checks passed (682 passed, ten skipped), as did Python 3.12 minimal (643 passed, 35 skipped, one Starlette warning). No decoder fit or serving change. Next verify exact masked path probabilities and dense parity on toy catalogs before training.
